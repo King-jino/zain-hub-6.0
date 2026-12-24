@@ -7,6 +7,7 @@ import { NativeBridge } from '@/components/NativeBridge';
 import './globals.css';
 import './design-46.css';
 import './design-50.css';
+import './design-60.css';
 
 export const metadata: Metadata = {
   title: 'ZAIN7 HUB — مجتمع ZAIN7_VA',

@@ -1,0 +1,32 @@
+'use client';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { rpc } from '@/lib/util';
+
+type Hit={kind:string;id:string;title:string;subtitle:string;href:string};
+const groups:Record<string,string>={member:'الأعضاء',lesson:'الدروس',product:'المتجر',room:'غرف الدردشة'};
+export default function SearchPage() {
+  const [query,setQuery]=useState(''), [hits,setHits]=useState<Hit[]>([]);
+  const [loading,setLoading]=useState(false), [error,setError]=useState('');
+  useEffect(()=>{
+    let live=true;
+    if(query.trim().length<2) {setHits([]);setLoading(false);setError('');return;}
+    setLoading(true);setError('');
+    const timer=setTimeout(()=>{
+      void rpc<Hit[]>('community_search',{p_query:query}).then(r=>{if(live)setHits(r);})
+        .catch(e=>{if(live){setError(e.message);setHits([]);}}).finally(()=>{if(live)setLoading(false);});
+    },250);
+    return ()=>{live=false;clearTimeout(timer);};
+  },[query]);
+  return <section className="v6-page stack"><header><span className="eyebrow">ZAIN7 HUB</span><h1>البحث الشامل</h1>
+    <p className="muted">ابحث في الأعضاء والدروس والمنتجات والغرف العامة.</p></header>
+    <input className="input" type="search" autoFocus placeholder="اكتب حرفين على الأقل…" aria-label="البحث في الموقع"
+      value={query} maxLength={80} onChange={e=>setQuery(e.target.value)} />
+    {query.trim().length<2?<p className="muted">ابدأ بكتابة اسم أو كلمة للبحث.</p>:loading?<p role="status">جارٍ البحث…</p>:
+      error?<p role="alert">{error}</p>:hits.length===0?<p className="muted">لا توجد نتائج مطابقة.</p>:
+      Object.entries(groups).map(([kind,label])=>{const rows=hits.filter(h=>h.kind===kind);return rows.length>0&&
+        <section key={kind} className="card stack"><h2>{label}</h2>{rows.map(h=><Link className="list-row" key={h.id} href={h.href}>
+          <span className="grow"><b>{h.title}</b><br/><small className="muted">{h.subtitle}</small></span><span>‹</span>
+        </Link>)}</section>;})}
+  </section>;
+}

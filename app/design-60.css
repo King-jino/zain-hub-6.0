@@ -1,0 +1,12 @@
+.v6-page { max-width: 960px; margin-inline: auto; width: 100%; }
+.v6-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:.75rem; }
+.v6-grid .card { min-width:0; }
+.v6-chart { display:flex; align-items:flex-end; justify-content:space-around; gap:.35rem; min-height:150px; }
+.v6-column { display:flex; flex:1; flex-direction:column; align-items:center; gap:.4rem; min-width:0; }
+.v6-column i { display:block; width:min(70%,38px); border-radius:8px 8px 3px 3px; background:linear-gradient(0deg,#5364db,#54baff); }
+.v6-calendar { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:.3rem; text-align:center; }
+.v6-calendar button { position:relative; min-height:38px; border:1px solid var(--line); border-radius:10px; background:transparent; color:var(--text); }
+.v6-calendar button.selected { background:#405fd8; color:white; }
+.v6-calendar button i { position:absolute; bottom:3px; left:calc(50% - 2px); width:4px; height:4px; border-radius:50%; background:#57bfff; }
+#lesson-marker, .academy-entry[id^="lesson-"] { scroll-margin-top:85px; }
+@media(max-width:480px) { .v6-grid {grid-template-columns:repeat(2,minmax(0,1fr));} }

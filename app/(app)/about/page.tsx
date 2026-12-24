@@ -1,7 +1,12 @@
 export default function Page() {
   return <div className="stack"><section className="hero stack"><h1>عن ZAIN7 HUB</h1><p>موقع للتعلم والدردشة والمشاركة مع الأعضاء.</p>
-    <span className="version-tag" dir="ltr">ver: 5,0</span></section>
-    <h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 5.0</h3>
+    <span className="version-tag" dir="ltr">ver: 6,0</span></section>
+    <h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 6.0</h3>
+      <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
+        <li>بحث شامل ومكتبة دروس ومتابعة التعلم.</li>
+        <li>إحصائيات شخصية وتقويم فعاليات تديره الإدارة.</li>
+        <li>فرق تعليمية ومنافسات موسمية بجوائز تعتمدها الإدارة.</li>
+      </ul></section><section className="card stack"><h3>الإصدار 5.0</h3>
       <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
         <li>بروفايل جديد مع وصف شخصي وشارات مدمجة وإعدادات موحدة.</li>
         <li>قائمة محادثات مختصرة وشات جديد مع خيارات الرسالة بالضغط المطول.</li>

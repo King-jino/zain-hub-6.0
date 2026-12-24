@@ -8,7 +8,7 @@ import { Avatar } from './Avatar';
 
 type Member = { id: string; username: string; display_name: string | null; avatar_url: string | null; equipped_frame: string | null };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const activityNames: Record<string,string> = { '/':'الأكاديمية', '/academy':'الأكاديمية', '/chat':'الدردشة', '/profile':'الملف الشخصي',
+const activityNames: Record<string,string> = { '/':'الرئيسية', '/academy':'الأكاديمية', '/chat':'الدردشة', '/profile':'الملف الشخصي',
   '/store':'المتجر', '/leaderboard':'المتصدرون', '/dubbing':'الدبلجة', '/tasks':'المهام', '/challenge':'تحدي اليوم', '/wheel':'عجلة الحظ' };
 const publicActivity = (path: string) => activityNames[path] || 'يتصفح الموقع';
 

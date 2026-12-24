@@ -5,7 +5,7 @@ import { useState } from 'react';
 const links=[
  ['/admin','نظرة عامة','▦'],['/admin/users','المستخدمون','👥'],['/admin/chat','الدردشة','💬'],
  ['/admin/academy','الأكاديمية','🎓'],['/admin/dubbing','الدبلجة','🎙'],['/admin/tasks','المهام','🎯'],
- ['/admin/store','المتجر','🛍'],['/admin/contests','التحديات','🧠'],['/admin/ideas','الاقتراحات','💡'],['/admin/settings','الإعدادات','⚙']
+ ['/admin/store','المتجر','🛍'],['/admin/contests','التحديات','🧠'],['/admin/calendar','تقويم الفعاليات','📅'],['/admin/teams','المنافسات الجماعية','🏅'],['/admin/ideas','الاقتراحات','💡'],['/admin/settings','الإعدادات','⚙']
 ];
 export function AdminNav() {
   const path=usePathname(), [q,setQ]=useState(''), [open,setOpen]=useState(false);

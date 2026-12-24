@@ -2,14 +2,22 @@
 import Link from 'next/link';
 import { useMe } from './Me';
 import { HubIcon } from './HubIcon';
+import { useEffect, useState } from 'react';
+import { rpc } from '@/lib/util';
 
 const shortcuts = [
   ['/chat','الدردشة','غرف المجتمع','chat'], ['/tasks','مهام الموقع','أنشطة ومكافآت','target'],
   ['/leaderboard','المتصدرون','ترتيب اليوم','trophy'], ['/store','المتجر','تخصيصات وجوائز','bag'],
   ['/dubbing','غرفة الدبلجة','تدريب صوتي','spark'], ['/earnings','النقاط والخبرة','الحدود اليومية','spark'],
+  ['/search','البحث الشامل','أعضاء ودروس ومنتجات','search'], ['/calendar','تقويم المجتمع','الفعاليات القادمة','home'],
+  ['/activity','إحصائياتي','نشاط آخر 7 أيام','trophy'],
+  ['/teams','الفرق والمنافسات','منافسات التعلم الجماعية','users'],
 ];
 export function HomeDashboard() {
   const { me } = useMe();
+  const [last,setLast]=useState<{last_lesson:string|null;last_title:string|null;next_lesson:string|null;next_title:string|null}|null>(null);
+  useEffect(()=>{if(me)void rpc<typeof last>('learning_overview').then(setLast).catch(()=>{});},[me?.id]);
+  const resumeId=last?.next_lesson||last?.last_lesson, resumeTitle=last?.next_title||last?.last_title;
   return <div className="dashboard">
     <section className="dashboard-hero">
       <div className="dashboard-orbit" aria-hidden="true"><i>✦</i></div>
@@ -24,9 +32,9 @@ export function HomeDashboard() {
     <div className="dashboard-columns">
       <section className="stack">
         <div className="section-title"><h2>تابع التعلم</h2><Link href="/academy">عرض الأكاديمية ‹</Link></div>
-        <Link href="/academy" className="dashboard-feature">
+        <Link href={resumeId&&resumeTitle?'/academy?lesson='+resumeId:'/academy'} className="dashboard-feature">
           <span className="feature-icon"><HubIcon name="book" /></span>
-          <div className="grow"><h3>مسارات الأكاديمية</h3><p className="muted">الدروس والواجبات ومتابعة تقدمك</p></div>
+          <div className="grow"><h3>{resumeTitle||'مسارات الأكاديمية'}</h3><p className="muted">{resumeTitle?'تابع التعلم':'الدروس والواجبات ومتابعة تقدمك'}</p></div>
           <span className="feature-arrow">‹</span>
         </Link>
         <Link href="/academy" className="btn block">الانتقال إلى الأكاديمية</Link>

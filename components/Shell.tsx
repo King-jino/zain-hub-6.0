@@ -30,6 +30,10 @@ const NAV = [
   { href: '/about', icon: 'ℹ️', label: 'عن الموقع' },
   { href: '/store', icon: '🛍️', label: 'المتجر' },
   { href: '/profile', icon: '👤', label: 'ملفي' },
+  { href: '/search', icon: '🔎', label: 'البحث الشامل' },
+  { href: '/calendar', icon: '📅', label: 'تقويم المجتمع' },
+  { href: '/activity', icon: '📊', label: 'إحصائياتي' },
+  { href: '/teams', icon: '🏅', label: 'الفرق والمنافسات' },
 ];
 
 // أقسام الشريط السفلي في الهاتف (اثنان على كل جانب من زر «المزيد»)
@@ -110,6 +114,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <button className="iconbtn mobile-menu" onClick={() => setOpen(true)} aria-label="كل الأقسام" aria-expanded={open}><HubIcon name="menu" /></button>
         <div className="row"><Link href="/" className="logo hub-logo" dir="ltr"><span className="hub-mark">Z</span>ZAIN7 HUB</Link></div>
         <div className="grow" />
+        <Link href="/search" className="iconbtn" aria-label="البحث الشامل"><HubIcon name="search" /></Link>
         {me && <span className="badge" title="رصيدك"><span className="xp">⭐ {me.xp_balance}</span></span>}
         <Link href="/notifications" className="iconbtn" aria-label="الإشعارات"><HubIcon name="bell" />{unread > 0 && <span className="dot">{unread > 99 ? '99+' : unread}</span>}</Link>
         <span className="desk-only"><ViewToggle /></span>

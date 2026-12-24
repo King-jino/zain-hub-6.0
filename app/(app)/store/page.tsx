@@ -32,6 +32,11 @@ export default function StorePage() {
     setProducts((p as Product[]) || []); setMine((m as Purchase[]) || []);
   }, []);
   useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    if(!products)return;
+    const id=new URLSearchParams(window.location.search).get('product');
+    if(id) setDetail(products.find(p=>p.id===id)||null);
+  },[products]);
 
   async function buy() {
     if (!confirm) return;

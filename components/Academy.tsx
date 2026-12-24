@@ -9,6 +9,7 @@ import { HubIcon } from './HubIcon';
 
 type Lesson = { id:string; track:string; title:string; exp:number; points:number; open:boolean; body:string|null;
   media_url:string|null; task:string|null; status:string|null; stars:number|null; feedback:string|null; attachments:Attachment[] };
+type Overview={last_lesson:string|null;saved:string[]};
 export function LessonMedia({ url }: { url:string }) {
   if(!/^https:\/\//i.test(url)) return null;
   const yt=url.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)?.[1];
@@ -22,27 +23,59 @@ export function Academy() {
   const {me}=useMe();
   const [list,setList]=useState<Lesson[]|null>(null), [error,setError]=useState('');
   const [lesson,setLesson]=useState<string|null>(null), [task,setTask]=useState<string|null>(null);
+  const [overview,setOverview]=useState<Overview>({last_lesson:null,saved:[]});
+  const [saveError,setSaveError]=useState('');
   const allowed=!!me && !me.banned;
   const load=useCallback(()=>{setError('');void rpc<Lesson[]>('get_academy').then(setList).catch(e=>setError(e.message));},[]);
   useEffect(()=>{if(allowed)load();},[allowed,load]);
+  useEffect(()=>{if(!allowed)return;void rpc<Overview>('learning_overview').then(setOverview).catch(()=>{});},[allowed]);
+  useEffect(()=>{
+    if(!list)return;
+    const id=new URLSearchParams(window.location.search).get('lesson');
+    if(id && list.some(l=>l.id===id && l.open)) {
+      setLesson(id);void rpc('mark_lesson_view',{p_lesson:id}).catch(()=>{});
+      requestAnimationFrame(()=>document.getElementById('lesson-'+id)?.scrollIntoView({block:'start'}));
+    }
+  },[list]);
+  function openLesson(id:string) {
+    setLesson(id);void rpc('mark_lesson_view',{p_lesson:id}).catch(()=>{});
+    requestAnimationFrame(()=>document.getElementById('lesson-'+id)?.scrollIntoView({behavior:'smooth',block:'start'}));
+  }
+  async function toggleSave(id:string) {
+    const saved=overview.saved.includes(id);setSaveError('');
+    try {await rpc('set_saved_lesson',{p_lesson:id,p_saved:!saved});
+      setOverview(o=>({...o,saved:saved?o.saved.filter(x=>x!==id):[id,...o.saved]}));}
+    catch(e:any){setSaveError(e.message);}
+  }
   if(!me) return <Skeletons />;
   if(!allowed) return <Empty title="الأكاديمية غير متاحة لهذا الحساب" />;
   if(error) return <Empty icon="⚠️" title={error} />;
   if(!list) return <Skeletons />;
   const tracks=[...new Set(list.map(l=>l.track))];
   const completed=list.filter(l=>l.status==='accepted').length;
+  const next=list.find(l=>l.open && l.status!=='accepted' && l.status!=='pending');
+  const recent=list.find(l=>l.id===overview.last_lesson && l.open);
+  const last=recent && recent.status!=='accepted'?recent:next||recent;
   return <div className="academy-v5 stack">
     <header className="academy-heading"><div className="academy-heading-icon"><HubIcon name="book" /></div>
       <div><h1>الأكاديمية</h1><p className="muted">مسارات التعلم والدروس والواجبات</p></div>
       <span className="badge blue">{completed} / {list.length} مكتمل</span></header>
+    {(last || next) && <div className="card stack"><h2>متابعة التعلم</h2>
+      <p className="muted">{(last || next)?.title}</p>
+      <button className="btn" onClick={()=>openLesson((last || next)!.id)}>متابعة الدرس</button></div>}
+    {overview.saved.length>0&&<div className="card stack"><h2>مكتبتي</h2>{overview.saved.map(id=>{
+      const l=list.find(x=>x.id===id);return l&&<button key={id} className="list-row" onClick={()=>openLesson(id)}>{l.title} ‹</button>;})}</div>}
+    {saveError&&<p role="alert">{saveError}</p>}
     {list.length===0 && <Empty icon="📚" title="لا توجد دروس بعد" />}
     {tracks.map(track=>{
       const lessons=list.filter(l=>l.track===track);
       return <section key={track} className="stack academy-track">
         <div className="academy-track-head"><div><small>مسار التعلم</small><h2>{track}</h2></div>
           <span className="badge">{lessons.filter(l=>l.status==='accepted').length} / {lessons.length}</span></div>
+        <div className="bar" role="progressbar" aria-label="تقدم المسار" aria-valuenow={Math.round(lessons.filter(l=>l.status==='accepted').length/lessons.length*100)} aria-valuemin={0} aria-valuemax={100}>
+          <i style={{width:lessons.filter(l=>l.status==='accepted').length/lessons.length*100+'%'}}/></div>
         <h3>الدروس</h3>
-        <div className="academy-list">{lessons.map((l,i)=><div className="academy-entry" key={l.id}>
+        <div className="academy-list">{lessons.map((l,i)=><div className="academy-entry" id={'lesson-'+l.id} key={l.id}>
           <button className="academy-entry-button" disabled={!l.open} aria-expanded={lesson===l.id} onClick={()=>{
             if(lesson!==l.id) void rpc('mark_lesson_view',{p_lesson:l.id}).catch(()=>{});
             setLesson(lesson===l.id?null:l.id);
@@ -51,6 +84,7 @@ export function Academy() {
             <span className={'badge '+(l.status==='accepted'?'ok':l.open?'blue':'')}>{statusLabel(l)}</span><span aria-hidden>‹</span>
           </button>
           {l.open && lesson===l.id && <div className="academy-entry-body stack">
+            <button className="btn sm ghost" onClick={()=>void toggleSave(l.id)}>{overview.saved.includes(l.id)?'إزالة من مكتبتي':'حفظ في مكتبتي'}</button>
             {l.media_url && <LessonMedia url={l.media_url} />}{l.body && <RichText value={l.body} />}<LessonAttachments items={l.attachments || []} />
           </div>}
         </div>)}</div>
