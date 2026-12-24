@@ -1,0 +1,27 @@
+إزالة تحديثات 0017 و0018 و0019 من GitHub
+
+ارفع ملفات هذه الحزمة إلى جذر المستودع مع الحفاظ على المجلدات.
+احذف من المستودع الملفات والمجلدات التالية إن كانت موجودة:
+app/(app)/hub/
+app/(app)/admin/community/
+app/verify/
+public/hub-art/
+components/Accessibility.tsx
+components/HubAdmin.tsx
+components/HubCommon.tsx
+components/HubExtras.tsx
+components/HubFeed.tsx
+components/HubFriends.tsx
+components/HubGames.tsx
+components/HubLearning.tsx
+components/HubSocial.tsx
+lib/online-members.ts
+tests/hub.test.mjs
+supabase/migrations/0017_community_hub.sql
+supabase/migrations/0018_games_learning.sql
+supabase/migrations/0019_hub_content_search.sql
+UPDATE-0017-COMMUNITY.md
+
+احفظ التغييرات وأعد نشر الموقع على Vercel.
+تبقى التحديثات حتى 0016 وميزة الأعضاء المتصلين.
+إذا نفذت SQL سابقاً في Supabase فحذف الملفات من GitHub لا يحذف جداول قاعدة البيانات. لم تُحذف أي بيانات من Supabase. خذ نسخة احتياطية قبل أي إزالة لبيانات قاعدة البيانات.

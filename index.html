@@ -1,0 +1,32 @@
+<!doctype html><meta charset="utf-8"><title>Sound editing</title><body>Decoding…
+<script>
+(async()=>{
+ try{
+  const ctx=new AudioContext(), buf=await ctx.decodeAudioData(await (await fetch('/source')).arrayBuffer());
+  const rate=buf.sampleRate, channels=Array.from({length:buf.numberOfChannels},(_,i)=>buf.getChannelData(i));
+  const step=Math.round(rate*.01), envelope=[];
+  for(let start=0;start<buf.length;start+=step){
+   let peak=0,sum=0,n=0;
+   for(let i=start;i<Math.min(start+step,buf.length);i++) for(const ch of channels){const v=ch[i];peak=Math.max(peak,Math.abs(v));sum+=v*v;n++;}
+   envelope.push({t:+(start/rate).toFixed(3),peak:+peak.toFixed(5),rms:+Math.sqrt(sum/n).toFixed(5)});
+  }
+  await fetch('/analysis',{method:'POST',body:JSON.stringify({duration:buf.duration,rate,channels:channels.length,envelope})});
+  const ranges=await (await fetch('/ranges')).json();
+  function wav(start,end,gain){
+   const a=Math.max(0,Math.floor(start*rate)),z=Math.min(buf.length,Math.ceil(end*rate)),frames=z-a,c=channels.length;
+   const out=new ArrayBuffer(44+frames*c*2),v=new DataView(out);
+   const str=(off,s)=>{for(let i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i));};
+   str(0,'RIFF');v.setUint32(4,36+frames*c*2,true);str(8,'WAVE');str(12,'fmt ');v.setUint32(16,16,true);
+   v.setUint16(20,1,true);v.setUint16(22,c,true);v.setUint32(24,rate,true);v.setUint32(28,rate*c*2,true);
+   v.setUint16(32,c*2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,frames*c*2,true);
+   for(let i=0;i<frames;i++)for(let k=0;k<c;k++){
+    const fade=Math.min(1,i/(rate*.002),(frames-1-i)/(rate*.008));
+    const s=Math.max(-1,Math.min(1,channels[k][a+i]*gain*fade));
+    v.setInt16(44+(i*c+k)*2,s<0?s*32768:s*32767,true);
+   }return out;
+  }
+  for(const r of ranges)await fetch('/clip/'+r.name,{method:'POST',body:wav(r.start,r.end,r.gain||1)});
+  document.body.textContent='DONE '+buf.duration+' '+ranges.length;document.title='DONE';
+ }catch(e){document.body.textContent='ERROR '+e;document.title='ERROR';}
+})();
+</script>
