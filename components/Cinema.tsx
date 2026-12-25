@@ -14,6 +14,7 @@ const ROOM='00000000-0000-4000-8000-000000000065';
 type Session={session_id:string;host_id:string;source:'youtube'|'device';video_id:string|null;playing:boolean;position_seconds:number;changed_at:string};
 type State={session:Session|null;viewers:{id:string;name:string}[]};
 type Result={run_id:string;seconds:number;audience_minutes:number;viewers:number;points:number;exp:number};
+type Preview={seconds:number;points:number;exp:number;point_rate:number;exp_rate:number;max_points:number;max_exp:number};
 type Msg={id:number;user_id:string;body:string;created_at:string};
 type Signal={from:string;to?:string;kind:'ready'|'offer'|'answer'|'ice';sdp?:RTCSessionDescriptionInit;ice?:RTCIceCandidateInit};
 type CaptureVideo=HTMLVideoElement & {captureStream?:()=>MediaStream};
@@ -37,12 +38,16 @@ export function Cinema({onSessionChange}:{onSessionChange?:(active:boolean)=>voi
   const [viewerOpen,setViewerOpen]=useState(false);
   const [suggestions,setSuggestions]=useState<{username:string;display_name:string|null}[]>([]);
   const [theater,setTheater]=useState(false);
+  const [stoppedId,setStoppedId]=useState<string|null>(null);
+  const [preview,setPreview]=useState<Preview|null>(null),[previewAt,setPreviewAt]=useState(0),[now,setNow]=useState(0);
+  const stopped=useRef<string|null>(null);
   const screen=useRef<HTMLDivElement>(null);
   const video=useRef<CaptureVideo>(null), remote=useRef<HTMLVideoElement>(null), channel=useRef<RealtimeChannel|null>(null);
   const peers=useRef(new Map<string,RTCPeerConnection>()), pendingIce=useRef(new Map<string,RTCIceCandidateInit[]>());
   const session=state.session, host=!!session && session.host_id===me?.id;
-  useEffect(()=>{onSessionChange?.(!!session);},[!!session,onSessionChange]);
-  const presence=useCinemaPresence(session?.session_id,me);
+  const watching=!!session&&(host||stoppedId!==session.session_id);
+  useEffect(()=>{onSessionChange?.(watching);},[watching,onSessionChange]);
+  const presence=useCinemaPresence(watching?session?.session_id:undefined,me);
   const viewers=presence.connected?presence.viewers:state.viewers;
   const mention=text.match(/@([a-zA-Z0-9_]{0,30})$/);
   const mentionQuery=mention?.[1];
@@ -57,19 +62,25 @@ export function Cinema({onSessionChange}:{onSessionChange?:(active:boolean)=>voi
     return ()=>{active=false;clearTimeout(timer);};
   },[mentionQuery]);
   useEffect(()=>{
-    if(!session?.session_id || !me?.id)return;
+    if(!session?.session_id || !me?.id || !watching)return;
     const sid=session.session_id;
     void rpc('cinema_tick',{p_session:sid,p_visible:document.visibilityState==='visible'}).catch(()=>{});
     return ()=>{void rpc('cinema_leave',{p_session:sid}).catch(()=>{});};
-  },[session?.session_id,me?.id]);
+  },[session?.session_id,me?.id,watching]);
   function insertMention(name:string){setText(t=>t.replace(/@[a-zA-Z0-9_]{0,30}$/,'@'+name+' '));setSuggestions([]);}
   function renderBody(body:string){
     return body.split(/(@الكل|@[a-zA-Z0-9_]{1,30})/g).map((part,i)=>
       part==='@الكل'?<b key={i}>{part}</b>:part.startsWith('@')?<Link key={i} href={'/u/'+encodeURIComponent(part.slice(1))}>{part}</Link>:part);
   }
-  const load=useCallback(async()=>{
-    try {const s=await rpc<State|null>('cinema_state'); if(s) setState(s);}catch{}
+  const applyState=useCallback((s:State)=>{
+    const id=s.session?.session_id;
+    let off:string|null=null;
+    try{if(id&&sessionStorage.getItem('cinema-stopped-'+id)==='1')off=id;}catch{}
+    stopped.current=off;setStoppedId(off);setState(s);
   },[]);
+  const load=useCallback(async()=>{
+    try {const s=await rpc<State|null>('cinema_state'); if(s) applyState(s);}catch{}
+  },[applyState]);
   useEffect(()=>{
     if(!me?.id)return;
     const t=setInterval(()=>void load(),3000);return ()=>clearInterval(t);
@@ -91,21 +102,27 @@ export function Cinema({onSessionChange}:{onSessionChange?:(active:boolean)=>voi
     const tick=async()=>{
       try {
         const s=await rpc<State>('cinema_state'); if(!live || !s)return;
-        setState(s);
-        await rpc('cinema_tick',{p_session:s.session?.session_id || null,p_visible:document.visibilityState==='visible'});
+        applyState(s);
+        const sid=s.session?.session_id;
+        if(sid&&stopped.current!==sid){
+          await rpc('cinema_tick',{p_session:sid,p_visible:document.visibilityState==='visible'});
+          const p=await rpc<Preview|null>('cinema_reward_preview',{p_session:sid});
+          if(live){setPreview(p);setPreviewAt(Date.now());setNow(Date.now());}
+        }else {if(!sid)await rpc('cinema_tick',{p_session:null,p_visible:false});if(live)setPreview(null);}
         const pending=await rpc<Result[]>('cinema_pending_results');
         if(live && pending.length) setResult(old=>old || pending[0]);
       }catch{}
     };
     void tick();const t=setInterval(tick,15000);return ()=>{live=false;clearInterval(t);};
-  },[me?.id]);
+  },[me?.id,applyState]);
+  useEffect(()=>{if(!watching)return;const t=setInterval(()=>setNow(Date.now()),1000);return ()=>clearInterval(t);},[watching]);
   useEffect(()=>{
     if(!file){setLocalUrl('');return;}
     const u=URL.createObjectURL(file);setLocalUrl(u);return ()=>URL.revokeObjectURL(u);
   },[file]);
   useEffect(()=>()=>{stream?.getTracks().forEach(t=>t.stop());},[stream]);
   useEffect(()=>{
-    if(!me?.id || !session || session.source!=='device') return;
+    if(!me?.id || !session || session.source!=='device' || !watching) return;
     const sb=supabase(), id=me.id, hostId=session.host_id;
     const ch=sb.channel('cinema-'+session.session_id);
     channel.current=ch;
@@ -146,7 +163,7 @@ export function Cinema({onSessionChange}:{onSessionChange?:(active:boolean)=>voi
     const retry=setInterval(()=>{if(id!==hostId && !remote.current?.srcObject)send({from:id,kind:'ready'});},5000);
     return ()=>{clearInterval(retry);void sb.removeChannel(ch);channel.current=null;
       peers.current.forEach(p=>p.close());peers.current.clear();pendingIce.current.clear();};
-  },[me?.id,session?.session_id,session?.host_id,session?.source,stream]);
+  },[me?.id,session?.session_id,session?.host_id,session?.source,stream,watching]);
   useEffect(()=>{
     if(!me?.id)return;
     const sb=supabase();let live=true;
@@ -186,6 +203,26 @@ export function Cinema({onSessionChange}:{onSessionChange?:(active:boolean)=>voi
       await load();const r=await rpc<Result[]>('cinema_pending_results');if(r.length)setResult(r[0]);await refresh();
     }catch(e:any){toast.err(e.message);}
   }
+  async function stopWatching(){
+    if(!session||host)return;
+    const sid=session.session_id;
+    stopped.current=sid;setStoppedId(sid);setPreview(null);
+    try{sessionStorage.setItem('cinema-stopped-'+sid,'1');}catch{}
+    try{await rpc('cinema_leave',{p_session:sid});toast.ok('توقفت المشاهدة. التقدير: '+estimatePoints+' نقطة و'+estimateExp+' خبرة.');}
+    catch(e:any){toast.err(e.message||'تعذر تسجيل المغادرة');}
+  }
+  async function resumeWatching(){
+    if(!session)return;
+    try{await rpc('cinema_tick',{p_session:session.session_id,p_visible:document.visibilityState==='visible'});
+      sessionStorage.removeItem('cinema-stopped-'+session.session_id);stopped.current=null;setStoppedId(null);
+      const p=await rpc<Preview|null>('cinema_reward_preview',{p_session:session.session_id});setPreview(p);setPreviewAt(Date.now());setNow(Date.now());
+    }catch(e:any){toast.err(e.message);}
+  }
+  const elapsed=preview&&watching&&session?.playing&&document.visibilityState==='visible'?Math.min(20,Math.max(0,Math.floor((now-previewAt)/1000))):0;
+  const seconds=(preview?.seconds||0)+elapsed;
+  const extraMinutes=preview?Math.floor(seconds/60)-Math.floor(preview.seconds/60):0;
+  const estimatePoints=preview?Math.min(preview.max_points,preview.points+extraMinutes*preview.point_rate):0;
+  const estimateExp=preview?Math.min(preview.max_exp,preview.exp+extraMinutes*preview.exp_rate):0;
   async function control(playing:boolean) {
     if(!session)return;
     const pos=session.source==='device' ? Math.floor(video.current?.currentTime || 0) :
@@ -207,17 +244,23 @@ export function Cinema({onSessionChange}:{onSessionChange?:(active:boolean)=>voi
     catch(e:any){toast.err(e.message);}
   }
   if(!me)return <p>سجّل الدخول لفتح السينيما.</p>;
-  return <div className="cinema-page stack">
-    <div className="row between"><h1>🎬 السينيما</h1><button className="btn ghost" onClick={()=>setViewerOpen(true)}>المشاهدون · {viewers.length}</button></div>
+  return <div className="cinema-page cinema-v91 stack">
+    <div className="cinema-heading"><span className="eyebrow">ZAIN7 CINEMA</span><div className="row between"><h1>🎬 السينيما</h1><button className="btn ghost" onClick={()=>setViewerOpen(true)}>المشاهدون · {viewers.length}</button></div></div>
     <div ref={screen} className={'cinema-screen '+(theater?'cinema-theater':'')}>
-      {session?.source==='youtube' && session.video_id ? <CinemaYoutube key={session.session_id} videoId={session.video_id} timeline={session} host={host}
+      {session&&!watching?<div className="cinema-empty">أوقفت المشاهدة <button className="btn" onClick={()=>void resumeWatching()}>العودة للمشاهدة</button></div> :
+       session?.source==='youtube' && session.video_id ? <CinemaYoutube key={session.session_id} videoId={session.video_id} timeline={session} host={host}
         onControl={(playing,pos)=>void publish(playing,pos)} onEnd={()=>{if(host)void stop();}}/> :
         ((host && session?.source==='device') || (!session && mode==='device' && localUrl)) ? <video ref={video} src={localUrl} controls={!session} playsInline onEnded={()=>void stop()} /> :
         session?.source==='device' ? <><video ref={remote} autoPlay playsInline controls /><small>إذا لم يبدأ الصوت اضغط تشغيل.</small></> :
         <div className="cinema-empty">لا يوجد بث نشط حالياً</div>}
       {(session || localUrl) && <button className="cinema-fullscreen" onClick={()=>void fullscreen()} aria-label={theater?'خروج من الشاشة الكاملة':'شاشة كاملة'}>
         {theater?'✕ خروج':'⛶ شاشة كاملة'}</button>}
+      {session&&watching&&!host&&<button className="cinema-stop-view" onClick={()=>void stopWatching()} aria-label="إيقاف المشاهدة">×</button>}
     </div>
+    {session&&watching&&<section className="cinema-rewards"><div><small>رصيدك الحالي</small><b>⭐ {me.xp_balance}</b></div>
+      <div><small>خبرتك الحالية</small><b>✦ {me.exp}</b></div><div><small>مكافأة متوقعة</small><b>+{estimatePoints} نقطة · +{estimateExp} خبرة</b></div>
+      <div><small>مدة المشاهدة</small><b dir="ltr">{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</b></div>
+      <small>التقدير قبل التسوية وقد يتغير حسب الحدود وإعدادات الإدارة.</small></section>}
     {host && session && <div className="row">{session.source==='device' && <button className="btn ghost" onClick={()=>void control(!session.playing)}>{session.playing?'إيقاف مؤقت':'متابعة'}</button>}
       <button className="btn danger" onClick={()=>void stop()}>إنهاء البث وعرض المكافأة</button></div>}
     {!session && me.level<15 && <p className="muted">يمكنك المشاهدة الآن. بدء البث متاح من المستوى 15.</p>}

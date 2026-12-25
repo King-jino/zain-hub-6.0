@@ -7,9 +7,10 @@ import { nativeVoice } from '@/lib/native-recording';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
 export const NOTE_COLORS=['blue','violet','gold','mint','rose','sunset'] as const;
-export function ChatNoteEditor({userId,initial,onClose,onSaved}:{userId:string;initial?:{body:string;color?:string;audio_url?:string|null};onClose:()=>void;onSaved:()=>void}) {
+export function ChatNoteEditor({userId,initial,onClose,onSaved}:{userId:string;initial?:{body:string;color?:string;audio_url?:string|null;shape?:string};onClose:()=>void;onSaved:()=>void}) {
   const toast=useToast();
   const [body,setBody]=useState(initial?.body || ''), [color,setColor]=useState(initial?.color || 'blue');
+  const [shape,setShape]=useState(initial?.shape||'bubble'),[hours,setHours]=useState(24);
   const [existing,setExisting]=useState(initial?.audio_url || null), [clip,setClip]=useState<Blob|null>(null), [url,setUrl]=useState('');
   const [recording,setRecording]=useState(false), [seconds,setSeconds]=useState(0), [busy,setBusy]=useState(false);
   const recorder=useRef<MediaRecorder|null>(null), stream=useRef<MediaStream|null>(null), cancelled=useRef(false);
@@ -41,13 +42,19 @@ export function ChatNoteEditor({userId,initial,onClose,onSaved}:{userId:string;i
         if(error) throw new Error(error.message);
         audio=supabase().storage.from('chat').getPublicUrl(path).data.publicUrl;
       }
-      await rpc('publish_chat_note',{p_body:remove?'':body,p_color:color,p_audio:audio});
+      await rpc('publish_chat_note_v91',{p_body:remove?'':body,p_color:color,p_audio:audio,p_shape:shape,p_hours:hours});
       toast.ok(remove?'تم حذف النوت':'تم نشر النوت'); onSaved(); onClose();
     } catch(e:any) { toast.err(e.message); } finally { setBusy(false); }
   }
-  return <Modal title="نوت لمدة 24 ساعة" onClose={onClose}>
+  return <Modal title="تخصيص النوت" onClose={onClose}>
+    <div className="note-preview"><span className={'cc-note-bubble note-color-'+color+' note-shape-'+shape}>{body||'بماذا تفكر؟'}</span></div>
     <textarea className="input" maxLength={80} value={body} placeholder="بماذا تفكر؟" onChange={e => setBody(e.target.value)} />
-    <div className="cg-colors">{NOTE_COLORS.map(c => <button key={c} className={'note-color-'+c+(color===c?' selected':'')} aria-label={c} onClick={() => setColor(c)} />)}</div>
+    <div className="cg-colors">{NOTE_COLORS.map(c => <button key={c} className={'note-color-'+c+(color===c?' selected':'')} aria-label={c} aria-pressed={color===c} onClick={() => setColor(c)} />)}</div>
+    <div className="row">{[['bubble','فقاعة'],['pill','كبسولة'],['card','بطاقة']].map(([v,l])=>
+      <button key={v} className={'btn sm '+(shape===v?'':'ghost')} aria-pressed={shape===v} onClick={()=>setShape(v)}>{l}</button>)}</div>
+    <label className="f"><span>مدة ظهور النوت</span><select className="input" value={hours} onChange={e=>setHours(Number(e.target.value))}>
+      {[1,6,12,24].map(h=><option key={h} value={h}>{h} ساعة</option>)}</select></label>
+    <div className="row">{['👋','🎧','✨','📚','🎬'].map(emoji=><button className="btn sm ghost" key={emoji} disabled={body.length>=78} onClick={()=>setBody(v=>(v+' '+emoji).trim().slice(0,80))}>{emoji}</button>)}</div>
     {(url || existing) && <div className="row"><audio controls src={url || existing || ''} /><button className="btn sm ghost" onClick={() => { setClip(null); setExisting(null); }}>حذف الصوت</button></div>}
     <button className="btn ghost" disabled={busy} onClick={record}>{recording?'■ إيقاف '+seconds+'ث':'🎙 تسجيل نوت صوتية حتى 30 ثانية'}</button>
     <button className="btn" disabled={busy || recording || (!body.trim() && !clip && !existing)} onClick={() => save()}>نشر</button>

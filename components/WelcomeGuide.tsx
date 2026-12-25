@@ -9,11 +9,12 @@ const steps=[
  {title:'عد إلى الرئيسية',text:'من الرئيسية تصل إلى الأقسام المتاحة لك. افتح فقاعة المرشد في أي وقت للحصول على شرح جديد.',path:'/'}
 ];
 export function WelcomeGuide(){
- const {me}=useMe(),router=useRouter();
+ const {me,settings}=useMe(),router=useRouter();
+ const enabled=(settings as unknown as Record<string,unknown>|null)?.guide_enabled!==false;
  const card=useRef<HTMLElement>(null);
  const [step,setStep]=useState<number|null>(null),[welcome,setWelcome]=useState(false);
  useEffect(()=>{
-  if(!me?.id)return;
+  if(!me?.id||!enabled)return;
   try{
    const key='guide-tour-complete-'+me.id;
    const fresh=Date.now()-Date.parse(me.created_at)<86400000&&me.level<=2;
@@ -22,7 +23,7 @@ export function WelcomeGuide(){
     sessionStorage.setItem('guide-welcomed-'+me.id,'1');setWelcome(true);
    }
   }catch{}
- },[me?.id]);
+ },[me?.id,enabled]);
  useEffect(()=>{if(!welcome)return;const t=setTimeout(()=>setWelcome(false),4500);return ()=>clearTimeout(t);},[welcome]);
  useEffect(()=>{
   if(step===null)return;
@@ -37,7 +38,7 @@ export function WelcomeGuide(){
   if(step<steps.length-1)setStep(step+1);
   else {try{localStorage.setItem('guide-tour-complete-'+me.id,'1');sessionStorage.setItem('guide-welcomed-'+me.id,'1');}catch{}setStep(null);setWelcome(true);}
  }
- if(!me)return null;
+ if(!me||!enabled)return null;
  return <>
  {welcome&&<div className="guide-welcome" role="status">👋 مرحباً بعودتك، {me.display_name||me.username}! <button onClick={()=>setWelcome(false)} aria-label="إغلاق">✕</button></div>}
  {step!==null&&<div className="guide-tour-overlay"><section ref={card} className="guide-tour-card" role="dialog" aria-modal="true" aria-label="جولة المرشد">

@@ -7,7 +7,7 @@ import { useToast } from '@/components/Toast';
 import { Skeletons } from '@/components/Ui';
 import type { Settings, WheelPrize } from '@/lib/util';
 import { SoundAssetAdmin } from '@/components/SoundSettings';
-import { GuideAudioAdmin } from '@/components/GuideAudioAdmin';
+import Link from 'next/link';
 import { CinemaRewardAdmin } from '@/components/CinemaRewardAdmin';
 import { LuckBoxAdmin } from '@/components/LuckBoxAdmin';
 
@@ -58,7 +58,7 @@ export default function Page() {
       <LuckBoxAdmin />
       <CinemaRewardAdmin />
       <SoundAssetAdmin />
-      <GuideAudioAdmin />
+      <Link href="/admin/guide" className="btn ghost">إدارة المرشد التعليمي</Link>
 
     </>
   );

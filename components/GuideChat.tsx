@@ -1,25 +1,33 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { rpc } from '@/lib/util';
 import { matchGuideTopics, type CommunityHit, type GuideTopic } from '@/lib/guide-knowledge';
 import { unlocks } from '@/lib/guide-unlocks';
 import { earningLabels } from '@/lib/earning-labels';
+import { defaultGuideContent, getGuideContent } from '@/lib/guide-content';
 
-const intro='أنا مرشد ZAIN7 HUB. أشرح لك الأقسام وأساعدك في الوصول إليها. اضغطني مرة لفتح المحادثة، أو مرتين للتعريف بي. اكتب مثلاً «كيف أجمع نقاط؟» أو اسم درس أو عضو وسأبحث عنه. يمكنك أيضاً فتح أي قسم والضغط عليّ لشرحه.';
 type Reply={text:string;own?:boolean;links?:{title:string;href:string}[]};
 export function GuideChat({initialIntro,onClose,level,isAdmin,onSpeak,sound,onSound}:{initialIntro:boolean;onClose:()=>void;level:number;isAdmin:boolean;onSpeak:()=>void;sound:boolean;onSound:(v:boolean)=>void}){
- const router=useRouter(),[query,setQuery]=useState(''),[busy,setBusy]=useState(false);
- const [messages,setMessages]=useState<Reply[]>([{text:initialIntro?intro:'أهلاً! أخبرني بما تبحث عنه وسأساعدك في الوصول إليه.'}]);
+ const router=useRouter(),path=usePathname(),[query,setQuery]=useState(''),[busy,setBusy]=useState(false);
+ const [messages,setMessages]=useState<Reply[]>([{text:initialIntro?defaultGuideContent('/intro').explain:'أهلاً! أخبرني بما تبحث عنه وسأساعدك في الوصول إليه.'}]);
  const end=useRef<HTMLDivElement>(null),active=useRef(true);
  useEffect(()=>{active.current=true;return ()=>{active.current=false;};},[]);
+ useEffect(()=>{if(!initialIntro)return;
+  void getGuideContent('/intro').then(c=>{if(active.current)setMessages(m=>m.map((v,i)=>i===0?{text:c.explain+'\n'+c.examples}:v));}).catch(()=>{});
+ },[initialIntro]);
  useEffect(()=>{end.current?.scrollIntoView({block:'nearest'});},[messages,busy]);
+ async function explainSection(section:string){
+  const content=await getGuideContent(section).catch(()=>null);
+  if(!active.current)return;
+  setMessages(m=>[...m,{text:content?content.explain+'\nمثال: '+content.examples:'تعذر تحميل الشرح الآن.'}]);
+ }
  function visit(t:GuideTopic){
   const required=unlocks[t.path]?.level;
   if(required&&!isAdmin&&level<required){
    setMessages(m=>[...m,{text:'يفتح قسم '+t.title+' عند المستوى '+required+'. يمكنك متابعة التقدم من الأقسام المتاحة.'}]);return;
   }
-  router.push(t.path);setMessages(m=>[...m,{text:t.explain}]);
+  router.push(t.path);void explainSection(t.path);
   if(t.path==='/earnings'){
    void rpc<{kind:string;unit:string;used:number;cap:number|null}[]>('earning_status_v46').then(rows=>{
     if(!active.current||!rows?.length)return;
@@ -64,7 +72,8 @@ export function GuideChat({initialIntro,onClose,level,isAdmin,onSpeak,sound,onSo
     }}>{l.title} ‹</button>)}</div>)}
    {busy&&<small>جارٍ البحث…</small>}<div ref={end}/>
   </div>
-  <div className="guide-chat-tools"><button className="btn sm ghost" onClick={()=>setMessages(m=>[...m,{text:intro}])}>من أنت؟</button>
+  <div className="guide-chat-tools"><button className="btn sm" onClick={()=>void explainSection(path)}>اشرح هذا القسم</button>
+   <button className="btn sm ghost" onClick={()=>void explainSection('/intro')}>من أنت؟</button>
    <button className="btn sm ghost" onClick={onSpeak} disabled={!sound}>تشغيل الصوت</button>
    <label><input type="checkbox" checked={sound} onChange={e=>onSound(e.target.checked)}/> الصوت</label></div>
   <form onSubmit={submit}><input className="input" placeholder="اسأل المرشد أو ابحث…" value={query} maxLength={80} onChange={e=>setQuery(e.target.value)}/>

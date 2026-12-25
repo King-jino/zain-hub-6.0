@@ -1,8 +1,9 @@
 import { MarkUpdateRead } from '@/components/UpdateBadge';
 export default function Page() {
   return <div className="stack"><section className="hero stack"><h1>عن ZAIN7 HUB</h1><p>موقع للتعلم والدردشة والمشاركة مع الأعضاء.</p>
-    <span className="version-tag" dir="ltr">ver: 9.0</span></section>
-    <MarkUpdateRead/><h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 9.0 · صوت السيرة ومحادثة المرشد</h3><ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}><li>تحسين تسجيل صوت السيرة ورفع صيغ صوتية شائعة حتى 30 ثانية.</li><li>رفع صوت المرشد حتى 10 ميغابايت من الإدارة.</li><li>ضغطة لفتح محادثة المرشد وضغطتان للتعريف به.</li><li>بحث بالكلمات المفتاحية يقود إلى القسم المناسب مع شرحه، ويعرض طرق جمع النقاط والخبرة.</li></ul></section>
+    <span className="version-tag" dir="ltr">ver: 9.1</span></section>
+    <MarkUpdateRead/><h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 9.1 · السينيما والمحادثات والمرشد</h3><ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}><li>إيقاف المشاهدة والعودة إليها مع عرض الرصيد والخبرة والمكافأة المتوقعة في السينيما.</li><li>تصميم جديد للمحادثات والنوت مع أشكال وألوان ومدد ظهور قابلة للاختيار.</li><li>زر شرح القسم في محادثة المرشد مع أمثلة.</li><li>قسم إدارة مستقل لنصوص المرشد وأمثلته وأصواته وتفعيل ظهوره.</li></ul></section>
+    <section className="card stack"><h3>الإصدار 9.0 · صوت السيرة ومحادثة المرشد</h3><ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}><li>تحسين تسجيل صوت السيرة ورفع صيغ صوتية شائعة حتى 30 ثانية.</li><li>رفع صوت المرشد حتى 10 ميغابايت من الإدارة.</li><li>ضغطة لفتح محادثة المرشد وضغطتان للتعريف به.</li><li>بحث بالكلمات المفتاحية يقود إلى القسم المناسب مع شرحه، ويعرض طرق جمع النقاط والخبرة.</li></ul></section>
     <section className="card stack"><h3>الإصدار 8.6</h3><ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}><li>فقاعة مرشد ذهبية قابلة للسحب.</li><li>إظهار نتيجة عجلة الحظ بعد اكتمال دورانها.</li><li>صناديق حظ بجوائز وتكلفة وحد يومي تحددها الإدارة.</li><li>العجلة والصناديق داخل قسم الترفيه، وتجميع المهام والتحديات والمكافآت في قسم واحد.</li></ul></section><section className="card stack"><h3>الإصدار 8.5 · المرشد والمستويات</h3>
       <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
         <li>شارات مستويات تتطور في اللون والشكل، مع تهنئة صوتية ومرئية عند التقدم.</li>

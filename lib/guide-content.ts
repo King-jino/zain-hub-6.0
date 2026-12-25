@@ -1,0 +1,29 @@
+import { guideTopics } from './guide-knowledge';
+import { supabase } from './supabase/client';
+export type GuideContent={explain:string;examples:string};
+export const guideSections=[{path:'/',title:'الرئيسية',explain:'من الرئيسية تصل إلى أقسام المجتمع وتتابع تقدمك.',keywords:''},
+ ...guideTopics,{path:'/intro',title:'التعريف بالمرشد',explain:'أنا مرشد ZAIN7 HUB. أشرح لك الأقسام وأساعدك في البحث. اضغطني مرة لفتح المحادثة، أو مرتين للتعريف بي. اكتب «نقاط» لمعرفة طرق جمعها.',keywords:''}];
+export const guideKey=(path:string)=>path==='/'?'home':path.slice(1).replace(/\//g,'_');
+export const guideAudioKey=(path:string)=>path==='/'?'guide_audio':path==='/intro'?'guide_audio_intro':'guide_audio_'+guideKey(path);
+const examples:Record<string,string>={
+ '/intro':'جرّب كتابة «كيف أجمع نقاط؟» أو افتح قسماً واضغط «اشرح هذا القسم».',
+ '/':'افتح الأكاديمية لقراءة درس، أو اكتب «نقاط» لمعرفة طرق جمعها.',
+ '/profile':'لتغيير صورتك، افتح ملفي ثم اضغط ترس الإعدادات.',
+ '/academy':'افتح الدرس الأول، اقرأه ثم أرسل إجابة الواجب للمراجعة.',
+ '/chat':'اختر غرفة، ثم اضغط مطولاً على رسالة واختر الرد.',
+ '/earnings':'راجع صف الدردشة لمعرفة الحد اليومي وما جمعته منه.',
+ '/store':'افتح منتجاً لعرض سعره قبل الشراء.',
+ '/cinema':'اضغط × لإيقاف مشاهدتك، ثم اختر العودة للمشاهدة إذا أردت.',
+ '/arcade':'افتح عجلة الحظ لمراجعة المحاولات المتاحة.'
+};
+export function defaultGuideContent(path:string):GuideContent{
+ const section=guideSections.find(t=>t.path===path);
+ return {explain:section?.explain||'افتح عناصر هذا القسم لعرض تفاصيلها وخياراتها.',examples:examples[path]||'اختر أحد العناصر الظاهرة في الصفحة لعرض تفاصيله.'};
+}
+export async function getGuideContent(path:string):Promise<GuideContent>{
+ const fallback=defaultGuideContent(path);
+ const {data}=await supabase().from('settings').select('value').eq('key','guide_content_'+guideKey(path)).maybeSingle();
+ const value=data?.value as Partial<GuideContent>|undefined;
+ return {explain:typeof value?.explain==='string'&&value.explain?value.explain:fallback.explain,
+  examples:typeof value?.examples==='string'?value.examples:fallback.examples};
+}

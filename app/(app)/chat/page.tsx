@@ -57,6 +57,7 @@ export default function ChatPage() {
   const [typing,setTyping]=useState<string[]>([]);
   const lastTyping=useRef(0);
   const [online,setOnline]=useState(0);
+  const [atBottom,setAtBottom]=useState(true);
   const box=useRef<HTMLDivElement>(null), stick=useRef(true);
   const {prefs,setPrefs,background}=useChatPrefs();
   const roomId=room?.id;
@@ -136,7 +137,7 @@ export default function ChatPage() {
   const refreshPremium=useCallback(() => { void rpc<boolean>('chat_premium_status').then(setPremium).catch(() => {}); },[]);
   useEffect(() => { if(me) refreshPremium(); },[me?.id,refreshPremium]);
   const enter=useCallback((r: CommunityRoom, push=true) => {
-    setRoom(r); setText(''); setReply(null); setMenu(null); setPanel(null); setSearch(''); setSearchOpen(false); stick.current=true;
+    setRoom(r); setText(''); setReply(null); setMenu(null); setPanel(null); setSearch(''); setSearchOpen(false); stick.current=true;setAtBottom(true);
     if(push) window.history.pushState({communityRoom:r.id},'', '/chat?room='+encodeURIComponent(r.id));
     if(!r.is_direct) void rpc('room_member_action',{p_room:r.id,p_user:me?.id,p_action:'join',p_minutes:60}).catch(() => {});
   },[me?.id]);
@@ -270,18 +271,21 @@ export default function ChatPage() {
   if(!room) return <CommunityLobby openRoom={r => enter(r)} premium={premium} refreshPremium={refreshPremium} />;
   const selectedStyle=menu && styles[menu.user_id];
   const pinned=[...messages].reverse().find(m => m.pinned_at && !m.deleted);
-  return <div className="cc-chat cc-chat-v5 cc-chat-v65" style={{background}}>
+  return <div className="cc-chat cc-chat-v5 cc-chat-v65 cc-chat-v91" style={{background}}>
     <ChatActivity />
     <header className="cc-chat-head"><button className="iconbtn" onClick={() => {
       if(window.history.state?.communityRoom) window.history.back();
       else { window.history.replaceState(null,'','/chat'); setRoom(null); }
     }} aria-label="رجوع"><HubIcon name="back" /></button>
-      <div className="grow"><b>{room.name}</b></div>
+      <span className="cc-head-icon" aria-hidden>{room.icon || '💬'}</span>
+      <div className="grow"><b>{room.name}</b><small>● {online} متصل الآن</small></div>
+      <button className="iconbtn" onClick={()=>{setSearchOpen(v=>!v);setSearch('');}} aria-label="بحث في الرسائل" aria-expanded={searchOpen}><HubIcon name="search"/></button>
+      <button className="iconbtn" onClick={()=>setPanel('members')} aria-label="أعضاء الغرفة"><HubIcon name="user"/></button>
       <button className="iconbtn" onClick={() => setPanel('settings')} aria-label="إعدادات الشات"><HubIcon name="settings" /></button>
     </header>
     {searchOpen && <input className="input" placeholder="ابحث في رسائل الغرفة" value={search} onChange={e => setSearch(e.target.value)} />}
     {pinned && <button className="cc-pin" onClick={e => openMenu(pinned,e.currentTarget.getBoundingClientRect())}>📌 {pinned.body || 'رسالة مثبتة'}</button>}
-    <div ref={box} className="cc-messages" onScroll={e => { const el=e.currentTarget; stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<80; }}>
+    <div ref={box} className="cc-messages" onScroll={e => { const el=e.currentTarget; stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<80;setAtBottom(stick.current); }}>
       {more && !search && <button className="btn sm ghost cc-older" onClick={older}>رسائل أقدم</button>}
       {loading && <p className="muted center">جارٍ التحميل…</p>}
       {!loading && !messages.length && <p className="muted center">ابدأ الحوار في هذه الغرفة.</p>}
@@ -321,6 +325,7 @@ export default function ChatPage() {
         </div>;
       })}
     </div>
+    {!atBottom&&<button className="cc-jump-latest" onClick={()=>{if(box.current)box.current.scrollTo({top:box.current.scrollHeight,behavior:'smooth'});stick.current=true;setAtBottom(true);}}>↓ آخر الرسائل</button>}
     {typing.length>0 && <small className="cc-typing">{typing.slice(0,3).join('، ')} يكتب الآن…</small>}
     {me && <CommunityComposer userId={me.id} text={text} setText={changeText} busy={busy} premium={premium} canMentionAll={canManage && !room.is_direct} mentionRequest={mentionRequest}
       reply={reply ? (styles[reply.user_id]?.username || 'عضو')+': '+(reply.body.slice(0,50)||'مرفق') : null}

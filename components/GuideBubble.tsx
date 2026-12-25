@@ -10,6 +10,7 @@ import { useFloatingDrag } from './useFloatingDrag';
 export { unlocks } from '@/lib/guide-unlocks';
 import { unlocks } from '@/lib/guide-unlocks';
 import { GuideChat } from './GuideChat';
+import { getGuideContent } from '@/lib/guide-content';
 const tips:Record<string,string>={
  '/chat':'اختر غرفة من قائمة المحادثات، واضغط مطولاً على الرسالة لعرض خيارات الرد والتفاعل. يمكنك أيضاً فتح بروفايل العضو للتواصل معه.',
  '/academy':'ابدأ بأول درس متاح واقرأ محتواه، ثم افتح واجبه وأرسل إجابتك. بعد قبول الواجب يفتح الدرس التالي في المسار.',
@@ -28,8 +29,10 @@ const tips:Record<string,string>={
  '/arcade':'اختر اللعبة ثم أنشئ غرفة أو انضم برمزها إذا كانت تدعم اللعب عبر الإنترنت.'
 };
 export function GuideBubble(){
- const {me}=useMe(),path=usePathname();
+ const {me,settings}=useMe(),path=usePathname();
+ const enabled=(settings as unknown as Record<string,unknown>|null)?.guide_enabled!==false;
  const [open,setOpen]=useState(false),[message,setMessage]=useState(''),[audio,setAudio]=useState(''),[sound,setSound]=useState(true);
+ const [customTip,setCustomTip]=useState('');
  const [chat,setChat]=useState<'chat'|'intro'|null>(null);
  const clickTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const [levelNotice,setLevelNotice]=useState<number|null>(null);
@@ -58,7 +61,7 @@ export function GuideBubble(){
   if(!value)player.current?.pause();
  }
  useEffect(()=>{
-  if(!me?.id)return;
+  if(!me?.id||!enabled)return;
   try{setSound(localStorage.getItem('guide-sound-'+me.id)!=='off');}catch{}
 
   const key='guide_audio_'+path.slice(1);setAudio('');
@@ -76,19 +79,22 @@ export function GuideBubble(){
    if(me.level>prev){setLevelNotice(me.level);const prefs=soundPrefs();if(prefs.enabled){try{const ctx=new AudioContext(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.frequency.value=420+levelTier(me.level)*55;gain.gain.setValueAtTime(.08*prefs.volume,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.4);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.4);osc.onended=()=>{void ctx.close();};}catch{}}}
    const available=Object.values(unlocks).filter(v=>v.level<=me.level&&!seen.includes(v.title));
    if(available.length){const titles=available.map(v=>v.title);localStorage.setItem(k,JSON.stringify([...seen,...titles]));
-    setMessage('الأقسام المتاحة الآن: '+titles.join('، ')+'. اضغط فقاعة المرشد لأي شرح.');setOpen(true);}
+    setCustomTip('');setMessage('الأقسام المتاحة الآن: '+titles.join('، ')+'. اضغط فقاعة المرشد لأي شرح.');setOpen(true);}
   }catch{}
- },[me?.id,me?.level]);
- useEffect(()=>{if(!me?.id||!info||me.level<info.level)return;try{if(Date.now()-Date.parse(me.created_at)<86400000 && me.level<=2 && !localStorage.getItem('guide-tour-complete-'+me.id))return;const k='guide-visited-'+me.id;const seen=JSON.parse(localStorage.getItem(k)||'[]') as string[];if(!seen.includes(path)){localStorage.setItem(k,JSON.stringify([...seen,path]));if(!chat){setMessage(info.title+' · '+info.help);setOpen(true);}}}catch{}},[path,me?.id,me?.level,chat]);
+ },[me?.id,me?.level,enabled]);
+ useEffect(()=>{if(!me?.id||!enabled||!info||me.level<info.level)return;let live=true;try{if(Date.now()-Date.parse(me.created_at)<86400000 && me.level<=2 && !localStorage.getItem('guide-tour-complete-'+me.id))return;const k='guide-visited-'+me.id;const seen=JSON.parse(localStorage.getItem(k)||'[]') as string[];if(!seen.includes(path)){localStorage.setItem(k,JSON.stringify([...seen,path]));if(!chat){
+  setMessage(info.title+' · '+info.help);setCustomTip(tips[path]||'');setOpen(true);
+  void getGuideContent(path).then(c=>{if(live){setMessage(info.title+' · '+c.explain);setCustomTip(c.examples);}}).catch(()=>{});
+ }}}catch{}return ()=>{live=false;};},[path,me?.id,me?.level,chat,enabled]);
  useEffect(()=>()=>{player.current?.pause();if(clickTimer.current)clearTimeout(clickTimer.current);},[]);
- if(!me)return null;
+ if(!me||!enabled)return null;
  return <>
  <button className="guide-bubble" style={floating.style} {...floating.handlers} aria-label="محادثة المرشد، اضغط مرتين للتعريف" title="ضغطة للمحادثة، ضغطتان للتعريف" onClick={e=>guideClick(e.detail)}>
  <span className="guide-mark"><b>Z</b><small>المرشد</small></span></button>
  {chat&&<GuideChat key={chat} initialIntro={chat==='intro'} level={me.level} isAdmin={me.role==='admin'}
-  onClose={()=>{setChat(null);player.current?.pause();}} onSpeak={()=>void speakIntro()} sound={sound} onSound={changeSound}/>}
+  onClose={()=>{setChat(null);player.current?.pause();}} onSpeak={speak} sound={sound} onSound={changeSound}/>}
  {open&&<Modal title="المرشد التعليمي" onClose={()=>{setOpen(false);player.current?.pause();}}>
- <p>{message}</p>{info && message.startsWith(info.title) && <p className="muted">{tips[path]}</p>}{!info && <p className="muted">من قائمة الأقسام يمكنك الوصول إلى الدردشة والأكاديمية والمتجر. الأقسام المقفلة تفتح مع تقدم مستواك، واضغط عليّ في أي وقت لإعادة الشرح.</p>}<label className="row"><input type="checkbox" checked={sound} onChange={e=>{
+ <p>{message}</p>{info && message.startsWith(info.title) && customTip&& <p className="muted">{customTip}</p>}{!info && <p className="muted">من قائمة الأقسام يمكنك الوصول إلى الدردشة والأكاديمية والمتجر. الأقسام المقفلة تفتح مع تقدم مستواك، واضغط عليّ في أي وقت لإعادة الشرح.</p>}<label className="row"><input type="checkbox" checked={sound} onChange={e=>{
   changeSound(e.target.checked);
  }}/> صوت المرشد</label>
  {audio&&sound&&<button className="btn ghost" onClick={speak}>تشغيل الشرح الصوتي</button>}

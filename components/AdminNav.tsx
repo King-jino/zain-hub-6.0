@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 const links=[
+ ['/admin/guide','المرشد التعليمي','✦'],
  ['/admin','نظرة عامة','▦'],['/admin/users','المستخدمون','👥'],['/admin/chat','الدردشة','💬'],
  ['/admin/academy','الأكاديمية','🎓'],['/admin/dubbing','الدبلجة','🎙'],['/admin/tasks','المهام','🎯'],
  ['/admin/store','المتجر','🛍'],['/admin/contests','التحديات','🧠'],['/admin/calendar','تقويم الفعاليات','📅'],['/admin/teams','المنافسات الجماعية','🏅'],['/admin/ideas','الاقتراحات','💡'],['/admin/settings','الإعدادات','⚙']

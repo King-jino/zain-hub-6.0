@@ -1,0 +1,38 @@
+.cinema-v91{gap:1rem}
+.cinema-heading{padding:1rem 1.15rem;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#6247ae30,#2586c52b,var(--card))}
+.cinema-v91 .cinema-screen{border:1px solid #6478ae66;box-shadow:0 8px 25px #0003}
+.cinema-stop-view{position:absolute;right:.55rem;top:.55rem;z-index:4;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff66;background:#171d31dc;color:white;font-size:1.5rem;cursor:pointer;line-height:1}
+.cinema-empty{display:grid;justify-items:center;gap:.6rem;padding:1rem;text-align:center}
+.cinema-rewards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem;padding:.75rem;border:1px solid var(--line);background:var(--card);border-radius:18px}
+.cinema-rewards>div{display:grid;gap:.15rem;padding:.55rem;border-radius:12px;background:var(--card2);overflow-wrap:anywhere}
+.cinema-rewards small{color:var(--muted);font-size:.75rem}.cinema-rewards>small{grid-column:1/-1}
+.cinema-rewards b{font-size:.95rem;color:var(--text)}
+.cinema-dock.mini .cinema-stop-view{width:28px;height:28px;font-size:1.1rem;top:.25rem;right:.25rem}
+.cc-lobby{gap:.85rem}
+.cc-lobby-title{padding:.55rem .2rem;border-bottom:1px solid var(--line)}
+.cc-notes{padding:.65rem .4rem;gap:.65rem;align-items:stretch;border:1px solid var(--line);border-radius:18px;background:linear-gradient(140deg,#7260bc1c,var(--card));overflow-x:auto;overflow-y:hidden}
+.cc-note-tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:.25rem;min-width:82px;max-width:100px;padding:.2rem}
+.cc-note-tile .cc-note-bubble,.note-preview .cc-note-bubble{position:relative;inset:auto;transform:none;order:-1;width:auto;max-width:96px;max-height:44px;min-height:27px;display:grid;place-items:center;background:var(--note-bg,#2563eb);color:#fff;border:1px solid #ffffff3b;border-radius:13px;padding:.25rem .45rem;overflow:visible;overflow-wrap:anywhere;line-height:1.25;font-size:.7rem;text-align:center}
+.cc-note-tile .cc-note-bubble:after,.note-preview .cc-note-bubble:after{content:'';position:absolute;bottom:-5px;left:calc(50% - 4px);width:8px;height:8px;background:var(--note-bg,#2563eb);transform:rotate(45deg)}
+.cc-note-tile .note-shape-pill,.note-preview .note-shape-pill{border-radius:30px}
+.cc-note-tile .note-shape-pill:after,.note-preview .note-shape-pill:after,.cc-note-tile .note-shape-card:after,.note-preview .note-shape-card:after{display:none}
+.cc-note-tile .note-shape-card,.note-preview .note-shape-card{border-radius:5px 12px 12px 12px}
+.note-preview{display:flex;justify-content:center;align-items:center;padding:.75rem;background:var(--card2);border-radius:14px}
+.note-preview .cc-note-bubble{max-width:240px;max-height:none;font-size:.9rem}
+.cc-lobby-actions{display:flex;gap:.45rem;align-items:center;flex-wrap:wrap}
+.cc-lobby-actions .btn{min-height:36px;padding:.4rem .7rem;flex:0 1 auto;flex-direction:row;font-size:.82rem}
+.cc-room-card{border-radius:16px!important;transition:background .2s,border-color .2s}
+.cc-room-card:hover{border-color:var(--accent)!important}
+.cc-chat-v91{gap:.4rem;isolation:isolate}
+.cc-chat-v91 .cc-chat-head{border-radius:16px;background:linear-gradient(110deg,var(--card2),var(--card));padding:.45rem .6rem;gap:.45rem}
+.cc-head-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:11px;background:#6760b733;border:1px solid var(--line);flex:none}
+.cc-chat-v91 .cc-chat-head .iconbtn{border:1px solid var(--line);border-radius:10px;width:32px;height:32px;background:var(--card)}
+.cc-chat-v91 .cc-chat-head small{color:var(--ok);font-size:.68rem}
+.cc-chat-v91 .cc-messages{border-radius:16px;background-image:radial-gradient(ellipse at 15% 0%,#7d70cc19,transparent 55%),radial-gradient(ellipse at 95% 85%,#4e9dec14,transparent 60%);padding:.65rem .5rem;gap:.35rem}
+.cc-chat-v91 .cc-bubble{padding:.42rem .65rem;line-height:1.55;border-radius:14px 14px 5px 14px;box-shadow:0 1px 2px #0002}
+.cc-chat-v91 .cc-msg-content.mine .cc-bubble{border-radius:14px 14px 14px 5px}
+.cc-chat-v91 .cc-compose-form{border-radius:22px;background:var(--card2);border:1px solid var(--line);padding:.25rem .35rem;gap:.2rem}
+.cc-chat-v91 .cc-tool,.cc-chat-v91 .cc-send{border-radius:50%;width:34px;height:34px}
+.cc-jump-latest{align-self:center;background:var(--card2);border:1px solid var(--line);border-radius:18px;padding:.3rem .7rem;font-size:.75rem;cursor:pointer}
+@media(max-width:560px){.cinema-rewards{grid-template-columns:repeat(2,minmax(0,1fr))}.cc-chat-v91 .cc-chat-head{padding:.35rem .45rem}.cc-chat-v91 .cc-chat-head .iconbtn{width:30px;height:30px}}
+@media(prefers-reduced-motion:reduce){.cc-room-card{transition:none}}
