@@ -8,6 +8,7 @@ export type Profile = {
   created_at: string; hide_visits?: boolean; profile_background?: string; display_titles?: string[]; rare_style?: string | null;
   cosmetic_theme?: string | null; cosmetic_frame?: string | null;
   bio?: string;
+  profile_cover_path?: string | null; profile_cover_blur?: number;
 };
 export type WheelPrize = { label: string; xp: number; weight: number };
 export type Settings = {

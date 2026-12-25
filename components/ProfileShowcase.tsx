@@ -4,7 +4,8 @@ import { Modal } from './Ui';
 import { expNeeded, fmtNum, type Curve } from '@/lib/util';
 import { supabase } from '@/lib/supabase/client';
 import { RARE_CODES, RARE_NAMES } from './RareStyles';
-import { CosmeticAvatar, cosmeticIndex, themeStyle } from './CosmeticVisuals';
+import { CosmeticAvatar, cosmeticIndex, themeStyle, frameRingStyle } from './CosmeticVisuals';
+import { coverUrl } from './ProfileCoverSettings';
 
 export const BACKGROUNDS: Record<string, string> = { ocean: 'أزرق المحيط', violet: 'بنفسجي', emerald: 'زمردي', gold: 'ذهبي', midnight: 'ليلي' };
 export type ShowcaseData = {
@@ -12,6 +13,7 @@ export type ShowcaseData = {
   role?: string; level: number; level_name?: string; exp?: number; xp_balance?: number;
   equipped_title?: string | null; display_titles?: string[]; profile_background?: string; rare_style?: string | null;
   cosmetic_theme?: string | null; cosmetic_frame?: string | null; bio?: string | null;
+  profile_cover_path?: string | null; profile_cover_blur?: number;
 };
 type Reward = { level: number; title: string | null; points: number; frame: string | null };
 
@@ -34,19 +36,23 @@ export function ProfileShowcase({ person: p, curve, stats, children, onSettings 
   const titles = [...new Set(p.display_titles ?? (p.equipped_title ? [p.equipped_title] : []))].slice(0, 5);
   const theme = cosmeticIndex(p.cosmetic_theme, 'theme');
   const rare = theme < 0 && p.rare_style && RARE_CODES.includes(p.rare_style) ? p.rare_style : null;
-  return <section style={themeStyle(p.cosmetic_theme)} className={`profile-showcase profile-v5 bg-${p.profile_background && p.profile_background in BACKGROUNDS ? p.profile_background : 'ocean'} ${rare ? 'rare-profile rare-' + rare : ''} ${theme >= 0 ? 'cosmetic-theme theme-variant-' + theme : ''}`}>
+  const cover=coverUrl(p.profile_cover_path);
+  return <section style={themeStyle(p.cosmetic_theme)} className={`profile-showcase profile-v5 profile-v6 bg-${p.profile_background && p.profile_background in BACKGROUNDS ? p.profile_background : 'ocean'} ${rare ? 'rare-profile rare-' + rare : ''} ${theme >= 0 ? 'cosmetic-theme theme-variant-' + theme : ''}`}>
     <div className="showcase-art" aria-hidden="true" />
-    <div className="profile-v5-banner" aria-hidden="true" />
+    <div className="profile-v6-cover" aria-hidden="true">
+      {cover?<img src={cover} alt="" style={{filter:'blur('+Math.max(0,Math.min(24,p.profile_cover_blur||0))+'px)'}}/>:
+        <div className="profile-v6-landscape"><i/><b/></div>}
+    </div>
     <div className="profile-v5-identity">
-      <div className="profile-portrait">
-        <CosmeticAvatar name={p.display_name || p.username} url={p.avatar_url} frame={p.cosmetic_frame} legacyFrame={p.equipped_frame} size={80} />
+      <div className="profile-portrait" style={frameRingStyle(p.cosmetic_frame,p.equipped_frame)}>
+        <CosmeticAvatar name={p.display_name || p.username} url={p.avatar_url} frame={null} legacyFrame={null} size={88} />
       </div>
       <div className="profile-v5-name"><div className="showcase-name"><h1>{p.display_name || p.username}</h1></div>
         <div className="showcase-handle" dir="ltr">@{p.username}</div>
       </div>
       {onSettings && <button className="iconbtn profile-v5-settings" onClick={onSettings} aria-label="إعدادات البروفايل" title="إعدادات البروفايل">⚙</button>}
     </div>
-    {p.bio && <p className="profile-bio">{p.bio}</p>}
+    {p.bio && <details className="profile-fold"><summary>نبذة شخصية</summary><p className="profile-bio">{p.bio}</p></details>}
     {p.role === 'admin' && <div className="leader-badge">♛ قائد الإدارة</div>}
     {rare && <div className="rare-profile-badge">✦ {RARE_NAMES[rare]}</div>}
     {titles.length > 0 && <div className="showcase-titles">{titles.map((t, i) => <span key={t} className={`showcase-title title-${i}`}>✦ {t}</span>)}</div>}

@@ -14,6 +14,7 @@ import { FollowList } from '@/components/FollowList';
 import { Modal, Skeletons } from '@/components/Ui';
 import Link from 'next/link';
 import { SoundSettings } from '@/components/SoundSettings';
+import { ProfileCoverSettings } from '@/components/ProfileCoverSettings';
 
 function Inner() {
   const { me, settings, refresh } = useMe();
@@ -75,12 +76,12 @@ function Inner() {
       </ProfileShowcase>
       {list && <FollowList username={me.username} kind={list} meId={me.id} onClose={() => setList(null)} />}
 
-      <section className="card stack"><div className="row between"><h2>👀 زوّار ملفي</h2></div>
+      <details className="profile-fold"><summary>👀 زوّار ملفي</summary><section className="stack">
         <p className="muted">أنت وحدك ترى هذه القائمة (آخر 30 يوماً). إن فعّلت «زيارة خفية» فلن تظهر زياراتك للآخرين.</p>
         {visitors.length === 0 ? <p className="muted">لا زوار بعد.</p> : visitors.map((v: any) => (
           <Link key={v.user_id} href={`/u/${v.username}`} className="list-row"><Avatar name={v.display_name || v.username} url={v.avatar_url} frame={v.equipped_frame} size={36} />
             <span className="grow"><b>{v.display_name || v.username}</b><br /><span className="muted">{fmtDate(v.last_at)} · {v.visits} زيارة</span></span>{!v.i_follow && <span className="badge blue">لم تتابعه</span>}</Link>))}
-      </section>
+      </section></details>
 
       {settingsOpen && <Modal title="إعدادات البروفايل" onClose={() => setSettingsOpen(false)}>
         <details className="setting-group" open><summary>الملف الشخصي</summary><div className="stack">
@@ -99,6 +100,7 @@ function Inner() {
         }}>حفظ الوصف</button>
         </div></details>
         <details className="setting-group"><summary>المظهر والألقاب والشارات</summary><div className="stack">
+<ProfileCoverSettings userId={me.id} initialPath={me.profile_cover_path} initialBlur={me.profile_cover_blur} onSaved={refresh}/>
 <label className="f"><span>خلفية البروفايل</span><select className="input" value={me.profile_background || 'ocean'} onChange={async e=>{
 try {await rpc('save_profile_showcase',{p_background:e.target.value,p_titles:me.display_titles || []});await refresh();} catch(er:any){toast.err(er.message);}
 }}>{Object.entries(BACKGROUNDS).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
@@ -125,18 +127,18 @@ try {await rpc('save_profile_showcase',{p_background:me.profile_background || 'o
         <details className="setting-group"><summary>أصوات التطبيق</summary><SoundSettings /></details>
       </Modal>}
 
-      <section className="stack"><h2>🏅 الإنجازات</h2>
+      <details className="profile-fold"><summary>🏅 الإنجازات</summary><section className="stack">
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))' }}>
           {ach.all.map((a) => <div key={a.code} className={`card ach ${ach.mine.has(a.code) ? '' : 'locked'}`}><div className="ic">{a.icon}</div><b>{a.name}</b><p className="muted">{a.description}</p></div>)}
-        </div></section>
+        </div></section></details>
 
-      <section className="stack">
+      <details className="profile-fold"><summary>سجل النشاط والمهام</summary><section className="stack">
         <div className="tabs"><button className={`tab ${tab === 'xp' ? 'on' : ''}`} onClick={() => setTab('xp')}>سجل النقاط</button><button className={`tab ${tab === 'tasks' ? 'on' : ''}`} onClick={() => setTab('tasks')}>مهام الموقع المكتملة</button></div>
         {tab === 'xp' ? (tx.length === 0 ? <p className="muted">لا توجد معاملات بعد.</p> : tx.map((t) => (
           <div key={t.id} className="list-row"><div className="grow"><b>{t.reason || t.kind}</b><br /><span className="muted">{fmtDate(t.created_at)}</span></div><b style={{ color: t.amount > 0 ? 'var(--ok)' : 'var(--bad)' }} dir="ltr">{t.amount > 0 ? '+' : ''}{t.amount}</b></div>)))
           : (done.length === 0 ? <p className="muted">لم تكمل أي مهمة بعد.</p> : done.map((d) => (
             <div key={d.task_code} className="list-row"><div className="grow"><b>{d.site_tasks?.title}</b><br /><span className="muted">{fmtDate(d.claimed_at)}</span></div><span className="xp">+{d.site_tasks?.points}</span></div>)))}
-      </section>
+      </section></details>
     </>
   );
 }

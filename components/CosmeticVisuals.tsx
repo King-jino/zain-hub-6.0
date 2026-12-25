@@ -23,6 +23,15 @@ export function themeStyle(code?: string | null): CSSProperties | undefined {
   const [a,b,d] = palettes[n];
   return { '--cos-a': a, '--cos-b': b, '--cos-dark': d } as CSSProperties;
 }
+export function frameRingStyle(code?: string | null, legacy?: string | null): CSSProperties {
+  const n = cosmeticIndex(code, 'frame');
+  const old: Record<string, string[]> = {
+    neon:['#38bdf8','#2563eb'], violet:['#c4b5fd','#7c3aed'],
+    gold:['#fde68a','#d97706'], flame:['#fb923c','#dc2626']
+  };
+  const [a,b] = n >= 0 ? palettes[n] : old[legacy || ''] || ['#d2b3ff','#8256d5'];
+  return { '--profile-ring': 'conic-gradient('+a+','+b+','+a+','+b+','+a+')' } as CSSProperties;
+}
 
 export function CosmeticAvatar({ name, url, frame, legacyFrame, size = 144 }: {
   name?: string | null; url?: string | null; frame?: string | null; legacyFrame?: string | null; size?: number;

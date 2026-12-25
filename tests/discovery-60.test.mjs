@@ -15,7 +15,7 @@ try {
     create function storage.foldername(text) returns text[] language sql immutable as $$ select string_to_array($1,'/') $$;
     create publication supabase_realtime;
   `);
-  const files=readdirSync('supabase/migrations').filter(f=>/^(0001|0003|000[56]|0008|0009|001[0-5]|001[789]|002[0123]|002[78])_.*sql$/.test(f)).sort();
+  const files=readdirSync('supabase/migrations').filter(f=>/^(0001|0003|000[56]|0008|0009|001[0-5]|001[789]|002[0123]|002[789])_.*sql$/.test(f)).sort();
   for(const file of files) {try {await db.exec(readFileSync('supabase/migrations/'+file,'utf8'));}
     catch(e){console.error(file,e.message);throw e;}}
   const root=async(sql,args=[])=>{await db.exec('reset role');return db.query(sql,args);};
@@ -28,6 +28,15 @@ try {
     await db.exec('set role authenticated');
     try{return await db.query(sql,args);}finally{await db.exec('reset role');}
   };
+  const cover=alice+'/cover.jpg';
+  await root("insert into storage.objects(bucket_id,name) values('profile-covers',$1)",[cover]);
+  await as(alice,'select save_profile_cover($1,8)',[cover]);
+  const showcase=(await as(alice,"select get_profile_showcase('alice') as r")).rows[0].r;
+  assert.equal(showcase.profile_cover_path,cover);
+  assert.equal(showcase.profile_cover_blur,8);
+  await assert.rejects(as(admin,'select save_profile_cover($1,8)',[cover]));
+  await assert.rejects(as(alice,'select save_profile_cover($1,25)',[cover]));
+  await as(alice,'select save_profile_cover(null,0)');
   const lesson=(await root("insert into lessons(track,position,title,task) values('صوت',1,'درس الصوت','تدريب') returning id")).rows[0].id;
   const hits=(await as(alice,"select community_search('الصوت') as r")).rows[0].r;
   assert.ok(hits.some(h=>h.id===lesson && h.kind==='lesson'));

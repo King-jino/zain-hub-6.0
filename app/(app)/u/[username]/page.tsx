@@ -67,8 +67,9 @@ export default function PublicProfile({ params }: { params: Promise<{ username: 
         <p className="muted">ستُخصم النقاط من رصيدك وتُضاف إلى رصيد العضو. لا يتغير مستوى أي منكما.</p>
         <button className="btn ok" disabled={sending || !Number.isSafeInteger(Number(amount)) || Number(amount) < 1 || Number(amount) > Math.min(me.xp_balance, 1000000)} onClick={donate}>{sending ? 'جارٍ الإرسال…' : 'تأكيد التبرع'}</button>
       </Modal>}
-      <h2>🏅 الأوسمة</h2>
+      <details className="profile-fold"><summary>🏅 الأوسمة</summary>
       {p.achievements.length === 0 ? <p className="muted">لا أوسمة بعد.</p> : <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))' }}>{p.achievements.map((a: any) => <div key={a.code} className="card ach"><div className="ic">{a.icon}</div><b>{a.name}</b><p className="muted">{a.description}</p></div>)}</div>}
+      </details>
       {list && <FollowList username={p.username} kind={list} meId={me?.id} onClose={() => setList(null)} onChange={load} />}
     </>
   );
