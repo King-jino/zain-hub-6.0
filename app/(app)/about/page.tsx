@@ -1,8 +1,30 @@
 import { MarkUpdateRead } from '@/components/UpdateBadge';
 export default function Page() {
   return <div className="stack"><section className="hero stack"><h1>عن ZAIN7 HUB</h1><p>موقع للتعلم والدردشة والمشاركة مع الأعضاء.</p>
-    <span className="version-tag" dir="ltr">ver: 7.5</span></section>
-    <MarkUpdateRead/><h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 7.5</h3><p>حدود شراء الخبرة، إشعارات منفصلة، إنجازات السينيما، وتصنيف الإنفاق الأسبوعي. تحسين البروفايل وقائمة الرسائل.</p></section><section className="card stack"><h3>الإصدار 7.1</h3>
+    <span className="version-tag" dir="ltr">ver: 8.5</span></section>
+    <MarkUpdateRead/><h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 8.5 · المرشد والمستويات</h3>
+      <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
+        <li>شارات مستويات تتطور في اللون والشكل، مع تهنئة صوتية ومرئية عند التقدم.</li>
+        <li>شاشة سينيما مصغرة قابلة للسحب لمتابعة العرض أثناء التنقل.</li>
+        <li>فتح الأقسام تدريجياً في الواجهة حتى المستوى 25.</li>
+        <li>مرشد تعليمي بفقاعة تفاعلية وشرح خاص بالأقسام.</li>
+        <li>يمكن للإدارة رفع صوت المرشد لكل قسم، وللعضو تشغيله أو كتمه.</li>
+        <li>شروحات أطول للمرشد وفقاعة أعضاء متصلين قابلة للسحب تحفظ موقعها على الجهاز.</li>
+      </ul></section>
+      <section className="card stack"><h3>الإصدار 8.1 · الأكاديمية</h3>
+      <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
+        <li>ملخص للدروس المكتملة والواجبات المنتظرة وإعادة المحاولة.</li>
+        <li>ملاحظات شخصية وحفظ موضع القراءة لكل درس.</li>
+        <li>بطاقات مراجعة تفاعلية وشهادات إكمال المسارات قابلة للطباعة.</li>
+        <li>الملاحظات والبطاقات ومواضع القراءة محفوظة على الجهاز.</li>
+      </ul></section>
+      <section className="card stack"><h3>الإصدار 8.0 · ZAIN ARCADE</h3>
+      <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
+        <li>قسم الترفيه بواجهة ألعاب عربية متجاوبة.</li>
+        <li>تخمين شخصيات الأنمي مع تلميحات وصعوبات وأفضل نتيجة محلية.</li>
+        <li>من القاتل؟ بأدوار وتصويت ومؤقت على جهاز واحد.</li>
+        <li>ارسم وخمّن وحجر ورقة مقص عبر غرف متزامنة، بنتائج مؤقتة داخل الغرفة.</li>
+      </ul></section><section className="card stack"><h3>الإصدار 7.5</h3><p>حدود شراء الخبرة، إشعارات منفصلة، إنجازات السينيما، وتصنيف الإنفاق الأسبوعي. تحسين البروفايل وقائمة الرسائل.</p></section><section className="card stack"><h3>الإصدار 7.1</h3>
       <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
         <li>قفل الملصقات المعروضة حتى شرائها، ومخزون من 1 إلى 99 نسخة.</li>
         <li>حزم من 5 إلى 15 ملصقاً ومنع إعادة عرض الملصق نفسه.</li>
