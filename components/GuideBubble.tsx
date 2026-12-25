@@ -23,6 +23,23 @@ export const unlocks:Record<string,{level:number;title:string;help:string}>={
  '/search':{level:22,title:'البحث',help:'ابحث عن أعضاء ودروس ومنتجات.'},
  '/arcade':{level:25,title:'قسم الترفيه',help:'اختر لعبة وابدأ اللعب.'}
 };
+const tips:Record<string,string>={
+ '/chat':'اختر غرفة من قائمة المحادثات، واضغط مطولاً على الرسالة لعرض خيارات الرد والتفاعل. يمكنك أيضاً فتح بروفايل العضو للتواصل معه.',
+ '/academy':'ابدأ بأول درس متاح واقرأ محتواه، ثم افتح واجبه وأرسل إجابتك. بعد قبول الواجب يفتح الدرس التالي في المسار.',
+ '/leaderboard':'بدّل بين تبويبات التفاعل والأكاديمية والأرصدة والإنفاق لمشاهدة طرق الترتيب المختلفة.',
+ '/store':'افتح بطاقة المنتج للاطلاع على السعر والتفاصيل قبل تأكيد الشراء. يمكنك تجهيز بعض المشتريات من إعدادات بروفايلك.',
+ '/tasks':'راجع شروط كل مهمة قبل البدء، ثم افتح المهمة واتبع خطواتها لاستلام جائزتها عند إكمالها.',
+ '/challenge':'اقرأ السؤال والخيارات بعناية قبل إرسال الإجابة. تابع التحديات المتاحة من هذه الصفحة.',
+ '/wheel':'راجع عدد المحاولات والتكلفة المعروضة قبل تدوير العجلة. تظهر جائزتك بعد انتهاء الدوران.',
+ '/dubbing':'اختر مادة الدبلجة المتاحة وسجل صوتك ثم استمع إلى التسجيل قبل تسليمه للمراجعة.',
+ '/cinema':'ادخل العرض النشط لمشاهدة البث مع الأعضاء. يمكنك متابعة المشاهدة في شاشة مصغرة عند الانتقال إلى قسم آخر.',
+ '/ideas':'اختر نوع المشاركة بين اقتراح وبلاغ مشكلة، واكتب وصفاً واضحاً يساعد الإدارة على مراجعته.',
+ '/calendar':'افتح الفعالية لمعرفة موعدها وتفاصيلها. راجع التقويم دورياً للاطلاع على المواعيد القادمة.',
+ '/activity':'راجع ملخص نشاطك خلال الأيام الماضية لمعرفة تقدمك في النقاط والخبرة والتعلم.',
+ '/teams':'استعرض الفرق والمنافسات التعليمية وتابع تفاصيل المشاركة في كل منها.',
+ '/search':'اكتب كلمة في البحث للوصول إلى الأعضاء والدروس والمنتجات ذات الصلة.',
+ '/arcade':'اختر اللعبة ثم أنشئ غرفة أو انضم برمزها إذا كانت تدعم اللعب عبر الإنترنت.'
+};
 export function GuideBubble(){
  const {me}=useMe(),path=usePathname();
  const [open,setOpen]=useState(false),[message,setMessage]=useState(''),[audio,setAudio]=useState(''),[sound,setSound]=useState(true);
@@ -59,7 +76,7 @@ export function GuideBubble(){
   setMessage(info?info.title+' · '+info.help:'أهلاً بك في ZAIN7 HUB. ابدأ من الرئيسية وتابع تقدمك في بروفايلك. تفتح الأقسام تدريجياً حتى المستوى 25.');setOpen(true);speak();
  }}><span className="guide-eyes"><i/><i/></span></button>
  {open&&<Modal title="المرشد التعليمي" onClose={()=>{setOpen(false);player.current?.pause();}}>
- <p>{message}</p><label className="row"><input type="checkbox" checked={sound} onChange={e=>{
+ <p>{message}</p>{info && message.startsWith(info.title) && <p className="muted">{tips[path]}</p>}{!info && <p className="muted">من قائمة الأقسام يمكنك الوصول إلى الدردشة والأكاديمية والمتجر. الأقسام المقفلة تفتح مع تقدم مستواك، واضغط عليّ في أي وقت لإعادة الشرح.</p>}<label className="row"><input type="checkbox" checked={sound} onChange={e=>{
   setSound(e.target.checked);localStorage.setItem('guide-sound-'+me.id,e.target.checked?'on':'off');if(!e.target.checked)player.current?.pause();
  }}/> صوت المرشد</label>
  {audio&&sound&&<button className="btn ghost" onClick={speak}>تشغيل الشرح الصوتي</button>}
