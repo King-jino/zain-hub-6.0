@@ -1,0 +1,17 @@
+.btn:has(.guide-file-input){position:relative;overflow:hidden}
+.guide-file-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.btn:has(.guide-file-input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.guide-chat{position:fixed;z-index:110;bottom:calc(82px + env(safe-area-inset-bottom));inset-inline-end:12px;width:min(370px,calc(100vw - 24px));max-height:min(570px,calc(100dvh - 115px));display:flex;flex-direction:column;gap:.65rem;padding:.85rem;background:var(--card);color:var(--text);border:1px solid #aa894b;border-radius:20px;box-shadow:0 12px 42px #0006}
+.guide-chat header{display:flex;align-items:center;gap:.65rem}
+.guide-chat header small,.guide-chat header b{display:block}
+.guide-chat header small{color:var(--muted);font-size:.75rem}
+.guide-chat header .guide-mark{width:40px;height:40px;border-radius:45%;background:#372655;border:1px solid #d7ad55}
+.guide-chat-messages{min-height:70px;overflow-y:auto;display:flex;flex-direction:column;gap:.5rem;padding:.2rem;overscroll-behavior:contain}
+.guide-chat-message{align-self:flex-start;background:var(--card2);border:1px solid var(--line);padding:.55rem .75rem;border-radius:14px;max-width:94%;font-size:.9rem;line-height:1.7;overflow-wrap:anywhere;white-space:pre-line}
+.guide-chat-message.own{align-self:flex-end;background:#4b4ca1;color:white}
+.guide-chat-message button{margin:.2rem}
+.guide-chat-tools,.guide-chat form{display:flex;gap:.4rem;align-items:center;flex-wrap:wrap}
+.guide-chat-tools label{font-size:.8rem;color:var(--muted)}
+.guide-chat form{flex-wrap:nowrap}
+.guide-chat form input{min-width:0;flex:1}
+@media(min-width:900px){.guide-chat{bottom:24px}}

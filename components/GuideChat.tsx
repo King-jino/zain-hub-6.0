@@ -1,0 +1,73 @@
+'use client';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { rpc } from '@/lib/util';
+import { matchGuideTopics, type CommunityHit, type GuideTopic } from '@/lib/guide-knowledge';
+import { unlocks } from '@/lib/guide-unlocks';
+import { earningLabels } from '@/lib/earning-labels';
+
+const intro='أنا مرشد ZAIN7 HUB. أشرح لك الأقسام وأساعدك في الوصول إليها. اضغطني مرة لفتح المحادثة، أو مرتين للتعريف بي. اكتب مثلاً «كيف أجمع نقاط؟» أو اسم درس أو عضو وسأبحث عنه. يمكنك أيضاً فتح أي قسم والضغط عليّ لشرحه.';
+type Reply={text:string;own?:boolean;links?:{title:string;href:string}[]};
+export function GuideChat({initialIntro,onClose,level,isAdmin,onSpeak,sound,onSound}:{initialIntro:boolean;onClose:()=>void;level:number;isAdmin:boolean;onSpeak:()=>void;sound:boolean;onSound:(v:boolean)=>void}){
+ const router=useRouter(),[query,setQuery]=useState(''),[busy,setBusy]=useState(false);
+ const [messages,setMessages]=useState<Reply[]>([{text:initialIntro?intro:'أهلاً! أخبرني بما تبحث عنه وسأساعدك في الوصول إليه.'}]);
+ const end=useRef<HTMLDivElement>(null),active=useRef(true);
+ useEffect(()=>{active.current=true;return ()=>{active.current=false;};},[]);
+ useEffect(()=>{end.current?.scrollIntoView({block:'nearest'});},[messages,busy]);
+ function visit(t:GuideTopic){
+  const required=unlocks[t.path]?.level;
+  if(required&&!isAdmin&&level<required){
+   setMessages(m=>[...m,{text:'يفتح قسم '+t.title+' عند المستوى '+required+'. يمكنك متابعة التقدم من الأقسام المتاحة.'}]);return;
+  }
+  router.push(t.path);setMessages(m=>[...m,{text:t.explain}]);
+  if(t.path==='/earnings'){
+   void rpc<{kind:string;unit:string;used:number;cap:number|null}[]>('earning_status_v46').then(rows=>{
+    if(!active.current||!rows?.length)return;
+    const names=[...new Set(rows.map(r=>earningLabels[r.kind]||r.kind))];
+    setMessages(m=>[...m,{text:'الأنشطة المسجلة في حسابك حاليّاً\n'+names.map(n=>'• '+n).join('\n')}]);
+   }).catch(()=>{});
+  }
+ }
+ function visitHit(h:CommunityHit){
+  const required=unlocks[h.href.split('?')[0]]?.level;
+  if(required&&!isAdmin&&level<required){setMessages(m=>[...m,{text:'هذا القسم يفتح عند المستوى '+required+'.'}]);return;}
+  router.push(h.href);setMessages(m=>[...m,{text:'وصلنا إلى '+h.title+'. يمكنك متابعة التفاصيل في الصفحة.'}]);
+ }
+ async function submit(e:React.FormEvent){
+  e.preventDefault();const q=query.trim();if(!q||busy)return;
+  setQuery('');setMessages(m=>[...m,{text:q,own:true}]);
+  const searchTerm=q.replace(/^(ابحث|أبحث|بحث)\s+(عن\s+)?/,'').trim();
+  const topics=matchGuideTopics(searchTerm);
+  const explicit=searchTerm!==q;
+  const categoryName=searchTerm.replace(/^(درس|عضو|منتج|غرفة)\s+/,'').trim();
+  if(topics.length&&(topics[0].path==='/earnings'||(!explicit&&categoryName===searchTerm))){visit(topics[0]);return;}
+  if(q.length<2){setMessages(m=>[...m,{text:'اكتب كلمة من حرفين على الأقل.'}]);return;}
+  setBusy(true);
+  try{
+   const hits=await rpc<CommunityHit[]>('community_search',{p_query:(categoryName||searchTerm).slice(0,80)});
+   if(!active.current)return;
+   if(!hits?.length){if(topics.length){visit(topics[0]);return;}setMessages(m=>[...m,{text:'لم أجد نتيجة مطابقة. جرّب اسم عضو أو درس أو منتج أو كلمة مثل «نقاط» أو «الدردشة».'}]);return;}
+   if(hits.length===1){visitHit(hits[0]);return;}
+   setMessages(m=>[...m,{text:'وجدت عدة نتائج. اختر ما تقصده.',links:hits.slice(0,8).map(h=>({title:h.title+' · '+h.subtitle,href:h.href}))}]);
+  }catch{if(active.current)setMessages(m=>[...m,{text:'تعذر البحث الآن. حاول مجدداً.'}]);}
+  finally{if(active.current)setBusy(false);}
+ }
+ return <aside className="guide-chat" role="dialog" aria-label="محادثة المرشد" dir="rtl">
+  <header><span className="guide-mark"><b>Z</b><small>المرشد</small></span><div className="grow"><b>محادثة المرشد</b><small>بحث وشرح الأقسام</small></div>
+   <button className="iconbtn" onClick={onClose} aria-label="إغلاق المرشد">✕</button></header>
+  <div className="guide-chat-messages" aria-live="polite">
+   {messages.map((m,i)=><div key={i} className={'guide-chat-message '+(m.own?'own':'')}><p>{m.text}</p>
+    {m.links?.map(l=><button key={l.href} className="btn sm ghost" onClick={()=>{
+     const required=unlocks[l.href.split('?')[0]]?.level;
+     if(required&&!isAdmin&&level<required){setMessages(old=>[...old,{text:'يفتح هذا القسم عند المستوى '+required+'.'}]);return;}
+     router.push(l.href);setMessages(old=>[...old,{text:'وصلنا إلى '+l.title+'. يمكنك متابعة التفاصيل في الصفحة.'}]);
+    }}>{l.title} ‹</button>)}</div>)}
+   {busy&&<small>جارٍ البحث…</small>}<div ref={end}/>
+  </div>
+  <div className="guide-chat-tools"><button className="btn sm ghost" onClick={()=>setMessages(m=>[...m,{text:intro}])}>من أنت؟</button>
+   <button className="btn sm ghost" onClick={onSpeak} disabled={!sound}>تشغيل الصوت</button>
+   <label><input type="checkbox" checked={sound} onChange={e=>onSound(e.target.checked)}/> الصوت</label></div>
+  <form onSubmit={submit}><input className="input" placeholder="اسأل المرشد أو ابحث…" value={query} maxLength={80} onChange={e=>setQuery(e.target.value)}/>
+   <button className="btn" disabled={busy||!query.trim()}>إرسال</button></form>
+ </aside>;
+}

@@ -7,23 +7,9 @@ import { Modal } from './Ui';
 import { levelTier } from '@/lib/level-style';
 import { soundPrefs } from '@/lib/ui-sound';
 import { useFloatingDrag } from './useFloatingDrag';
-export const unlocks:Record<string,{level:number;title:string;help:string}>={
- '/chat':{level:2,title:'الدردشة',help:'تواصل مع الأعضاء في غرف الدردشة.'},
- '/academy':{level:3,title:'الأكاديمية',help:'اقرأ الدروس وسلم الواجبات.'},
- '/leaderboard':{level:4,title:'المتصدرون',help:'تابع ترتيب الأعضاء.'},
- '/store':{level:5,title:'المتجر',help:'اشتر التخصيصات بنقاطك.'},
- '/tasks':{level:6,title:'المهام',help:'أكمل مهام الموقع.'},
- '/challenge':{level:7,title:'التحدي',help:'شارك في التحديات.'},
-
- '/dubbing':{level:10,title:'الدبلجة',help:'سجل مشاركاتك الصوتية.'},
- '/cinema':{level:12,title:'السينيما',help:'شاهد البث المشترك. يبدأ المضيف البث من المستوى 15.'},
- '/ideas':{level:14,title:'الاقتراحات',help:'أرسل اقتراحاتك وبلاغات المشاكل.'},
- '/calendar':{level:16,title:'التقويم',help:'تابع فعاليات المجتمع.'},
- '/activity':{level:18,title:'إحصائياتي',help:'راجع نشاطك.'},
- '/teams':{level:20,title:'الفرق',help:'شارك في فرق التعلم.'},
- '/search':{level:22,title:'البحث',help:'ابحث عن أعضاء ودروس ومنتجات.'},
- '/arcade':{level:8,title:'قسم الترفيه',help:'اختر لعبة وابدأ اللعب.'}
-};
+export { unlocks } from '@/lib/guide-unlocks';
+import { unlocks } from '@/lib/guide-unlocks';
+import { GuideChat } from './GuideChat';
 const tips:Record<string,string>={
  '/chat':'اختر غرفة من قائمة المحادثات، واضغط مطولاً على الرسالة لعرض خيارات الرد والتفاعل. يمكنك أيضاً فتح بروفايل العضو للتواصل معه.',
  '/academy':'ابدأ بأول درس متاح واقرأ محتواه، ثم افتح واجبه وأرسل إجابتك. بعد قبول الواجب يفتح الدرس التالي في المسار.',
@@ -44,11 +30,33 @@ const tips:Record<string,string>={
 export function GuideBubble(){
  const {me}=useMe(),path=usePathname();
  const [open,setOpen]=useState(false),[message,setMessage]=useState(''),[audio,setAudio]=useState(''),[sound,setSound]=useState(true);
+ const [chat,setChat]=useState<'chat'|'intro'|null>(null);
+ const clickTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const [levelNotice,setLevelNotice]=useState<number|null>(null);
  const player=useRef<HTMLAudioElement|null>(null);
  const info=unlocks[path];
  const floating=useFloatingDrag('guide-position-'+(me?.id||'guest'));
  function speak(){if(!sound||!audio)return;player.current?.pause();const a=new Audio(audio);player.current=a;void a.play().catch(()=>{});}
+ async function speakIntro(){
+  if(!sound)return;
+  const {data}=await supabase().from('settings').select('value').eq('key','guide_audio_intro').maybeSingle();
+  const value=data?.value;
+  if(typeof value==='string'&&value){player.current?.pause();const a=new Audio(supabase().storage.from('ui-sounds').getPublicUrl(value).data.publicUrl);player.current=a;void a.play().catch(()=>{});}
+  else speak();
+ }
+ function showChat(mode:'chat'|'intro'){
+  setOpen(false);setChat(mode);if(mode==='intro')void speakIntro();
+ }
+ function guideClick(detail:number){
+  if(floating.consumeClick())return;
+  if(clickTimer.current){clearTimeout(clickTimer.current);clickTimer.current=null;showChat('intro');return;}
+  if(detail===0){showChat('chat');return;}
+  clickTimer.current=setTimeout(()=>{clickTimer.current=null;showChat('chat');},320);
+ }
+ function changeSound(value:boolean){
+  setSound(value);if(me?.id)try{localStorage.setItem('guide-sound-'+me.id,value?'on':'off');}catch{}
+  if(!value)player.current?.pause();
+ }
  useEffect(()=>{
   if(!me?.id)return;
   try{setSound(localStorage.getItem('guide-sound-'+me.id)!=='off');}catch{}
@@ -71,16 +79,17 @@ export function GuideBubble(){
     setMessage('الأقسام المتاحة الآن: '+titles.join('، ')+'. اضغط فقاعة المرشد لأي شرح.');setOpen(true);}
   }catch{}
  },[me?.id,me?.level]);
- useEffect(()=>{if(!me?.id||!info||me.level<info.level)return;try{if(Date.now()-Date.parse(me.created_at)<86400000 && me.level<=2 && !localStorage.getItem('guide-tour-complete-'+me.id))return;const k='guide-visited-'+me.id;const seen=JSON.parse(localStorage.getItem(k)||'[]') as string[];if(!seen.includes(path)){localStorage.setItem(k,JSON.stringify([...seen,path]));setMessage(info.title+' · '+info.help);setOpen(true);}}catch{}},[path,me?.id,me?.level]);
- useEffect(()=>()=>{player.current?.pause();},[]);
+ useEffect(()=>{if(!me?.id||!info||me.level<info.level)return;try{if(Date.now()-Date.parse(me.created_at)<86400000 && me.level<=2 && !localStorage.getItem('guide-tour-complete-'+me.id))return;const k='guide-visited-'+me.id;const seen=JSON.parse(localStorage.getItem(k)||'[]') as string[];if(!seen.includes(path)){localStorage.setItem(k,JSON.stringify([...seen,path]));if(!chat){setMessage(info.title+' · '+info.help);setOpen(true);}}}catch{}},[path,me?.id,me?.level,chat]);
+ useEffect(()=>()=>{player.current?.pause();if(clickTimer.current)clearTimeout(clickTimer.current);},[]);
  if(!me)return null;
  return <>
- <button className="guide-bubble" style={floating.style} {...floating.handlers} aria-label="المرشد التعليمي" onClick={()=>{if(floating.consumeClick())return;
-  setMessage(info?info.title+' · '+info.help:'أهلاً بك في ZAIN7 HUB. ابدأ من الرئيسية وتابع تقدمك في بروفايلك. تفتح الأقسام تدريجياً حتى المستوى 25.');setOpen(true);speak();
- }}><span className="guide-mark"><b>Z</b><small>المرشد</small></span></button>
+ <button className="guide-bubble" style={floating.style} {...floating.handlers} aria-label="محادثة المرشد، اضغط مرتين للتعريف" title="ضغطة للمحادثة، ضغطتان للتعريف" onClick={e=>guideClick(e.detail)}>
+ <span className="guide-mark"><b>Z</b><small>المرشد</small></span></button>
+ {chat&&<GuideChat key={chat} initialIntro={chat==='intro'} level={me.level} isAdmin={me.role==='admin'}
+  onClose={()=>{setChat(null);player.current?.pause();}} onSpeak={()=>void speakIntro()} sound={sound} onSound={changeSound}/>}
  {open&&<Modal title="المرشد التعليمي" onClose={()=>{setOpen(false);player.current?.pause();}}>
  <p>{message}</p>{info && message.startsWith(info.title) && <p className="muted">{tips[path]}</p>}{!info && <p className="muted">من قائمة الأقسام يمكنك الوصول إلى الدردشة والأكاديمية والمتجر. الأقسام المقفلة تفتح مع تقدم مستواك، واضغط عليّ في أي وقت لإعادة الشرح.</p>}<label className="row"><input type="checkbox" checked={sound} onChange={e=>{
-  setSound(e.target.checked);localStorage.setItem('guide-sound-'+me.id,e.target.checked?'on':'off');if(!e.target.checked)player.current?.pause();
+  changeSound(e.target.checked);
  }}/> صوت المرشد</label>
  {audio&&sound&&<button className="btn ghost" onClick={speak}>تشغيل الشرح الصوتي</button>}
  </Modal>}

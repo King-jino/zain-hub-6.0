@@ -2,12 +2,14 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { rpc } from '@/lib/util';
+import { matchGuideTopics, type CommunityHit } from '@/lib/guide-knowledge';
 
-type Hit={kind:string;id:string;title:string;subtitle:string;href:string};
+type Hit=CommunityHit;
 const groups:Record<string,string>={member:'الأعضاء',lesson:'الدروس',product:'المتجر',room:'غرف الدردشة'};
 export default function SearchPage() {
   const [query,setQuery]=useState(''), [hits,setHits]=useState<Hit[]>([]);
   const [loading,setLoading]=useState(false), [error,setError]=useState('');
+  const topics=matchGuideTopics(query);
   useEffect(()=>{
     let live=true;
     if(query.trim().length<2) {setHits([]);setLoading(false);setError('');return;}
@@ -22,6 +24,9 @@ export default function SearchPage() {
     <p className="muted">ابحث في الأعضاء والدروس والمنتجات والغرف العامة.</p></header>
     <input className="input" type="search" autoFocus placeholder="اكتب حرفين على الأقل…" aria-label="البحث في الموقع"
       value={query} maxLength={80} onChange={e=>setQuery(e.target.value)} />
+    {query.trim().length>=2&&topics.length>0&&<section className="card stack"><h2>شرح المرشد والأقسام</h2>
+      {topics.slice(0,5).map(t=><Link className="list-row" key={t.path} href={t.path}><span className="grow"><b>{t.title}</b><br/><small className="muted">{t.explain}</small></span><span>‹</span></Link>)}
+    </section>}
     {query.trim().length<2?<p className="muted">ابدأ بكتابة اسم أو كلمة للبحث.</p>:loading?<p role="status">جارٍ البحث…</p>:
       error?<p role="alert">{error}</p>:hits.length===0?<p className="muted">لا توجد نتائج مطابقة.</p>:
       Object.entries(groups).map(([kind,label])=>{const rows=hits.filter(h=>h.kind===kind);return rows.length>0&&

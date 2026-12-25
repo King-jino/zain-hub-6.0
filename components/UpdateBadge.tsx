@@ -7,16 +7,16 @@ export function UpdateBadge(){
  useEffect(()=>{
   if(!me?.id)return;
   const key='zain-update-read-'+me.id;
-  try {setUnread(localStorage.getItem(key)!=='8.6');
-   if(location.pathname==='/about'){localStorage.setItem(key,'8.6');setUnread(false);}
+  try {setUnread(localStorage.getItem(key)!=='9.0');
+   if(location.pathname==='/about'){localStorage.setItem(key,'9.0');setUnread(false);}
   }catch{}
-  const read=()=>{try{localStorage.setItem(key,'8.6');}catch{}setUnread(false);};
+  const read=()=>{try{localStorage.setItem(key,'9.0');}catch{}setUnread(false);};
   window.addEventListener('hub-update-read',read);return ()=>window.removeEventListener('hub-update-read',read);
  },[me?.id]);
- return <Link href="/about" className="update-glow" aria-label="تحديثات الموقع الإصدار 8.6"><span>✦</span> ver: 8.6 {unread&&<i/>}</Link>;
+ return <Link href="/about" className="update-glow" aria-label="تحديثات الموقع الإصدار 9.0"><span>✦</span> ver: 9.0 {unread&&<i/>}</Link>;
 }
 export function MarkUpdateRead(){
  const {me}=useMe();
- useEffect(()=>{if(!me?.id)return;try{localStorage.setItem('zain-update-read-'+me.id,'8.6');}catch{}window.dispatchEvent(new Event('hub-update-read'));},[me?.id]);
+ useEffect(()=>{if(!me?.id)return;try{localStorage.setItem('zain-update-read-'+me.id,'9.0');}catch{}window.dispatchEvent(new Event('hub-update-read'));},[me?.id]);
  return null;
 }

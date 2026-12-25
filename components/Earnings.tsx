@@ -6,12 +6,7 @@ import { useMe } from './Me';
 import { ShopExpLimits } from './ShopExpLimits';
 
 type Row = { kind: string; unit: 'points' | 'exp' | 'exp_week'; used: number; cap: number | null; base_cap?: number };
-const names: Record<string,string> = {
-  daily_login:'الدخول اليومي',daily_challenge:'تحدي اليوم',special_challenge:'التحديات الخاصة',
-  site_task_reward:'جوائز مهام الموقع',dubbing_reward:'جوائز الدبلجة',streak_reward:'جوائز سلسلة الدخول',
-  contest_win:'المسابقات',chat:'الدردشة',homework:'واجبات الأكاديمية',shop:'شراء الخبرة',
-  wheel:'عجلة الحظ',level_reward:'جوائز المستوى',admin_adjust:'تعديل الرصيد',donation_in:'التبرعات'
-};
+import { earningLabels as names } from '@/lib/earning-labels';
 export function Earnings() {
   const { premium } = useChatPremium();
   const { settings } = useMe();
