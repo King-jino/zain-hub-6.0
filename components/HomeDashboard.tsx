@@ -8,6 +8,7 @@ import { rpc } from '@/lib/util';
 import { CinemaLiveBadge } from './CinemaLiveBadge';
 
 const shortcuts = [
+  ['/arcade','قسم الترفيه','ZAIN ARCADE','target'],
   ['/chat','الدردشة','غرف المجتمع','chat'], ['/tasks','مهام الموقع','أنشطة ومكافآت','target'],
   ['/leaderboard','المتصدرون','ترتيب اليوم','trophy'], ['/store','المتجر','تخصيصات وجوائز','bag'],
   ['/dubbing','غرفة الدبلجة','تدريب صوتي','spark'], ['/earnings','النقاط والخبرة','الحدود اليومية','spark'],

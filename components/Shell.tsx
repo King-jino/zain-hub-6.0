@@ -16,6 +16,7 @@ import { SoundEngine } from './SoundEngine';
 import { playHubSound } from '@/lib/ui-sound';
 
 const NAV = [
+  { href: '/arcade', icon: '🎮', label: 'قسم الترفيه' },
   { href: '/', icon: '🏠', label: 'الرئيسية' },
   { href: '/chat', icon: '💬', label: 'الدردشة' },
   { href: '/tasks', icon: '🎯', label: 'مهام الموقع' },

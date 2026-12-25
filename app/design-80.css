@@ -1,0 +1,12 @@
+.arcade-page{display:grid;gap:1rem;max-width:740px;margin:auto;color:#e8edff}
+.arcade-page header,.arcade-panel{background:linear-gradient(135deg,#192744,#29204a);border:1px solid #465783;border-radius:20px;padding:1.1rem}
+.arcade-page header small{color:#bca2ff;letter-spacing:.15em;font-weight:800}
+.arcade-panel{display:grid;gap:.7rem}
+.arcade-panel form,.arcade-stats{display:flex;gap:.5rem;flex-wrap:wrap}
+.arcade-panel form input{flex:1;min-width:120px}
+.arcade-stats span{background:#394875;border-radius:20px;padding:.3rem .7rem}
+.arcade-silhouette{width:min(100%,250px);margin:auto;background:radial-gradient(#b5a2ff,#5369b0);border-radius:18px}
+.arcade-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.7rem}
+.arcade-cards button{text-align:start;color:#e8edff;cursor:pointer}
+.arcade-cards button span{font-size:2rem}
+.arcade-canvas{width:100%;height:auto;background:white;border-radius:12px;touch-action:none}
