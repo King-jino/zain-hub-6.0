@@ -1,4 +1,5 @@
 'use client';
+import { CinemaLiveBadge } from './CinemaLiveBadge';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
@@ -63,7 +64,7 @@ export function CommunityLobby({ openRoom, premium, refreshPremium }: { openRoom
         <span className={'cc-note-bubble note-color-'+(n.color || 'blue')}>{n.audio_url?'🎙 ':''}{n.body || 'نوت صوتية'}</span><small>{n.profiles?.display_name || n.profiles?.username}</small></button>)}
     </section>
     <div className="cc-lobby-actions"><button className="btn" onClick={() => setPanel('room')}><HubIcon name="chat" /> إنشاء غرفة</button>
-      <Link className="btn ghost" href="/cinema">🎬 السينيما</Link>
+      <CinemaLiveBadge lobby />
       <button className="btn ghost" onClick={() => setPanel('direct')}><HubIcon name="user" /> خاص</button>
       <button className="btn ghost" onClick={() => setPanel('bubbles')}><HubIcon name="spark" /> الفقاعات</button>
       <button className="btn ghost cc-premium-btn" onClick={showPremium}><HubIcon name="spark" /> المميزة</button></div>

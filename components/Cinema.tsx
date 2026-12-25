@@ -7,6 +7,8 @@ import { useMe } from './Me';
 import { useToast } from './Toast';
 import { Modal } from './Ui';
 import { CinemaYoutube } from './CinemaYoutube';
+import { useCinemaPresence } from './CinemaPresence';
+import Link from 'next/link';
 
 const ROOM='00000000-0000-4000-8000-000000000065';
 type Session={session_id:string;host_id:string;source:'youtube'|'device';video_id:string|null;playing:boolean;position_seconds:number;changed_at:string};
@@ -33,11 +35,37 @@ export function Cinema() {
   const [messages,setMessages]=useState<Msg[]>([]), [text,setText]=useState('');
   const [names,setNames]=useState<Record<string,string>>({});
   const [viewerOpen,setViewerOpen]=useState(false);
+  const [suggestions,setSuggestions]=useState<{username:string;display_name:string|null}[]>([]);
   const [theater,setTheater]=useState(false);
   const screen=useRef<HTMLDivElement>(null);
   const video=useRef<CaptureVideo>(null), remote=useRef<HTMLVideoElement>(null), channel=useRef<RealtimeChannel|null>(null);
   const peers=useRef(new Map<string,RTCPeerConnection>()), pendingIce=useRef(new Map<string,RTCIceCandidateInit[]>());
   const session=state.session, host=!!session && session.host_id===me?.id;
+  const presence=useCinemaPresence(session?.session_id,me);
+  const viewers=presence.connected?presence.viewers:state.viewers;
+  const mention=text.match(/@([a-zA-Z0-9_]{0,30})$/);
+  const mentionQuery=mention?.[1];
+  useEffect(()=>{
+    if(mentionQuery===undefined){setSuggestions([]);return;}
+    let active=true;
+    const timer=setTimeout(async()=>{
+      const {data}=await supabase().from('profiles').select('username,display_name')
+        .eq('banned',false).ilike('username',mentionQuery+'%').limit(6);
+      if(active)setSuggestions(data||[]);
+    },180);
+    return ()=>{active=false;clearTimeout(timer);};
+  },[mentionQuery]);
+  useEffect(()=>{
+    if(!session?.session_id || !me?.id)return;
+    const sid=session.session_id;
+    void rpc('cinema_tick',{p_session:sid,p_visible:document.visibilityState==='visible'}).catch(()=>{});
+    return ()=>{void rpc('cinema_leave',{p_session:sid}).catch(()=>{});};
+  },[session?.session_id,me?.id]);
+  function insertMention(name:string){setText(t=>t.replace(/@[a-zA-Z0-9_]{0,30}$/,'@'+name+' '));setSuggestions([]);}
+  function renderBody(body:string){
+    return body.split(/(@الكل|@[a-zA-Z0-9_]{1,30})/g).map((part,i)=>
+      part==='@الكل'?<b key={i}>{part}</b>:part.startsWith('@')?<Link key={i} href={'/u/'+encodeURIComponent(part.slice(1))}>{part}</Link>:part);
+  }
   const load=useCallback(async()=>{
     try {const s=await rpc<State|null>('cinema_state'); if(s) setState(s);}catch{}
   },[]);
@@ -179,7 +207,7 @@ export function Cinema() {
   }
   if(!me)return <p>سجّل الدخول لفتح السينيما.</p>;
   return <div className="cinema-page stack">
-    <div className="row between"><h1>🎬 السينيما</h1><button className="btn ghost" onClick={()=>setViewerOpen(true)}>المشاهدون · {state.viewers.length}</button></div>
+    <div className="row between"><h1>🎬 السينيما</h1><button className="btn ghost" onClick={()=>setViewerOpen(true)}>المشاهدون · {viewers.length}</button></div>
     <div ref={screen} className={'cinema-screen '+(theater?'cinema-theater':'')}>
       {session?.source==='youtube' && session.video_id ? <CinemaYoutube key={session.session_id} videoId={session.video_id} timeline={session} host={host}
         onControl={(playing,pos)=>void publish(playing,pos)} onEnd={()=>{if(host)void stop();}}/> :
@@ -202,11 +230,15 @@ export function Cinema() {
       <small className="muted">بث الجهاز يعتمد على دعم المتصفح واتصال المشاركين. استخدم مواد تملك حق عرضها.</small>
     </section>}
     <section className="card stack"><h2>محادثة السينيما</h2><div className="cinema-messages">
-      {messages.map(m=><div key={m.id}><b>{names[m.user_id] || 'عضو'} </b><span>{m.body}</span></div>)}</div>
+      {messages.map(m=><div key={m.id}><b>{names[m.user_id] || 'عضو'} </b><span>{renderBody(m.body)}</span></div>)}</div>
+      {mentionQuery!==undefined && <div className="cinema-tag-suggestions">
+        {host && <button type="button" onClick={()=>insertMention('الكل')}>@الكل</button>}
+        {suggestions.map(s=><button type="button" key={s.username} onClick={()=>insertMention(s.username)}>{s.display_name||s.username} @{s.username}</button>)}
+      </div>}
       <form className="row" onSubmit={e=>{e.preventDefault();void send();}}><input className="input grow" maxLength={500} value={text} onChange={e=>setText(e.target.value)} placeholder="اكتب رسالة"/>
         <button className="btn" disabled={!text.trim()}>إرسال</button></form></section>
     {viewerOpen && <Modal title="مشاهدو السينيما" onClose={()=>setViewerOpen(false)}>
-      {state.viewers.length?state.viewers.map(v=><p key={v.id}>{v.name}</p>):<p>لا يوجد مشاهدون حالياً.</p>}</Modal>}
+      {viewers.length?viewers.map(v=><p key={v.id}>{v.name}</p>):<p>لا يوجد مشاهدون حالياً.</p>}</Modal>}
     {result && <Modal title="ملخص مكافأة البث" onClose={()=>{void rpc('cinema_ack',{p_run:result.run_id});setResult(null);}}>
       <p>مدة نشاطك {Math.floor(result.seconds/60)} دقيقة و{result.seconds%60} ثانية</p>
       <p>المشاهدون {result.viewers} · مجموع دقائق المشاهدة {result.audience_minutes}</p>

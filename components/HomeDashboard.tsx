@@ -4,6 +4,7 @@ import { useMe } from './Me';
 import { HubIcon } from './HubIcon';
 import { useEffect, useState } from 'react';
 import { rpc } from '@/lib/util';
+import { CinemaLiveBadge } from './CinemaLiveBadge';
 
 const shortcuts = [
   ['/chat','الدردشة','غرف المجتمع','chat'], ['/tasks','مهام الموقع','أنشطة ومكافآت','target'],
@@ -19,6 +20,7 @@ export function HomeDashboard() {
   useEffect(()=>{if(me)void rpc<typeof last>('learning_overview').then(setLast).catch(()=>{});},[me?.id]);
   const resumeId=last?.next_lesson||last?.last_lesson, resumeTitle=last?.next_title||last?.last_title;
   return <div className="dashboard">
+    <CinemaLiveBadge />
     <section className="dashboard-hero">
       <div className="dashboard-orbit" aria-hidden="true"><i>✦</i></div>
       <span className="eyebrow">ZAIN7 HUB · COMMUNITY</span>

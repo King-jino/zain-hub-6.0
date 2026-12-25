@@ -1,7 +1,13 @@
 export default function Page() {
   return <div className="stack"><section className="hero stack"><h1>عن ZAIN7 HUB</h1><p>موقع للتعلم والدردشة والمشاركة مع الأعضاء.</p>
-    <span className="version-tag" dir="ltr">ver: 7,0</span></section>
-    <h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 7.0</h3>
+    <span className="version-tag" dir="ltr">ver: 7,1</span></section>
+    <h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 7.1</h3>
+      <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
+        <li>قفل الملصقات المعروضة حتى شرائها، ومخزون من 1 إلى 99 نسخة.</li>
+        <li>حزم من 5 إلى 15 ملصقاً ومنع إعادة عرض الملصق نفسه.</li>
+        <li>إشعار بدء السينيما ومؤشر مباشر أخضر وتاغ المشاهدين.</li>
+        <li>قائمة مشاهدين تتحدث عند الدخول والخروج وتشمل المضيف.</li>
+      </ul></section><section className="card stack"><h3>الإصدار 7.0</h3>
       <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
         <li>لوحة ملصقات مدمجة وحزم شخصية قابلة للتنظيم.</li>
         <li>أزرار مباشرة لشراء الملصقات وبيعها في المتجر.</li>

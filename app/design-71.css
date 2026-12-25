@@ -1,0 +1,9 @@
+.cinema-live-bubble{display:inline-flex;align-items:center;gap:.55rem;border:1px solid #2dd4a0;border-radius:999px;padding:.55rem .9rem;background:linear-gradient(135deg,#083a31,#105b47);color:#c7ffe7;font-weight:800;text-decoration:none;box-shadow:0 3px 16px #1bd99b28}
+.cinema-live-bubble.on-home{align-self:flex-start;margin-block-end:.55rem;position:relative;z-index:1}
+.cinema-live-dot{width:.65rem;height:.65rem;background:#45efad;border-radius:50%;box-shadow:0 0 0 3px #45efad28}
+.cinema-live-bubble:hover{background:#12654e}
+.sticker-picker-grid button{position:relative}
+.sticker-lock{position:absolute;inset:auto .1rem .1rem auto;background:#142238;color:white;border-radius:50%;font-size:.68rem;padding:.15rem;line-height:1}
+.sticker-locked .cc-sticker-img,.sticker-locked .cc-emoji{opacity:.48;filter:grayscale(.7)}
+.cinema-tag-suggestions{display:flex;flex-wrap:wrap;gap:.4rem;padding:.4rem;border:1px solid var(--border,#40516b);border-radius:12px}
+.cinema-tag-suggestions button{background:#243b60;color:#e4efff;border:0;border-radius:999px;padding:.4rem .7rem}

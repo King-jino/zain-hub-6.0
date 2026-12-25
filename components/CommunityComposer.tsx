@@ -37,7 +37,7 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
   const [panel, setPanel] = useState<'stickers' | 'create' | 'tools' | null>(null);
   const [label, setLabel] = useState('');
   const [shape,setShape]=useState<StickerShape>('square');
-  const [sellNow,setSellNow]=useState(false), [price,setPrice]=useState('');
+  const [sellNow,setSellNow]=useState(false), [price,setPrice]=useState(''),[stock,setStock]=useState('1');
   const [file, setFile] = useState<File | null>(null);
   const canvas=useRef<HTMLCanvasElement>(null);
   const [picture,setPicture]=useState<HTMLImageElement|null>(null);
@@ -131,6 +131,8 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
     if (!picture || !canvas.current || !label.trim()) return;
     const p=sellNow?Number(price):null;
     if(sellNow && (p===null || !Number.isSafeInteger(p) || p<1 || p>1000000)){error('أدخل سعراً صالحاً');return;}
+    const quantity=Number(stock);
+    if(sellNow && (!Number.isInteger(quantity) || quantity<1 || quantity>99)){error('الكمية من 1 إلى 99');return;}
     setCreating(true);
     try {
       const output=await new Promise<Blob|null>(resolve => canvas.current!.toBlob(resolve,'image/webp',.88));
@@ -138,8 +140,8 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
       const path = userId + '/' + crypto.randomUUID() + (output.type==='image/png'?'.png':'.webp');
       const { error: e } = await supabase().storage.from('stickers').upload(path, output, { contentType: output.type });
       if (e) throw new Error(e.message);
-      await rpc('create_shaped_sticker', { p_label: label.trim(), p_path: path,p_shape:shape,p_price:p });
-      setLabel(''); setFile(null); setCrop({zoom:1,x:0,y:0,text:''});setShape('square');setSellNow(false);setPrice('');loadStickers();
+      await rpc('create_shaped_sticker_v71', { p_label: label.trim(), p_path: path,p_shape:shape,p_price:p,p_stock:quantity });
+      setLabel(''); setFile(null); setCrop({zoom:1,x:0,y:0,text:''});setShape('square');setSellNow(false);setPrice('');setStock('1');loadStickers();
     } catch (e: any) { error(e.message); } finally { setCreating(false); }
   }
   return <div className="cc-compose">
@@ -172,7 +174,8 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
               <label key={key} className="row">{caption}<input type="range" min={min} max={max} step={step} value={crop[key]} onChange={e => setCrop({...crop,[key]:Number(e.target.value)})} /></label>)}
             <input className="input" placeholder="عبارة على الملصق (اختياري)" maxLength={24} value={crop.text} onChange={e => setCrop({...crop,text:e.target.value})} /></>}
           {premium && <><label className="row"><input type="checkbox" checked={sellNow} onChange={e=>setSellNow(e.target.checked)}/> عرضه للبيع بعد الإنشاء</label>
-            {sellNow && <input className="input" type="number" min={1} max={1000000} placeholder="سعر الملصق بالنقاط" value={price} onChange={e=>setPrice(e.target.value)}/>}</>}
+            {sellNow && <><input className="input" type="number" min={1} max={1000000} placeholder="سعر الملصق بالنقاط" value={price} onChange={e=>setPrice(e.target.value)}/>
+              <label className="f"><span>عدد النسخ للبيع · 1 إلى 99</span><input className="input" type="number" min={1} max={99} value={stock} onChange={e=>setStock(e.target.value)}/></label></>}</>}
           <button type="button" className="btn" disabled={creating || !picture || !label.trim()} onClick={createSticker}>{sellNow?'إنشاء وعرض للبيع':'حفظ الملصق'}</button></div>}
     </div>}
     {pendingImage && <div className="cc-clip stack"><b>{pendingImage.name}</b>

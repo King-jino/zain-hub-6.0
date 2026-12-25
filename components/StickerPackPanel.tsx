@@ -46,8 +46,10 @@ export function StickerPackPanel({send,busy,onCreate}:{send:(id:string)=>Promise
     </div>
     <div className="sticker-picker-grid">
       {loading?<p className="muted">جارٍ التحميل…</p>:failed?<button className="btn sm ghost" onClick={()=>void load()}>إعادة المحاولة</button>:
-        current?.items.length?current.items.map(s=><button key={s.id} title={s.label} aria-label={'إرسال '+s.label} disabled={busy}
-          onClick={()=>void send(s.id).catch(()=>{})}><StickerArt sticker={s}/></button>):<p className="muted">لا توجد ملصقات في هذه الحزمة.</p>}
+        current?.items.length?current.items.map(s=><button key={s.id} title={s.locked?'اشترِ الملصق لاستخدامه':s.label}
+          aria-label={s.locked?'ملصق مقفل '+s.label:'إرسال '+s.label} disabled={busy || s.locked}
+          className={s.locked?'sticker-locked':''} onClick={()=>void send(s.id).catch(()=>{})}>
+          <StickerArt sticker={s}/>{s.locked && <span className="sticker-lock" aria-hidden>🔒</span>}</button>):<p className="muted">لا توجد ملصقات في هذه الحزمة.</p>}
     </div>
     <div className="sticker-picker-actions">
       <button className="btn sm ghost" onClick={()=>edit()}>تنظيم حزمة شخصية</button>
