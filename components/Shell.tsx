@@ -7,6 +7,7 @@ import { rpc } from '@/lib/util';
 import { useMe } from './Me';
 import { useToast } from './Toast';
 import { UpdateBadge } from './UpdateBadge';
+import { Avatar } from './Avatar';
 import { ViewToggle } from './ViewToggle';
 import { disablePush } from './Push';
 import { OnlineMembers } from './OnlineMembers';
@@ -117,6 +118,17 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="shell">
       {me && <SoundEngine />}
       {me && <SiteActivity userId={me.id} />}
+      <header className="topbar site-topbar">
+        <div className="topbar-start">
+          <button className="topbar-action" onClick={()=>setOpen(true)} aria-label="كل الأقسام" aria-expanded={open}><HubIcon name="menu"/></button>
+          <OnlineMembers/>
+        </div>
+        <div className="topbar-actions">
+          <Link href="/search" className="topbar-action" aria-label="البحث الشامل"><HubIcon name="search"/></Link>
+          <Link href="/notifications" className="topbar-action topbar-notifications" aria-label="الإشعارات"><HubIcon name="bell"/>{unread>0&&<span className="topbar-unread">{unread>99?'99+':unread}</span>}</Link>
+          {me&&<Link href="/profile" className="topbar-avatar" aria-label="ملفي"><Avatar name={me.display_name||me.username} url={me.avatar_url} frame={me.equipped_frame} size={36}/></Link>}
+        </div>
+      </header>
       <nav className="nav" aria-label="التنقل">
         <Link href="/" className="side-brand" dir="ltr"><span className="hub-mark">Z</span> ZAIN7 HUB</Link>
         {items.map((n) => (
@@ -159,7 +171,6 @@ export function Shell({ children }: { children: ReactNode }) {
       <GuideBubble />
       <LevelCelebration />
       <WelcomeGuide />
-      <OnlineMembers />
     </div>
   );
 }

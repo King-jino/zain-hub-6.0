@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
@@ -24,29 +24,6 @@ export function OnlineMembers() {
   const [members, setMembers] = useState<Member[]>([]);
   const [retry, setRetry] = useState(0);
   const box = useRef<HTMLDivElement>(null);
-  const [position,setPosition]=useState<{x:number;y:number}|null>(null);
-  const [panelStyle,setPanelStyle]=useState<CSSProperties>({});
-  const drag=useRef<{x:number;y:number;left:number;top:number;moved:boolean}|null>(null);
-  const suppressClick=useRef(false);
-  const positionRef=useRef<{x:number;y:number}|null>(null);
-  positionRef.current=position;
-  const clamp=(x:number,y:number)=>({x:Math.max(4,Math.min(window.innerWidth-60,x)),y:Math.max(4,Math.min(window.innerHeight-60,y))});
-  useEffect(()=>{
-    if(!userId)return;
-    try{const raw=localStorage.getItem('online-position-'+userId);if(raw){const p=JSON.parse(raw);if(Number.isFinite(p.x)&&Number.isFinite(p.y))setPosition(clamp(p.x,p.y));}}catch{}
-    const resize=()=>setPosition(p=>p?clamp(p.x,p.y):p);
-    window.addEventListener('resize',resize);return ()=>window.removeEventListener('resize',resize);
-  },[userId]);
-  useEffect(()=>{
-    if(!open)return;
-    const place=()=>{
-      const r=box.current?.getBoundingClientRect();if(!r)return;
-      const w=Math.min(300,window.innerWidth-28),h=Math.min(440,window.innerHeight*.65);
-      setPanelStyle({position:'fixed',insetInlineEnd:'auto',bottom:'auto',left:Math.max(14,Math.min(window.innerWidth-w-14,r.left)),top:Math.max(10,Math.min(window.innerHeight-h-10,r.top-h-10>=10?r.top-h-10:r.bottom+10))});
-    };
-    place();window.addEventListener('resize',place);return ()=>window.removeEventListener('resize',place);
-  },[open,position]);
-
   useEffect(() => { try { setShare(localStorage.getItem('share-community-activity')!=='off'); } catch { setShare(false); } }, []);
   useEffect(() => {
     if (!userId || share===null) return;
@@ -112,8 +89,8 @@ export function OnlineMembers() {
   }, [open]);
 
   if (!userId) return null;
-  return <div className={"online-float"+(position?" online-positioned":"")} ref={box} style={position?{left:position.x,top:position.y,right:"auto",bottom:"auto"}:undefined}>
-    {open && <section className="online-panel" style={panelStyle} aria-label="الأعضاء المتصلون الآن">
+  return <div className="online-header-entry" ref={box}>
+    {open && <section className="online-panel" aria-label="الأعضاء المتصلون الآن">
       <div className="row between"><h2>الأعضاء المتصلون</h2><button className="iconbtn" onClick={() => setOpen(false)} aria-label="إغلاق">✕</button></div>
       {status === 'connecting' ? <p className="muted">جارٍ الاتصال…</p> : status === 'error' ?
         <div className="stack"><p className="muted">تعذر الاتصال بقائمة الأعضاء.</p><button className="btn sm ghost" onClick={() => setRetry(r => r + 1)}>إعادة المحاولة</button></div> :
@@ -127,9 +104,10 @@ export function OnlineMembers() {
         setShare(e.target.checked); try { localStorage.setItem('share-community-activity',e.target.checked?'on':'off'); } catch {}
       }} /> مشاركة القسم الذي أتصفحه</label>
     </section>}
-    <button className="online-bubble" aria-label="عرض الأعضاء المتصلين" aria-expanded={open} onPointerDown={e=>{const r=e.currentTarget.getBoundingClientRect();drag.current={x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};suppressClick.current=false;e.currentTarget.setPointerCapture(e.pointerId);}} onPointerMove={e=>{const d=drag.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>8)d.moved=true;if(d.moved)setPosition(clamp(d.left+dx,d.top+dy));}} onPointerUp={()=>{if(drag.current?.moved){suppressClick.current=true;try{localStorage.setItem("online-position-"+userId,JSON.stringify(positionRef.current));}catch{}}drag.current=null;}} onPointerCancel={()=>{drag.current=null;}} onClick={() => {if(suppressClick.current){suppressClick.current=false;return;}setOpen(v => !v);}}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17 4a4 4 0 0 1 0 7M20 21v-2a4 4 0 0 0-3-3.87" /></svg>
-      <span className={status === 'online' ? 'online-count' : 'online-count offline'}>{status === 'online' ? members.length : '–'}</span>
+    <button className="online-header-button" aria-label={status==='online'?'الأعضاء المتصلون الآن '+ids.length:'عرض الأعضاء المتصلين'} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>
+      <span className={status==='online'?'online-indicator':'online-indicator offline'} aria-hidden="true"/>
+      <b dir="ltr">{status==='online'?ids.length:'–'}</b>
     </button>
   </div>;
 }
