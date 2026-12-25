@@ -2,6 +2,10 @@ import { guideTopics } from './guide-knowledge';
 import { supabase } from './supabase/client';
 export type GuideContent={explain:string;examples:string};
 export const guideSections=[{path:'/',title:'الرئيسية',explain:'من الرئيسية تصل إلى أقسام المجتمع وتتابع تقدمك.',keywords:''},
+ {path:'/general',title:'صوت المرشد العام',explain:'أنا مرشد ZAIN7 HUB. اسألني عن الموقع أو القسم الذي تبحث عنه.',keywords:''},
+ {path:'/boxes',title:'صناديق الحظ',explain:'افتح صناديق الحظ من قسم الترفيه وراجع التكلفة والجوائز المحتملة.',keywords:''},
+ {path:'/wheel',title:'عجلة الحظ',explain:'راجع المحاولات والتكلفة قبل تدوير العجلة. تظهر الجائزة بعد انتهاء الدوران.',keywords:''},
+ {path:'/premium',title:'العضوية المميزة',explain:'راجع مدة العضوية المميزة وتكلفتها والمزايا المتاحة قبل الاشتراك.',keywords:''},
  ...guideTopics,{path:'/intro',title:'التعريف بالمرشد',explain:'أنا مرشد ZAIN7 HUB. أشرح لك الأقسام وأساعدك في البحث. اضغطني مرة لفتح المحادثة، أو مرتين للتعريف بي. اكتب «نقاط» لمعرفة طرق جمعها.',keywords:''}];
 export const guideKey=(path:string)=>path==='/'?'home':path.slice(1).replace(/\//g,'_');
 export const guideAudioKey=(path:string)=>path==='/'?'guide_audio':path==='/intro'?'guide_audio_intro':'guide_audio_'+guideKey(path);

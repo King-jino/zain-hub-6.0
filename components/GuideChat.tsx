@@ -76,6 +76,9 @@ export function GuideChat({initialIntro,onClose,level,isAdmin,onSpeak,sound,onSo
   </div>
   <div className="guide-chat-tools"><button className="btn sm" onClick={()=>void explainSection(path)}>اشرح هذا القسم</button>
    <button className="btn sm ghost" onClick={()=>void explainSection('/intro')}>من أنت؟</button>
+   <button className="btn sm ghost" onClick={()=>void explainSection('/general')}>المرشد العام</button>
+   {path==='/arcade'&&<><button className="btn sm ghost" onClick={()=>void explainSection('/wheel')}>عجلة الحظ</button><button className="btn sm ghost" onClick={()=>void explainSection('/boxes')}>صناديق الحظ</button></>}
+   {path==='/chat'&&<button className="btn sm ghost" onClick={()=>void explainSection('/premium')}>العضوية المميزة</button>}
    <button className="btn sm ghost" onClick={()=>onSpeak(spokenSection)} disabled={!sound}>تشغيل الصوت</button>
    <label><input type="checkbox" checked={sound} onChange={e=>onSound(e.target.checked)}/> الصوت</label></div>
   <form onSubmit={submit}><input className="input" placeholder="اسأل المرشد أو ابحث…" value={query} maxLength={80} onChange={e=>setQuery(e.target.value)}/>

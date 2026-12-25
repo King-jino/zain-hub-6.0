@@ -32,12 +32,20 @@ export function GuideBubble(){
  const enabled=(settings as unknown as Record<string,unknown>|null)?.guide_enabled!==false;
  const [open,setOpen]=useState(false),[message,setMessage]=useState(''),[sound,setSound]=useState(true);
  const [customTip,setCustomTip]=useState('');
+ const [tourActive,setTourActive]=useState(false);
  const [chat,setChat]=useState<'chat'|'intro'|null>(null);
  const clickTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const player=useRef<HTMLAudioElement|null>(null);
  const playbackRequest=useRef(0);
  const info=unlocks[path];
  const floating=useFloatingDrag('guide-position-'+(me?.id||'guest'));
+ useEffect(()=>{
+  const change=(e:Event)=>{const active=!!(e as CustomEvent<boolean>).detail;setTourActive(active);
+   if(active){setOpen(false);setChat(null);player.current?.pause();}
+  };
+  window.addEventListener('guide-tour-active',change);
+  return ()=>window.removeEventListener('guide-tour-active',change);
+ },[]);
  async function speakFor(section:string,notify=true){
   if(!sound)return;
   const request=++playbackRequest.current;player.current?.pause();
@@ -68,21 +76,20 @@ export function GuideBubble(){
   playbackRequest.current++;player.current?.pause();
  },[me?.id,path,enabled]);
  useEffect(()=>{
-  if(!me?.id)return;
+  if(!me?.id||!enabled||tourActive)return;
   try{
-   if(Date.now()-Date.parse(me.created_at)<86400000 && me.level<=2 && !localStorage.getItem('guide-tour-complete-'+me.id))return;
    const k='guide-seen-'+me.id,seen=JSON.parse(localStorage.getItem(k)||'[]') as string[];
    const available=Object.values(unlocks).filter(v=>v.level<=me.level&&!seen.includes(v.title));
    if(available.length){const titles=available.map(v=>v.title);localStorage.setItem(k,JSON.stringify([...seen,...titles]));
     setCustomTip('');setMessage('الأقسام المتاحة الآن: '+titles.join('، ')+'. اضغط فقاعة المرشد لأي شرح.');setOpen(true);}
   }catch{}
- },[me?.id,me?.level,enabled]);
- useEffect(()=>{if(!me?.id||!enabled||!info||me.level<info.level)return;let live=true;try{if(Date.now()-Date.parse(me.created_at)<86400000 && me.level<=2 && !localStorage.getItem('guide-tour-complete-'+me.id))return;const k='guide-visited-'+me.id;const seen=JSON.parse(localStorage.getItem(k)||'[]') as string[];if(!seen.includes(path)){localStorage.setItem(k,JSON.stringify([...seen,path]));if(!chat){
+ },[me?.id,me?.level,enabled,tourActive]);
+ useEffect(()=>{if(!me?.id||!enabled||tourActive||!info||me.level<info.level)return;let live=true;try{const k='guide-visited-'+me.id;const seen=JSON.parse(localStorage.getItem(k)||'[]') as string[];if(!seen.includes(path)){localStorage.setItem(k,JSON.stringify([...seen,path]));if(!chat){
   setMessage(info.title+' · '+info.help);setCustomTip(tips[path]||'');setOpen(true);
   void getGuideContent(path).then(c=>{if(live){setMessage(info.title+' · '+c.explain);setCustomTip(c.examples);}}).catch(()=>{});
- }}}catch{}return ()=>{live=false;};},[path,me?.id,me?.level,chat,enabled]);
+ }}}catch{}return ()=>{live=false;};},[path,me?.id,me?.level,chat,enabled,tourActive]);
  useEffect(()=>()=>{player.current?.pause();if(clickTimer.current)clearTimeout(clickTimer.current);},[]);
- if(!me||!enabled)return null;
+ if(!me||!enabled||tourActive)return null;
  return <>
  <button className="guide-bubble" style={floating.style} {...floating.handlers} aria-label="محادثة المرشد، اضغط مرتين للتعريف" title="ضغطة للمحادثة، ضغطتان للتعريف" onClick={e=>guideClick(e.detail)}>
  <span className="guide-mark"><b>Z</b><small>المرشد</small></span></button>
