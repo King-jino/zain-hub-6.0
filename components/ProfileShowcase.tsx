@@ -52,10 +52,11 @@ export function ProfileShowcase({ person: p, curve, stats, children, onSettings 
       </div>
       {onSettings && <button className="iconbtn profile-v5-settings" onClick={onSettings} aria-label="إعدادات البروفايل" title="إعدادات البروفايل">⚙</button>}
     </div>
-    {p.bio && <details className="profile-fold"><summary>نبذة شخصية</summary><p className="profile-bio">{p.bio}</p></details>}
+
     {p.role === 'admin' && <div className="leader-badge">♛ قائد الإدارة</div>}
     {rare && <div className="rare-profile-badge">✦ {RARE_NAMES[rare]}</div>}
     {titles.length > 0 && <div className="showcase-titles">{titles.map((t, i) => <span key={t} className={`showcase-title title-${i}`}>✦ {t}</span>)}</div>}
+    {p.bio && <div className="profile-bio"><b>نبذة شخصية</b><p>{p.bio}</p></div>}
     <button className="showcase-level" onClick={() => setOpen(true)} aria-haspopup="dialog">
       <span>◆ المستوى {fmtNum(p.level)} {p.level_name && `· ${p.level_name}`}</span>
       <span className="showcase-progress"><span style={{ width: `${pct}%` }} /></span>

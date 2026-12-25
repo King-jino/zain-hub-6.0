@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { UpdateBadge } from './UpdateBadge';
 import { useMe } from './Me';
 import { HubIcon } from './HubIcon';
 import { useEffect, useState } from 'react';
@@ -21,6 +22,7 @@ export function HomeDashboard() {
   const resumeId=last?.next_lesson||last?.last_lesson, resumeTitle=last?.next_title||last?.last_title;
   return <div className="dashboard">
     <CinemaLiveBadge />
+    <UpdateBadge />
     <section className="dashboard-hero">
       <div className="dashboard-orbit" aria-hidden="true"><i>✦</i></div>
       <span className="eyebrow">ZAIN7 HUB · COMMUNITY</span>

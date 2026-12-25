@@ -303,7 +303,7 @@ export default function ChatPage() {
             <div className={(mediaOnly?'cc-media-message ':'cc-bubble ')+(m.sticker_id?'sticker-bubble ':'')}
               style={!mediaOnly && s?.premium?bubbleStyle(bubbleCodes[m.user_id]):undefined}>
               {m.deleted ? <i>تم حذف الرسالة</i> : <>
-                {q && !q.deleted && <span className="cc-quoted">↪ {styles[q.user_id]?.username}: {q.body.slice(0,60) || 'مرفق'}</span>}
+                {q && !q.deleted && <span className="cc-quoted">↪ {styles[q.user_id]?.username}: {q.body || 'مرفق'}</span>}
                 {m.sticker_id && stickers[m.sticker_id] && <StickerArt sticker={stickers[m.sticker_id]} />}
                 {m.image_url && isAudio(m.image_url) && <VoiceMessage src={m.image_url} />}
                 {!!m.image_views && <ChatImage messageId={m.id} views={m.image_views}/>}

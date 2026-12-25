@@ -9,6 +9,7 @@ import { Avatar } from '@/components/Avatar';
 import { CosmeticMarket } from '@/components/CosmeticMarket';
 import { StickerMarket } from '@/components/StickerMarket';
 import Link from 'next/link';
+import { ShopExpLimits } from '@/components/ShopExpLimits';
 import { discounted, useChatPremium } from '@/components/ChatBubbleShop';
 
 type Product = { id: string; name: string; description: string | null; image_url: string | null; price: number; stock: number | null; terms: string | null; kind: string; grant_value: string | null };
@@ -60,6 +61,7 @@ export default function StorePage() {
   return (
     <>
       <div className="page-heading row between"><div><h1>متجر النقاط</h1><p className="muted">تصفح المظاهر والمكافآت وافتح المنتج لمعرفة تفاصيله.</p></div><div className="row">{premium && <span className="premium-mark">خصم 15%</span>}{me && <span className="badge"><span className="xp">رصيدك ⭐ {me.xp_balance}</span></span>}</div></div>
+      <ShopExpLimits/>
       <CosmeticMarket mode="store" />
       <StickerMarket />
       {!products ? <Skeletons /> : products.length === 0 ? <Empty icon="🛒" title="المتجر فارغ حالياً" hint="ستُضاف المكافآت قريباً" /> : (
@@ -99,6 +101,7 @@ export default function StorePage() {
         <p className="muted">{detail.description || 'لا يوجد وصف إضافي.'}</p>
         <div className="row">{premium && <span className="premium-mark">خصم 15%</span>}<span className="xp">
           {premium && <del className="muted">{detail.price} </del>}{discounted(detail.price,premium)} ⭐</span></div>
+        {detail.kind==='exp' && <ShopExpLimits amount={Number(detail.grant_value)||1}/>}
         {detail.terms && <p className="muted">{detail.terms}</p>}
         <button className="btn" disabled={!me || me.xp_balance < discounted(detail.price,premium) || (detail.stock !== null && detail.stock <= 0) ||
           ((detail.kind === 'title' || detail.kind === 'frame') && owned.has(`${detail.kind}:${detail.grant_value}`))}

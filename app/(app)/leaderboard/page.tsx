@@ -5,10 +5,10 @@ import { fmtNum, rpc } from '@/lib/util';
 import { Avatar } from '@/components/Avatar';
 import { LvBadge } from '@/components/LvBadge';
 import { Empty, Skeletons } from '@/components/Ui';
-type Kind='active'|'academy'|'rich';
+type Kind='active'|'academy'|'rich'|'spender';
 type Row={rank:number; user_id:string; username:string; display_name:string|null; avatar_url:string|null;
   equipped_frame:string|null; level:number; score:number; lessons_viewed:number};
-const tabs:[Kind,string,string][]=[['active','التفاعل اليومي','◷'],['academy','الأكاديمية','🎓'],['rich','الأرصدة','💰']];
+const tabs:[Kind,string,string][]=[['active','التفاعل اليومي','◷'],['academy','الأكاديمية','🎓'],['rich','الأرصدة','💰'],['spender','مبذرو الأموال','💸']];
 const medals=['🥇','🥈','🥉'];
 export default function Page() {
   const [kind,setKind]=useState<Kind>('active'), [rows,setRows]=useState<Row[]|null>(null), [error,setError]=useState('');
@@ -24,7 +24,7 @@ export default function Page() {
       kind==='academy' ? [fmtNum(Number(r.score)),'واجب مقبول'] : [fmtNum(Number(r.score)),'نقطة'];
   }
   const descriptions:Record<Kind,string>={active:'دقائق النشاط في الموقع اليوم، ويتجدد التصنيف كل ٢٤ ساعة حسب توقيت الموقع.',
-    academy:'الواجبات المقبولة أولاً، ثم الدروس المفتوحة عند التعادل.',rich:'حسب رصيد النقاط الحالي.'};
+    academy:'الواجبات المقبولة أولاً، ثم الدروس المفتوحة عند التعادل.',rich:'حسب رصيد النقاط الحالي.',spender:'الإنفاق على المتجر والتبرعات والملصقات هذا الأسبوع.'};
   return <div className="leaderboard-page">
     <header className="leader-hero"><div className="leader-hero-icon" aria-hidden>🏆</div>
       <div><h1>المتصدرون</h1><p>ترتيب المجتمع حسب النشاط والتعلم والرصيد</p></div></header>

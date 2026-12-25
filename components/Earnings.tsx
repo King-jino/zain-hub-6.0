@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { fmtNum, rpc } from '@/lib/util';
 import { useChatPremium } from './ChatBubbleShop';
 import { useMe } from './Me';
+import { ShopExpLimits } from './ShopExpLimits';
 
 type Row = { kind: string; unit: 'points' | 'exp' | 'exp_week'; used: number; cap: number | null; base_cap?: number };
 const names: Record<string,string> = {
@@ -21,6 +22,7 @@ export function Earnings() {
   return <section className="card stack"><div className="row between"><h2>⭐ جمع النقاط والخبرة</h2>
     <button className="btn sm ghost" onClick={load}>تحديث</button></div>
     <p className="muted">تابع ما جمعته من كل نشاط والحد المتبقي. تتجدد الحدود اليومية حسب توقيت الموقع، وحد شراء الخبرة خلال آخر 7 أيام.</p>
+    <ShopExpLimits/>
     {error ? <p role="alert">{error}</p> : !rows ? <p>جارٍ التحميل…</p> :
       (['points','exp','exp_week'] as const).map(unit => <div key={unit} className="stack">
         <h3>{unit === 'points' ? 'النقاط اليوم' : unit === 'exp' ? 'الخبرة اليوم' : 'الخبرة الأسبوعية'}</h3>

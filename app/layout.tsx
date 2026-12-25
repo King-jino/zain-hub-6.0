@@ -12,6 +12,7 @@ import './design-60.css';
 import './design-03.css';
 import './design-65.css';
 import './design-70.css';
+import './design-75.css';
 import './design-71.css';
 
 export const metadata: Metadata = {
