@@ -1,0 +1,11 @@
+.study-notes{border:1px solid var(--line);background:var(--card2);border-radius:14px;padding:.8rem;gap:.5rem}
+.academy-certificate{border:3px double #b58c45;background:#fff9e9;color:#473519;text-align:center;padding:2rem 1rem;border-radius:12px}
+.academy-certificate h2,.academy-certificate h3{color:#72501e}
+.academy-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.academy-summary>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.65rem;display:grid;gap:.2rem}
+.academy-summary b{font-size:1.25rem}
+@media print{
+ body *{visibility:hidden!important}
+ .academy-certificate,.academy-certificate *{visibility:visible!important}
+ .academy-certificate{position:absolute;top:0;left:0;right:0;min-height:45vh;display:grid;align-content:center}
+}

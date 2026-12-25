@@ -6,6 +6,7 @@ import { Empty, Skeletons } from './Ui';
 import { RichText, LessonAttachments, type Attachment } from './RichLesson';
 import { HomeworkComposer } from './HomeworkComposer';
 import { HubIcon } from './HubIcon';
+import { LessonStudyNotes, TrackCertificate, LessonFlashcards } from './AcademyStudyTools';
 
 type Lesson = { id:string; track:string; title:string; exp:number; points:number; open:boolean; body:string|null;
   media_url:string|null; task:string|null; status:string|null; stars:number|null; feedback:string|null; attachments:Attachment[]; reader_count:number; homework_count:number };
@@ -60,6 +61,7 @@ export function Academy() {
     <header className="academy-heading"><div className="academy-heading-icon"><HubIcon name="book" /></div>
       <div><h1>الأكاديمية</h1><p className="muted">مسارات التعلم والدروس والواجبات</p></div>
       <span className="badge blue">{completed} / {list.length} مكتمل</span></header>
+    <div className="academy-summary"><div><small>مكتملة</small><b>{completed}</b></div><div><small>بانتظار التقييم</small><b>{list.filter(l=>l.status==='pending').length}</b></div><div><small>إعادة المحاولة</small><b>{list.filter(l=>l.status==='redo').length}</b></div></div>
     {(last || next) && <div className="card stack"><h2>متابعة التعلم</h2>
       <p className="muted">{(last || next)?.title}</p>
       <button className="btn" onClick={()=>openLesson((last || next)!.id)}>متابعة الدرس</button></div>}
@@ -74,6 +76,7 @@ export function Academy() {
           <span className="badge">{lessons.filter(l=>l.status==='accepted').length} / {lessons.length}</span></div>
         <div className="bar" role="progressbar" aria-label="تقدم المسار" aria-valuenow={Math.round(lessons.filter(l=>l.status==='accepted').length/lessons.length*100)} aria-valuemin={0} aria-valuemax={100}>
           <i style={{width:lessons.filter(l=>l.status==='accepted').length/lessons.length*100+'%'}}/></div>
+        <TrackCertificate track={track} name={me.display_name||me.username} complete={lessons.filter(l=>l.status==='accepted').length} total={lessons.length}/>
         <h3>الدروس</h3>
         <div className="academy-list">{lessons.map((l,i)=><div className="academy-entry" id={'lesson-'+l.id} key={l.id}>
           <button className="academy-entry-button" disabled={!l.open} aria-expanded={lesson===l.id} onClick={()=>{
@@ -87,6 +90,8 @@ export function Academy() {
           {l.open && lesson===l.id && <div className="academy-entry-body stack">
             <button className="btn sm ghost" onClick={()=>void toggleSave(l.id)}>{overview.saved.includes(l.id)?'إزالة من مكتبتي':'حفظ في مكتبتي'}</button>
             {l.media_url && <LessonMedia url={l.media_url} />}{l.body && <RichText value={l.body} attachments={l.attachments || []} />}
+            <LessonStudyNotes userId={me.id} lessonId={l.id}/>
+            <LessonFlashcards userId={me.id} lessonId={l.id}/>
             <LessonAttachments items={(l.attachments || []).filter(a=>!a.path || !l.body?.includes('[[audio:'+a.path+']]'))} />
           </div>}
         </div>)}</div>
