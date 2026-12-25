@@ -9,6 +9,7 @@ import type { Settings, WheelPrize } from '@/lib/util';
 import { SoundAssetAdmin } from '@/components/SoundSettings';
 import Link from 'next/link';
 import { CinemaRewardAdmin } from '@/components/CinemaRewardAdmin';
+import { LevelAudioAdmin } from '@/components/LevelAudioAdmin';
 import { LuckBoxAdmin } from '@/components/LuckBoxAdmin';
 
 const XP_LABELS: Record<string, string> = { daily_login: 'تسجيل الدخول اليومي', daily_challenge: 'حل تحدي اليوم', contest_win: 'الفوز بمسابقة', special_challenge: 'المشاركة في تحدٍ خاص' };
@@ -57,6 +58,7 @@ export default function Page() {
       <LevelsAdmin />
       <LuckBoxAdmin />
       <CinemaRewardAdmin />
+      <LevelAudioAdmin />
       <SoundAssetAdmin />
       <Link href="/admin/guide" className="btn ghost">إدارة المرشد التعليمي</Link>
 

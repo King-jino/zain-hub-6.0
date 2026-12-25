@@ -16,6 +16,7 @@ import { SoundEngine } from './SoundEngine';
 import { CinemaDock } from './CinemaDock';
 import { GuideBubble, unlocks } from './GuideBubble';
 import { WelcomeGuide } from './WelcomeGuide';
+import { LevelCelebration } from './LevelCelebration';
 import { playHubSound } from '@/lib/ui-sound';
 
 const NAV = [
@@ -157,6 +158,7 @@ export function Shell({ children }: { children: ReactNode }) {
       )}
       <main className="main"><CinemaDock allowed={!me || me.role==='admin' || me.level>=12} />{me && unlocks[path] && me.level<unlocks[path].level && me.role!=='admin' ? <section className="card stack"><h2>🔒 {unlocks[path].title}</h2><p>يفتح عند المستوى {unlocks[path].level}</p><Link href="/" className="btn">الرئيسية</Link></section> : children}</main>
       <GuideBubble />
+      <LevelCelebration />
       <WelcomeGuide />
       <OnlineMembers />
     </div>

@@ -8,8 +8,9 @@ import { earningLabels } from '@/lib/earning-labels';
 import { defaultGuideContent, getGuideContent } from '@/lib/guide-content';
 
 type Reply={text:string;own?:boolean;links?:{title:string;href:string}[]};
-export function GuideChat({initialIntro,onClose,level,isAdmin,onSpeak,sound,onSound}:{initialIntro:boolean;onClose:()=>void;level:number;isAdmin:boolean;onSpeak:()=>void;sound:boolean;onSound:(v:boolean)=>void}){
+export function GuideChat({initialIntro,onClose,level,isAdmin,onSpeak,sound,onSound}:{initialIntro:boolean;onClose:()=>void;level:number;isAdmin:boolean;onSpeak:(section:string)=>void;sound:boolean;onSound:(v:boolean)=>void}){
  const router=useRouter(),path=usePathname(),[query,setQuery]=useState(''),[busy,setBusy]=useState(false);
+ const [spokenSection,setSpokenSection]=useState(initialIntro?'/intro':path);
  const [messages,setMessages]=useState<Reply[]>([{text:initialIntro?defaultGuideContent('/intro').explain:'أهلاً! أخبرني بما تبحث عنه وسأساعدك في الوصول إليه.'}]);
  const end=useRef<HTMLDivElement>(null),active=useRef(true);
  useEffect(()=>{active.current=true;return ()=>{active.current=false;};},[]);
@@ -18,6 +19,7 @@ export function GuideChat({initialIntro,onClose,level,isAdmin,onSpeak,sound,onSo
  },[initialIntro]);
  useEffect(()=>{end.current?.scrollIntoView({block:'nearest'});},[messages,busy]);
  async function explainSection(section:string){
+  setSpokenSection(section);
   const content=await getGuideContent(section).catch(()=>null);
   if(!active.current)return;
   setMessages(m=>[...m,{text:content?content.explain+'\nمثال: '+content.examples:'تعذر تحميل الشرح الآن.'}]);
@@ -74,7 +76,7 @@ export function GuideChat({initialIntro,onClose,level,isAdmin,onSpeak,sound,onSo
   </div>
   <div className="guide-chat-tools"><button className="btn sm" onClick={()=>void explainSection(path)}>اشرح هذا القسم</button>
    <button className="btn sm ghost" onClick={()=>void explainSection('/intro')}>من أنت؟</button>
-   <button className="btn sm ghost" onClick={onSpeak} disabled={!sound}>تشغيل الصوت</button>
+   <button className="btn sm ghost" onClick={()=>onSpeak(spokenSection)} disabled={!sound}>تشغيل الصوت</button>
    <label><input type="checkbox" checked={sound} onChange={e=>onSound(e.target.checked)}/> الصوت</label></div>
   <form onSubmit={submit}><input className="input" placeholder="اسأل المرشد أو ابحث…" value={query} maxLength={80} onChange={e=>setQuery(e.target.value)}/>
    <button className="btn" disabled={busy||!query.trim()}>إرسال</button></form>

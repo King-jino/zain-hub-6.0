@@ -1,0 +1,37 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/lib/supabase/client';
+import { useToast } from './Toast';
+export function LevelAudioAdmin(){
+ const toast=useToast(),[tier,setTier]=useState(''),[url,setUrl]=useState(''),[busy,setBusy]=useState(false);
+ const key=tier===''?'level_up_audio':'level_up_audio_'+tier;
+ useEffect(()=>{let live=true;setUrl('');
+  void supabase().from('settings').select('value').eq('key',key).maybeSingle().then(({data}:{data:{value:unknown}|null})=>{
+   if(live&&typeof data?.value==='string'&&data.value)setUrl(supabase().storage.from('ui-sounds').getPublicUrl(data.value).data.publicUrl);
+  });return ()=>{live=false;};
+ },[key]);
+ async function save(value:string){
+  const {error}=await supabase().from('settings').upsert({key,value,updated_at:new Date().toISOString()});if(error)throw error;
+ }
+ async function upload(f?:File){
+  if(!f)return;
+  const types:Record<string,string>={'audio/mpeg':'mp3','audio/wav':'wav','audio/x-wav':'wav','audio/ogg':'ogg','audio/mp4':'m4a','audio/webm':'webm','audio/aac':'aac'};
+  const raw=f.type.split(';')[0],ext=types[raw]||(!raw||raw==='application/octet-stream'?f.name.split('.').pop()?.toLowerCase():undefined);
+  const mime=ext&&({mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4',webm:'audio/webm',aac:'audio/aac'} as Record<string,string>)[ext];
+  if(!ext||!mime||!f.size||f.size>10485760){toast.err('اختر ملف صوت حتى 10 ميغابايت');return;}
+  setBusy(true);
+  try{const path='levels/'+crypto.randomUUID()+'.'+ext;
+   const {error}=await supabase().storage.from('ui-sounds').upload(path,f,{contentType:mime});if(error)throw error;
+   await save(path);setUrl(supabase().storage.from('ui-sounds').getPublicUrl(path).data.publicUrl);toast.ok('تم حفظ صوت التهنئة');
+  }catch(e:any){toast.err(e.message);}finally{setBusy(false);}
+ }
+ return <section className="card stack"><h2>أصوات ترقية المستوى</h2>
+  <p className="muted">اختر صوتاً عاماً أو صوتاً خاصاً بفئة مستويات. يعمل الصوت العام عند غياب صوت الفئة.</p>
+  <select className="input" value={tier} disabled={busy} onChange={e=>setTier(e.target.value)}>
+   <option value="">الصوت العام</option>{Array.from({length:20},(_,i)=><option key={i} value={String(i)}>المستويات {i*5+1} إلى {i*5+5}</option>)}</select>
+  {url&&<audio controls src={url}/>}
+  <label className="btn">رفع أو استبدال الصوت<input className="guide-file-input" type="file" accept="audio/*" disabled={busy}
+   onChange={e=>{void upload(e.target.files?.[0]);e.target.value='';}}/></label>
+  <button className="btn ghost" disabled={busy||!url} onClick={async()=>{setBusy(true);try{await save('');setUrl('');toast.ok('أزيل الصوت');}catch(e:any){toast.err(e.message);}finally{setBusy(false);}}}>إزالة الصوت</button>
+ </section>;
+}

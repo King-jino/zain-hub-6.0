@@ -11,7 +11,16 @@ export function applyView(v: View) {
 }
 
 export function ViewSync() {
-  useEffect(() => { applyView((document.documentElement.dataset.view as View) || 'mobile'); }, []);
+  useEffect(() => {
+    const resize=()=>{
+      let chosen:string|null=null;try{chosen=localStorage.getItem('view');}catch{}
+      const view=chosen==='mobile'||chosen==='desktop'?chosen:window.innerWidth>=900&&window.innerHeight>=600?'desktop':'mobile';
+      if(chosen==='desktop'||chosen==='mobile')applyView(view);
+      else document.documentElement.dataset.view=view;
+    };
+    resize();window.addEventListener('resize',resize);window.addEventListener('orientationchange',resize);
+    return ()=>{window.removeEventListener('resize',resize);window.removeEventListener('orientationchange',resize);};
+  }, []);
   return null;
 }
 

@@ -21,6 +21,7 @@ import './design-guide-voice.css';
 import './design-86-update.css';
 import './design-90.css';
 import './design-91.css';
+import './design-92.css';
 import './design-71.css';
 
 export const metadata: Metadata = {

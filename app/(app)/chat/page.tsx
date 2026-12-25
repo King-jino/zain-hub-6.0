@@ -1,5 +1,6 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { chatDay, sameChatGroup } from '@/lib/chat-groups';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
 import { cleanError, rpc } from '@/lib/util';
@@ -50,8 +51,7 @@ export default function ChatPage() {
   const [busy,setBusy]=useState(false), [more,setMore]=useState(false), [loading,setLoading]=useState(false);
   const [panel,setPanel]=useState<'members'|'settings'|'saved'|null>(null);
   const [premium,setPremium]=useState(false);
-  const [search,setSearch]=useState(''), [searchOpen,setSearchOpen]=useState(false);
-  const [results,setResults]=useState<Message[]>([]), [saved,setSaved]=useState<Message[]>([]);
+  const [saved,setSaved]=useState<Message[]>([]);
   const [quotes,setQuotes]=useState<Record<number,Message>>({});
   const [canManage,setCanManage]=useState(false);
   const [typing,setTyping]=useState<string[]>([]);
@@ -61,6 +61,10 @@ export default function ChatPage() {
   const box=useRef<HTMLDivElement>(null), stick=useRef(true);
   const {prefs,setPrefs,background}=useChatPrefs();
   const roomId=room?.id;
+  useEffect(()=>{
+    window.NativeHub?.setChatFocus?.(!!roomId);
+    return ()=>window.NativeHub?.setChatFocus?.(false);
+  },[roomId]);
   useEffect(()=>{
     lastRead.current=0; setMarkers([]);
     if(!roomId) return;
@@ -117,27 +121,16 @@ export default function ChatPage() {
     void rpc<boolean>('room_manage',{p_room:roomId}).then(setCanManage).catch(() => setCanManage(false));
   },[roomId]);
   useEffect(() => {
-    if(!roomId || !searchOpen || !search.trim()) { setResults([]); return; }
-    let live=true;
-    const t=setTimeout(async () => {
-      const term=search.trim().replace(/[%_\\]/g,'\\$&');
-      const {data}=await supabase().from('chat_messages').select('*').eq('room_id',roomId).eq('deleted',false)
-        .ilike('body','%'+term+'%').order('id',{ascending:false}).limit(50);
-      if(live) setResults((data || []) as Message[]);
-    },250);
-    return () => { live=false; clearTimeout(t); };
-  },[roomId,searchOpen,search]);
-  useEffect(() => {
     const vv=window.visualViewport;
     if(!roomId || !vv) return;
-    const fit=() => { document.documentElement.style.setProperty('--vvh',vv.height+'px'); };
-    fit(); vv.addEventListener('resize',fit);
-    return () => { vv.removeEventListener('resize',fit); document.documentElement.style.removeProperty('--vvh'); };
+    const fit=() => { document.documentElement.style.setProperty('--vvh',vv.height+'px');document.documentElement.style.setProperty('--vvtop',vv.offsetTop+'px'); };
+    fit(); vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);
+    return () => { vv.removeEventListener('resize',fit);vv.removeEventListener('scroll',fit); document.documentElement.style.removeProperty('--vvh');document.documentElement.style.removeProperty('--vvtop'); };
   },[roomId]);
   const refreshPremium=useCallback(() => { void rpc<boolean>('chat_premium_status').then(setPremium).catch(() => {}); },[]);
   useEffect(() => { if(me) refreshPremium(); },[me?.id,refreshPremium]);
   const enter=useCallback((r: CommunityRoom, push=true) => {
-    setRoom(r); setText(''); setReply(null); setMenu(null); setPanel(null); setSearch(''); setSearchOpen(false); stick.current=true;setAtBottom(true);
+    setRoom(r); setText(''); setReply(null); setMenu(null); setPanel(null); stick.current=true;setAtBottom(true);
     if(push) window.history.pushState({communityRoom:r.id},'', '/chat?room='+encodeURIComponent(r.id));
     if(!r.is_direct) void rpc('room_member_action',{p_room:r.id,p_user:me?.id,p_action:'join',p_minutes:60}).catch(() => {});
   },[me?.id]);
@@ -187,8 +180,8 @@ export default function ChatPage() {
     return () => { live=false; clearInterval(timer); clearInterval(heart); clearInterval(counts); document.removeEventListener('visibilitychange',ping);
       void rpc('room_presence_ping',{p_room:roomId,p_active:false}).catch(() => {}); void sb.removeChannel(ch); };
   },[roomId,merge,toast,me?.id]);
-  const userKey=useMemo(() => [...new Set([...messages,...results,...saved,...Object.values(quotes)].map(m => m.user_id))].sort().join(','),[messages,results,saved,quotes]);
-  const quoteKey=useMemo(() => [...new Set([...messages,...results,...saved].map(m => m.reply_to).filter((id): id is number => id!==null))].sort((a,b) => a-b).join(','),[messages,results,saved]);
+  const userKey=useMemo(() => [...new Set([...messages,...saved,...Object.values(quotes)].map(m => m.user_id))].sort().join(','),[messages,saved,quotes]);
+  const quoteKey=useMemo(() => [...new Set([...messages,...saved].map(m => m.reply_to).filter((id): id is number => id!==null))].sort((a,b) => a-b).join(','),[messages,saved]);
   useEffect(() => {
     if(!roomId || !quoteKey) { setQuotes({}); return; }
     let live=true;
@@ -197,7 +190,7 @@ export default function ChatPage() {
     });
     return () => { live=false; };
   },[roomId,quoteKey]);
-  const stickerKey=useMemo(() => [...new Set([...messages,...results,...saved].map(m => m.sticker_id).filter(Boolean))].sort().join(','),[messages,results,saved]);
+  const stickerKey=useMemo(() => [...new Set([...messages,...saved].map(m => m.sticker_id).filter(Boolean))].sort().join(','),[messages,saved]);
   const messageKey=useMemo(() => messages.map(m => m.id).slice(-150).join(','),[messages]);
   useEffect(() => {
     if(!roomId || !userKey) return; let live=true;
@@ -271,7 +264,7 @@ export default function ChatPage() {
   if(!room) return <CommunityLobby openRoom={r => enter(r)} premium={premium} refreshPremium={refreshPremium} />;
   const selectedStyle=menu && styles[menu.user_id];
   const pinned=[...messages].reverse().find(m => m.pinned_at && !m.deleted);
-  return <div className="cc-chat cc-chat-v5 cc-chat-v65 cc-chat-v91" style={{background}}>
+  return <div className="cc-chat cc-chat-v5 cc-chat-v65 cc-chat-v91 cc-chat-v92" style={{background}}>
     <ChatActivity />
     <header className="cc-chat-head"><button className="iconbtn" onClick={() => {
       if(window.history.state?.communityRoom) window.history.back();
@@ -279,22 +272,22 @@ export default function ChatPage() {
     }} aria-label="رجوع"><HubIcon name="back" /></button>
       <span className="cc-head-icon" aria-hidden>{room.icon || '💬'}</span>
       <div className="grow"><b>{room.name}</b><small>● {online} متصل الآن</small></div>
-      <button className="iconbtn" onClick={()=>{setSearchOpen(v=>!v);setSearch('');}} aria-label="بحث في الرسائل" aria-expanded={searchOpen}><HubIcon name="search"/></button>
       <button className="iconbtn" onClick={()=>setPanel('members')} aria-label="أعضاء الغرفة"><HubIcon name="user"/></button>
       <button className="iconbtn" onClick={() => setPanel('settings')} aria-label="إعدادات الشات"><HubIcon name="settings" /></button>
     </header>
-    {searchOpen && <input className="input" placeholder="ابحث في رسائل الغرفة" value={search} onChange={e => setSearch(e.target.value)} />}
     {pinned && <button className="cc-pin" onClick={e => openMenu(pinned,e.currentTarget.getBoundingClientRect())}>📌 {pinned.body || 'رسالة مثبتة'}</button>}
     <div ref={box} className="cc-messages" onScroll={e => { const el=e.currentTarget; stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<80;setAtBottom(stick.current); }}>
-      {more && !search && <button className="btn sm ghost cc-older" onClick={older}>رسائل أقدم</button>}
+      {more && <button className="btn sm ghost cc-older" onClick={older}>رسائل أقدم</button>}
       {loading && <p className="muted center">جارٍ التحميل…</p>}
       {!loading && !messages.length && <p className="muted center">ابدأ الحوار في هذه الغرفة.</p>}
-      {(searchOpen && search.trim() ? results : messages).filter(m => !hidden.has(m.id)).map((m,i,filtered) => {
+      {messages.filter(m => !hidden.has(m.id)).map((m,i,filtered) => {
         const s=styles[m.user_id], mine=m.user_id===me?.id, q=m.reply_to ? byId.get(m.reply_to) || quotes[m.reply_to] : null;
-        const first=filtered[i-1]?.user_id!==m.user_id;
+        const first=!sameChatGroup(filtered[i-1],m),last=!sameChatGroup(m,filtered[i+1]);
+        const newDay=!filtered[i-1]||chatDay(filtered[i-1].created_at)!==chatDay(m.created_at);
         const mediaOnly=!m.deleted && !!(m.image_views || m.sticker_id || (m.image_url && !isAudio(m.image_url))) && (!m.body || !!m.image_views);
         const seen=markers.filter(x=>x.message_id===m.id);
-        return <div key={m.id} data-message-id={m.id} className={'cc-msg-row '+(mine?'mine':'')}>
+        return <Fragment key={m.id}>{newDay&&<div className="cc-day-divider"><span>{new Intl.DateTimeFormat('ar',{day:'numeric',month:'short',year:'numeric'}).format(new Date(m.created_at))}</span></div>}
+         <div data-message-id={m.id} className={'cc-msg-row '+(mine?'mine ':'')+(first?'group-start ':'group-follow ')+(last?'group-end':'')}>
           <div className="cc-msg-avatar">{first && <MentionAvatar href={'/u/'+(s?.username || '')} username={s?.username} onMention={name => setMentionRequest({name,id:Date.now()})}><ChatAvatar name={s?.display_name || s?.username} url={s?.avatar_url} frame={s?.equipped_frame} cosmetic={s?.cosmetic_frame} premium={s?.premium} size={34} /></MentionAvatar>}</div>
           <div className={'cc-msg-content '+(s?.premium?'premium ':'')+(mine?'mine':'')}>
             {first && <div className="cc-msg-name"><b>{s?.display_name || s?.username || 'عضو'}</b>
@@ -316,13 +309,13 @@ export default function ChatPage() {
               </>}
             </div>
             </MessageGesture>
-            <div className="cc-meta">{time(m.created_at)}{m.edited_at?' · معدلة':''}
-              {EMOJIS.map(em => { const list=reactions.filter(r => r.message_id===m.id && r.emoji===em); return list.length ? <button key={em} className={list.some(r => r.user_id===me?.id)?'reacted':''} onClick={() => action('react_message',{p_id:m.id,p_emoji:em})}>{em} {list.length}</button> : null; })}</div>
+            {(last||reactions.some(r=>r.message_id===m.id))&&<div className="cc-meta">{last&&<span>{time(m.created_at)}</span>}{m.edited_at?<span>معدلة</span>:null}
+              {EMOJIS.map(em => { const list=reactions.filter(r => r.message_id===m.id && r.emoji===em); return list.length ? <button key={em} className={list.some(r => r.user_id===me?.id)?'reacted':''} onClick={() => action('react_message',{p_id:m.id,p_emoji:em})}>{em} {list.length}</button> : null; })}</div>}
             {!!seen.length && <div className="cc-seen" aria-label="شاهد الرسالة">{seen.slice(0,6).map(x=>
               <span key={x.user_id} title={x.name}><Avatar name={x.name} url={x.avatar_url} size={18}/></span>)}
               {seen.length>6 && <small>+{seen.length-6}</small>}</div>}
           </div>
-        </div>;
+        </div></Fragment>;
       })}
     </div>
     {!atBottom&&<button className="cc-jump-latest" onClick={()=>{if(box.current)box.current.scrollTo({top:box.current.scrollHeight,behavior:'smooth'});stick.current=true;setAtBottom(true);}}>↓ آخر الرسائل</button>}
@@ -343,8 +336,7 @@ export default function ChatPage() {
         <span className="grow">{styles[m.user_id]?.username || 'عضو'} · {m.body.slice(0,80) || 'مرفق'}</span></button>)}
     </Modal>}
     {panel==='settings' && <ChatSettings prefs={prefs} onChange={setPrefs} onClose={() => setPanel(null)} onError={toast.err}>
-      <div className="row"><button className="btn ghost" onClick={()=>{setPanel(null);setSearchOpen(v=>!v);}}>بحث</button>
-        <button className="btn ghost" onClick={()=>setPanel('members')}>الأعضاء · {online}</button>
+      <div className="row"><button className="btn ghost" onClick={()=>setPanel('members')}>الأعضاء · {online}</button>
         <button className="btn ghost" onClick={async()=>{try {setSaved(await rpc<Message[]>('saved_chat_messages',{p_room:room.id}));setPanel('saved');}catch(e:any){toast.err(e.message);}}}>المحفوظات</button></div>
     </ChatSettings>}
     {forward && <Modal title="إعادة توجيه الرسالة" onClose={() => setForward(null)}>

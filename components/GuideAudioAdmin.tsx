@@ -48,7 +48,7 @@ export function GuideAudioAdmin(){
    setBusy(true);try{await save('guide_content_'+guideKey(section),content);toast.ok('تم حفظ الشرح');}
    catch(e:any){toast.err(e.message);}finally{setBusy(false);}
   }}>حفظ الشرح</button><button className="btn ghost" disabled={busy} onClick={()=>setContent(defaultGuideContent(section))}>استعادة النص الافتراضي</button></div>
-  <h2>الصوت</h2><p className="muted">ارفع صوتاً حتى 10 ميغابايت لهذا القسم. صوت الرئيسية هو الصوت العام عند غياب صوت خاص.</p>
+  <h2>الصوت</h2><p className="muted">ارفع صوتاً حتى 10 ميغابايت لكل قسم. عند غياب صوت القسم تظهر رسالة توضح ذلك.</p>
   {audio&&<audio controls src={audio}/>}
   <label className="btn">رفع أو استبدال الصوت<input className="guide-file-input" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm,.aac" disabled={busy}
    onChange={e=>{void upload(e.target.files?.[0]);e.target.value='';}}/></label>
