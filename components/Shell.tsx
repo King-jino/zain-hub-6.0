@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
 import { useMe } from './Me';
 import { useToast } from './Toast';
-import { Avatar } from './Avatar';
+import { UpdateBadge } from './UpdateBadge';
 import { ViewToggle } from './ViewToggle';
 import { disablePush } from './Push';
 import { OnlineMembers } from './OnlineMembers';
@@ -59,6 +59,8 @@ export function Shell({ children }: { children: ReactNode }) {
   const [unread, setUnread] = useState(0);
   const claimed = useRef(false);
   const [open, setOpen] = useState(false);
+  const [nativeMenu,setNativeMenu]=useState(false);
+  useEffect(()=>{setNativeMenu(!!window.NativeHub?.openAppMenu);},[]);
 
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
@@ -115,18 +117,6 @@ export function Shell({ children }: { children: ReactNode }) {
     <div className="shell">
       {me && <SoundEngine />}
       {me && <SiteActivity userId={me.id} />}
-      <header className="topbar">
-        <button className="iconbtn mobile-menu" onClick={() => setOpen(true)} aria-label="كل الأقسام" aria-expanded={open}><HubIcon name="menu" /></button>
-        <div className="row"><Link href="/" className="logo hub-logo" dir="ltr"><span className="hub-mark">Z</span>ZAIN7 HUB</Link></div>
-        <div className="grow" />
-        <Link href="/search" className="iconbtn" aria-label="البحث الشامل"><HubIcon name="search" /></Link>
-        {me && <span className="badge" title="رصيدك"><span className="xp">⭐ {me.xp_balance}</span></span>}
-        <Link href="/notifications" className="iconbtn" aria-label="الإشعارات"><HubIcon name="bell" />{unread > 0 && <span className="dot">{unread > 99 ? '99+' : unread}</span>}</Link>
-        <span className="desk-only"><ViewToggle /></span>
-        <button className="iconbtn desk-only" onClick={toggleTheme} aria-label="الوضع الداكن/الفاتح" title="الوضع الداكن/الفاتح">🌓</button>
-        {me && <Link href="/profile"><Avatar name={me.display_name || me.username} url={me.avatar_url} frame={me.equipped_frame} size={36} /></Link>}
-        <button className="iconbtn desk-only" onClick={logout} aria-label="تسجيل الخروج" title="تسجيل الخروج">⎋</button>
-      </header>
       <nav className="nav" aria-label="التنقل">
         <Link href="/" className="side-brand" dir="ltr"><span className="hub-mark">Z</span> ZAIN7 HUB</Link>
         {items.map((n) => (
@@ -134,9 +124,12 @@ export function Shell({ children }: { children: ReactNode }) {
             <span className="i">{me && unlocks[n.href] && me.level<unlocks[n.href].level && me.role!=='admin' ? '🔒' : <HubIcon name={({ '/':'home','/academy':'book','/chat':'chat','/store':'bag','/profile':'user','/leaderboard':'trophy','/tasks':'target' } as Record<string,string>)[n.href] || 'spark'} />}</span><span>{n.label}</span>
           </Link>
         ))}
+        <Link href="/notifications"><span className="i"><HubIcon name="bell" /></span><span>الإشعارات {unread > 0 && `(${unread})`}</span></Link>
+        <button className="nav-menu-button" onClick={()=>setOpen(true)}><HubIcon name="settings"/> الإعدادات والمزيد</button>
       </nav>
       <nav className="tabbar" aria-label="التنقل">
         {TABS.map(tab)}
+        <button className={open?'active':''} onClick={()=>setOpen(true)} aria-label="المزيد والإعدادات" aria-expanded={open}><HubIcon name="menu"/><span>المزيد</span></button>
       </nav>
       {open && (
         <div className="sheet-bg" onClick={() => setOpen(false)}>
@@ -146,12 +139,18 @@ export function Shell({ children }: { children: ReactNode }) {
               {items.map((n) => (
                 <Link key={n.href} href={n.href} className={isActive(path, n.href) ? 'tile active' : 'tile'} onClick={() => setOpen(false)}><i>{me && unlocks[n.href] && me.level<unlocks[n.href].level && me.role!=='admin' ? '🔒' : n.icon}</i>{n.label}</Link>
               ))}
-              <Link href="/notifications" className="tile" onClick={() => setOpen(false)}><i>🔔</i>الإشعارات</Link>
+              <Link href="/notifications" className="tile" onClick={() => setOpen(false)}><i>🔔</i>الإشعارات {unread > 0 && `(${unread})`}</Link>
             </div>
+            <div className="sheet-version"><UpdateBadge/>{me&&<span className="xp">⭐ {me.xp_balance}</span>}</div>
             <div className="sheet-tools">
               <button className="btn ghost" onClick={toggleTheme}>🌓 المظهر</button>
               <span className="tool-view"><ViewToggle /> العرض</span>
               <button className="btn ghost" onClick={logout}>خروج</button>
+            </div>
+            <div className="sheet-tools">
+              <button className="btn ghost" onClick={()=>{setOpen(false);if(window.NativeHub?.openAppMenu)window.NativeHub.openAppMenu();else window.location.reload();}}>
+                {nativeMenu?'إعدادات التطبيق':'تحديث الصفحة'}
+              </button>
             </div>
           </div>
         </div>

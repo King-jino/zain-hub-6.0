@@ -14,9 +14,9 @@ function Icon({name}:{name:'camera'|'image'|'sticker'|'plus'|'mic'|'send'}) {
     image:'M3 4h18v16H3z M4 17l5-5 3 3 4-6 5 7 M8 8h.01',
     sticker:'M4 4h16v10l-6 6H4z M14 20v-6h6 M8 9h.01 M14 9h.01 M8 13c2 3 4 3 6 0',
     plus:'M12 4v16 M4 12h16', mic:'M9 5a3 3 0 0 1 6 0v8a3 3 0 0 1-6 0z M5 11v2a7 7 0 0 0 14 0v-2 M12 20v3',
-    send:'M3 3l19 9-19 9 4-9z M7 12h15'
+    send:'M21.6 3.2 2.8 10.5c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 1.8 5.6c.2.7.1 1 .8 1 .5 0 .8-.3 1-.5l2.4-2.3 4.9 3.6c.9.5 1.5.3 1.7-.9l3.2-15.4c.3-1.4-.5-2-1.6-1.5ZM9.1 13.2l10.7-7c.5-.3.9-.1.5.3l-8.9 8.1-.3 3.2-2-4.6Z'
   };
-  return <svg viewBox="0 0 24 24" aria-hidden><path d={paths[name]} /></svg>;
+  return <svg viewBox="0 0 24 24" aria-hidden><path d={paths[name]} fill={name==='send'?'currentColor':'none'} stroke={name==='send'?'none':undefined} fillRule="evenodd"/></svg>;
 }
 export function CommunityComposer({ userId, text, setText, busy, reply, clearReply, send, image, voice, sticker, error, premium, canMentionAll, mentionRequest }: {
   userId: string; text: string; setText: (s: string) => void; busy: boolean; reply: string | null; clearReply: () => void;
@@ -183,19 +183,21 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
         <option value={0}>دائمة</option><option value={1}>مرة واحدة</option><option value={2}>مرتان</option></select></label>
       <div className="row"><button type="button" className="btn" disabled={busy} onClick={async()=>{try {await image(pendingImage,imageViews);setPendingImage(null);}catch{}}}>إرسال الصورة</button>
         <button type="button" className="btn ghost" onClick={()=>setPendingImage(null)}>إلغاء</button></div></div>}
-    <form className="cc-compose-form" onSubmit={e => { e.preventDefault(); setMention('__closed'); send(); }}>
-      <label className="cc-tool cc-camera" title="التقاط صورة"><Icon name="camera" /><input type="file" hidden accept="image/*" capture="environment" onChange={e => { const f=e.target.files?.[0]; if(f) {setImageViews(0);setPendingImage(f);} e.target.value=''; }} /></label>
-      <textarea ref={field} rows={1} maxLength={500} value={text} placeholder="اكتب رسالة…" onChange={e => {
+    <form className="cc-compose-form" dir="ltr" onSubmit={e => { e.preventDefault(); setMention('__closed'); send(); }}>
+      <label className="cc-tool cc-camera" title="التقاط صورة" aria-label="التقاط صورة"><Icon name="camera" /><input className="cc-file-input" type="file" accept="image/*" capture="environment" onChange={e => { const f=e.target.files?.[0]; if(f) {setImageViews(0);setPendingImage(f);} e.target.value=''; }} /></label>
+      <textarea ref={field} dir="auto" rows={1} maxLength={500} value={text} placeholder="اكتب رسالة…" onChange={e => {
         change(e.target.value,e.target.selectionStart); e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';
       }} onClick={e => change(text,e.currentTarget.selectionStart)} onKeyDown={e => {
         if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
           e.preventDefault(); if(people.length) choose(people[0]); else { send(); e.currentTarget.style.height='auto'; }
         }
       }} />
-      <button type="button" className="cc-tool" aria-label="تسجيل صوتي" disabled={busy || !!clip} onClick={startVoice}><Icon name="mic" /></button>
-      <button type="button" className="cc-tool" aria-label="الملصقات" disabled={busy} onClick={() => panel === 'stickers' ? setPanel(null) : void loadStickers()}><Icon name="sticker" /></button>
-      {text.trim() ? <button className="cc-send" disabled={busy} aria-label="إرسال"><Icon name="send" /></button> :
-        <button type="button" className="cc-tool" aria-label="المزيد" onClick={() => setPanel(panel==='tools'?null:'tools')}><Icon name="plus" /></button>}
+      {text.trim() ? <button className="cc-send" disabled={busy} aria-label="إرسال"><Icon name="send" /></button> : <>
+       <button type="button" className="cc-tool" aria-label="تسجيل صوتي" title="تسجيل صوتي" disabled={busy || !!clip} onClick={startVoice}><Icon name="mic" /></button>
+       <label className="cc-tool cc-gallery" title="صورة من المعرض" aria-label="صورة من المعرض"><Icon name="image"/><input className="cc-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e=>{const f=e.target.files?.[0];if(f){setPanel(null);setImageViews(0);setPendingImage(f);}e.target.value='';}}/></label>
+       <button type="button" className="cc-tool" aria-label="الملصقات" title="الملصقات" disabled={busy} onClick={() => panel === 'stickers' ? setPanel(null) : void loadStickers()}><Icon name="sticker" /></button>
+       <button type="button" className="cc-tool" aria-label="المزيد" title="المزيد" onClick={() => setPanel(panel==='tools'?null:'tools')}><Icon name="plus" /></button>
+      </>}
     </form>
   </div>;
 }

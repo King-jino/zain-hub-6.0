@@ -2,7 +2,7 @@
 import { useEffect } from 'react';
 import { supabase } from '@/lib/supabase/client';
 
-type AndroidHub = { enroll: (accessToken: string) => void; needsLogin: () => void; signOut: () => void;
+type AndroidHub = { enroll: (accessToken: string) => void; needsLogin: () => void; signOut: () => void; openAppMenu?:()=>void;
   record?: (id: string, seconds: number) => void; stopRecord?: (id: string) => void; setChatFocus?: (focused:boolean) => void };
 declare global { interface Window { NativeHub?: AndroidHub; __zainNativeReady?: boolean } }
 

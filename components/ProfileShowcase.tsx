@@ -42,6 +42,7 @@ export function ProfileShowcase({ person: p, curve, stats, children, onSettings,
   const cover=coverUrl(p.profile_cover_path);
   return <section style={themeStyle(p.cosmetic_theme)} className={`profile-showcase profile-v5 profile-v6 bg-${p.profile_background && p.profile_background in BACKGROUNDS ? p.profile_background : 'ocean'} ${rare ? 'rare-profile rare-' + rare : ''} ${theme >= 0 ? 'cosmetic-theme theme-variant-' + theme : ''}`}>
     <div className="showcase-art" aria-hidden="true" />
+    <div className="profile-hero">
     <div className="profile-v6-cover" aria-hidden="true">
       {cover?<img src={cover} alt="" style={{filter:'blur('+Math.max(0,Math.min(24,p.profile_cover_blur||0))+'px)'}}/>:
         <div className="profile-v6-landscape"><i/><b/></div>}
@@ -60,7 +61,8 @@ export function ProfileShowcase({ person: p, curve, stats, children, onSettings,
     {p.role === 'admin' && <div className="leader-badge">♛ قائد الإدارة</div>}
     {rare && <div className="rare-profile-badge">✦ {RARE_NAMES[rare]}</div>}
     {titles.length > 0 && <div className="showcase-titles">{titles.map((t, i) => <span key={t} className={`showcase-title title-${i}`}>✦ {t}</span>)}</div>}
-    {p.bio && <div className="profile-bio"><b>نبذة شخصية</b><p>{p.bio}</p></div>}
+    </div>
+    <div className="profile-bio"><b>نبذة شخصية</b><p>{p.bio||'لم تُضف نبذة شخصية بعد.'}</p></div>
     <button className="showcase-level" onClick={() => setOpen(true)} aria-haspopup="dialog">
       <span><LvBadge level={p.level}/> المستوى {fmtNum(p.level)} {p.level_name && `· ${p.level_name}`}</span>
       <span className="showcase-progress"><span style={{ width: `${pct}%` }} /></span>
