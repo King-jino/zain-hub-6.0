@@ -6,6 +6,7 @@ import { useMe } from './Me';
 import { Modal } from './Ui';
 import { levelTier } from '@/lib/level-style';
 import { soundPrefs } from '@/lib/ui-sound';
+import { useFloatingDrag } from './useFloatingDrag';
 export const unlocks:Record<string,{level:number;title:string;help:string}>={
  '/chat':{level:2,title:'الدردشة',help:'تواصل مع الأعضاء في غرف الدردشة.'},
  '/academy':{level:3,title:'الأكاديمية',help:'اقرأ الدروس وسلم الواجبات.'},
@@ -13,7 +14,7 @@ export const unlocks:Record<string,{level:number;title:string;help:string}>={
  '/store':{level:5,title:'المتجر',help:'اشتر التخصيصات بنقاطك.'},
  '/tasks':{level:6,title:'المهام',help:'أكمل مهام الموقع.'},
  '/challenge':{level:7,title:'التحدي',help:'شارك في التحديات.'},
- '/wheel':{level:8,title:'عجلة الحظ',help:'اطلع على جوائز العجلة.'},
+
  '/dubbing':{level:10,title:'الدبلجة',help:'سجل مشاركاتك الصوتية.'},
  '/cinema':{level:12,title:'السينيما',help:'شاهد البث المشترك. يبدأ المضيف البث من المستوى 15.'},
  '/ideas':{level:14,title:'الاقتراحات',help:'أرسل اقتراحاتك وبلاغات المشاكل.'},
@@ -21,7 +22,7 @@ export const unlocks:Record<string,{level:number;title:string;help:string}>={
  '/activity':{level:18,title:'إحصائياتي',help:'راجع نشاطك.'},
  '/teams':{level:20,title:'الفرق',help:'شارك في فرق التعلم.'},
  '/search':{level:22,title:'البحث',help:'ابحث عن أعضاء ودروس ومنتجات.'},
- '/arcade':{level:25,title:'قسم الترفيه',help:'اختر لعبة وابدأ اللعب.'}
+ '/arcade':{level:8,title:'قسم الترفيه',help:'اختر لعبة وابدأ اللعب.'}
 };
 const tips:Record<string,string>={
  '/chat':'اختر غرفة من قائمة المحادثات، واضغط مطولاً على الرسالة لعرض خيارات الرد والتفاعل. يمكنك أيضاً فتح بروفايل العضو للتواصل معه.',
@@ -46,6 +47,7 @@ export function GuideBubble(){
  const [levelNotice,setLevelNotice]=useState<number|null>(null);
  const player=useRef<HTMLAudioElement|null>(null);
  const info=unlocks[path];
+ const floating=useFloatingDrag('guide-position-'+(me?.id||'guest'));
  function speak(){if(!sound||!audio)return;player.current?.pause();const a=new Audio(audio);player.current=a;void a.play().catch(()=>{});}
  useEffect(()=>{
   if(!me?.id)return;
@@ -73,9 +75,9 @@ export function GuideBubble(){
  useEffect(()=>()=>{player.current?.pause();},[]);
  if(!me)return null;
  return <>
- <button className="guide-bubble" aria-label="المرشد التعليمي" onClick={()=>{
+ <button className="guide-bubble" style={floating.style} {...floating.handlers} aria-label="المرشد التعليمي" onClick={()=>{if(floating.consumeClick())return;
   setMessage(info?info.title+' · '+info.help:'أهلاً بك في ZAIN7 HUB. ابدأ من الرئيسية وتابع تقدمك في بروفايلك. تفتح الأقسام تدريجياً حتى المستوى 25.');setOpen(true);speak();
- }}><span className="guide-eyes"><i/><i/></span></button>
+ }}><span className="guide-mark"><b>Z</b><small>المرشد</small></span></button>
  {open&&<Modal title="المرشد التعليمي" onClose={()=>{setOpen(false);player.current?.pause();}}>
  <p>{message}</p>{info && message.startsWith(info.title) && <p className="muted">{tips[path]}</p>}{!info && <p className="muted">من قائمة الأقسام يمكنك الوصول إلى الدردشة والأكاديمية والمتجر. الأقسام المقفلة تفتح مع تقدم مستواك، واضغط عليّ في أي وقت لإعادة الشرح.</p>}<label className="row"><input type="checkbox" checked={sound} onChange={e=>{
   setSound(e.target.checked);localStorage.setItem('guide-sound-'+me.id,e.target.checked?'on':'off');if(!e.target.checked)player.current?.pause();

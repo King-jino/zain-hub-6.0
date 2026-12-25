@@ -22,15 +22,15 @@ const NAV = [
   { href: '/arcade', icon: '🎮', label: 'قسم الترفيه' },
   { href: '/', icon: '🏠', label: 'الرئيسية' },
   { href: '/chat', icon: '💬', label: 'الدردشة' },
-  { href: '/tasks', icon: '🎯', label: 'مهام الموقع' },
-  { href: '/challenge', icon: '🧠', label: 'تحدي اليوم' },
-  { href: '/wheel', icon: '🎡', label: 'عجلة الحظ' },
+  { href: '/progress', icon: '🎯', label: 'التقدم والمكافآت' },
+
+
   { href: '/leaderboard', icon: '🏆', label: 'المتصدرون' },
   { href: '/academy', icon: '🎓', label: 'الأكاديمية' },
   { href: '/dubbing', icon: '🎙️', label: 'غرفة الدبلجة' },
-  { href: '/earnings', icon: '⭐', label: 'جمع النقاط والخبرة' },
+
   { href: '/ideas', icon: '💡', label: 'الاقتراحات والأخطاء' },
-  { href: '/rewards', icon: '🎁', label: 'جوائز الدخول' },
+
   { href: '/about', icon: 'ℹ️', label: 'عن الموقع' },
   { href: '/store', icon: '🛍️', label: 'المتجر' },
   { href: '/profile', icon: '👤', label: 'ملفي' },

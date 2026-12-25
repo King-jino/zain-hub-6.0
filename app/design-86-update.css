@@ -1,0 +1,9 @@
+.guide-bubble{touch-action:none;user-select:none;cursor:grab;width:52px;height:52px;background:linear-gradient(145deg,#372655,#1c2344);border:1px solid #d7ad55}
+.guide-bubble:active{cursor:grabbing}
+.guide-mark{display:grid;place-items:center;color:#ffdb83;line-height:1}
+.guide-mark b{font-size:1.55rem;font-weight:900;text-shadow:0 0 8px #e5ad4566}
+.guide-mark small{font-size:.62rem;font-weight:800}
+.luck-box-art{font-size:4rem;text-align:center;padding:.5rem}
+.luck-box-art.opening{animation:box-shake .35s ease-in-out infinite alternate}
+@keyframes box-shake{from{transform:rotate(-8deg) scale(.95)}to{transform:rotate(8deg) scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.luck-box-art.opening{animation:none}}

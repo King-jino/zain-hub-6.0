@@ -1,15 +1,15 @@
 import { MarkUpdateRead } from '@/components/UpdateBadge';
 export default function Page() {
   return <div className="stack"><section className="hero stack"><h1>عن ZAIN7 HUB</h1><p>موقع للتعلم والدردشة والمشاركة مع الأعضاء.</p>
-    <span className="version-tag" dir="ltr">ver: 8.5</span></section>
-    <MarkUpdateRead/><h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 8.5 · المرشد والمستويات</h3>
+    <span className="version-tag" dir="ltr">ver: 8.6</span></section>
+    <MarkUpdateRead/><h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 8.6</h3><ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}><li>فقاعة مرشد ذهبية قابلة للسحب.</li><li>إظهار نتيجة عجلة الحظ بعد اكتمال دورانها.</li><li>صناديق حظ بجوائز وتكلفة وحد يومي تحددها الإدارة.</li><li>العجلة والصناديق داخل قسم الترفيه، وتجميع المهام والتحديات والمكافآت في قسم واحد.</li></ul></section><section className="card stack"><h3>الإصدار 8.5 · المرشد والمستويات</h3>
       <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
         <li>شارات مستويات تتطور في اللون والشكل، مع تهنئة صوتية ومرئية عند التقدم.</li>
         <li>شاشة سينيما مصغرة قابلة للسحب لمتابعة العرض أثناء التنقل.</li>
         <li>فتح الأقسام تدريجياً في الواجهة حتى المستوى 25.</li>
         <li>مرشد تعليمي بفقاعة تفاعلية وشرح خاص بالأقسام.</li>
         <li>يمكن للإدارة رفع صوت المرشد لكل قسم، وللعضو تشغيله أو كتمه.</li>
-        <li>شروحات أطول للمرشد وفقاعة أعضاء متصلين قابلة للسحب تحفظ موقعها على الجهاز.</li>
+        <li>شروحات أطول للمرشد وفقاعة أعضاء متصلين قابلة للسحب تحفظ موقعها على الجهاز.</li><li>ترحيب عائم للعائدين وجولة تفاعلية للجدد، وصوت للسيرة الشخصية حتى 30 ثانية.</li>
       </ul></section>
       <section className="card stack"><h3>الإصدار 8.1 · الأكاديمية</h3>
       <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>

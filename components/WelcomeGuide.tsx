@@ -41,7 +41,7 @@ export function WelcomeGuide(){
  return <>
  {welcome&&<div className="guide-welcome" role="status">👋 مرحباً بعودتك، {me.display_name||me.username}! <button onClick={()=>setWelcome(false)} aria-label="إغلاق">✕</button></div>}
  {step!==null&&<div className="guide-tour-overlay"><section ref={card} className="guide-tour-card" role="dialog" aria-modal="true" aria-label="جولة المرشد">
- <div className="guide-tour-face"><span className="guide-eyes"><i/><i/></span></div>
+ <div className="guide-tour-face"><span className="guide-mark"><b>Z</b><small>المرشد</small></span></div>
  <small>مرشد ZAIN7 · {step+1} / {steps.length}</small>
  {step===0&&<h2>أهلاً بك في ZAIN7 HUB!</h2>}
  <h3>{steps[step].title}</h3><p>{steps[step].text}</p>

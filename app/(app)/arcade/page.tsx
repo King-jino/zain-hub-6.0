@@ -1,2 +1,2 @@
-import { Arcade } from '@/components/Arcade';
-export default function Page(){return <Arcade/>;}
+import { ArcadeHub } from '@/components/ArcadeHub';
+export default function Page(){return <ArcadeHub/>;}
