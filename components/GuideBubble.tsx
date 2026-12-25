@@ -59,6 +59,7 @@ export function GuideBubble(){
  useEffect(()=>{
   if(!me?.id)return;
   try{
+   if(Date.now()-Date.parse(me.created_at)<86400000 && me.level<=2 && !localStorage.getItem('guide-tour-complete-'+me.id))return;
    const k='guide-seen-'+me.id,seen=JSON.parse(localStorage.getItem(k)||'[]') as string[];
    const lk='guide-level-'+me.id,prev=Number(localStorage.getItem(lk)||me.level);
    localStorage.setItem(lk,String(me.level));
@@ -68,7 +69,7 @@ export function GuideBubble(){
     setMessage('الأقسام المتاحة الآن: '+titles.join('، ')+'. اضغط فقاعة المرشد لأي شرح.');setOpen(true);}
   }catch{}
  },[me?.id,me?.level]);
- useEffect(()=>{if(!me?.id||!info||me.level<info.level)return;try{const k='guide-visited-'+me.id;const seen=JSON.parse(localStorage.getItem(k)||'[]') as string[];if(!seen.includes(path)){localStorage.setItem(k,JSON.stringify([...seen,path]));setMessage(info.title+' · '+info.help);setOpen(true);}}catch{}},[path,me?.id,me?.level]);
+ useEffect(()=>{if(!me?.id||!info||me.level<info.level)return;try{if(Date.now()-Date.parse(me.created_at)<86400000 && me.level<=2 && !localStorage.getItem('guide-tour-complete-'+me.id))return;const k='guide-visited-'+me.id;const seen=JSON.parse(localStorage.getItem(k)||'[]') as string[];if(!seen.includes(path)){localStorage.setItem(k,JSON.stringify([...seen,path]));setMessage(info.title+' · '+info.help);setOpen(true);}}catch{}},[path,me?.id,me?.level]);
  useEffect(()=>()=>{player.current?.pause();},[]);
  if(!me)return null;
  return <>

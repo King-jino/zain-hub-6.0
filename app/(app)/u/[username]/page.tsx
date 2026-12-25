@@ -51,7 +51,7 @@ export default function PublicProfile({ params }: { params: Promise<{ username: 
   if (!p) return <Empty icon="🕵️" title="المستخدم غير موجود" />;
   return (
     <>
-<ProfileShowcase person={p} curve={settings?.level_curve} stats={[
+<ProfileShowcase playBioAudio={!p.is_me} person={p} curve={settings?.level_curve} stats={[
 {icon:'⭐',label:'الرصيد',value:p.xp_balance ?? 0},
 {icon:'👥',label:'المتابعون',value:p.followers,action:()=>setList('followers')},
 {icon:'➕',label:'يتابع',value:p.following,action:()=>setList('following')},

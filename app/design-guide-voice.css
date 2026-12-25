@@ -1,0 +1,7 @@
+.guide-welcome{position:fixed;top:85px;left:50%;transform:translateX(-50%);z-index:120;background:linear-gradient(120deg,#354a94,#6740a8);color:white;border:1px solid #b5a5ff;border-radius:20px;padding:.7rem 1rem;box-shadow:0 6px 25px #0005;max-width:90vw}
+.guide-welcome button{background:none;border:0;color:white;cursor:pointer}
+.guide-tour-overlay{position:fixed;inset:0;z-index:2500;background:#070c1dbb;display:grid;place-items:center;padding:1rem}
+.guide-tour-card{width:min(420px,100%);display:grid;gap:.7rem;background:var(--card);color:var(--text);border:1px solid #8775d9;border-radius:24px;padding:1.4rem;box-shadow:0 12px 50px #0007}
+.guide-tour-face{width:48px;height:44px;border-radius:45%;background:linear-gradient(135deg,#8974ef,#4058ae);display:grid;place-items:center}
+.profile-voice-player{display:grid;gap:.35rem;margin:.5rem 0}
+.profile-voice-player audio{width:min(100%,340px)}

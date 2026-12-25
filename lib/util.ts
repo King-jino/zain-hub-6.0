@@ -7,7 +7,7 @@ export type Profile = {
   instagram_username: string | null; ig_verified: boolean; equipped_title: string | null; equipped_frame: string | null;
   created_at: string; hide_visits?: boolean; profile_background?: string; display_titles?: string[]; rare_style?: string | null;
   cosmetic_theme?: string | null; cosmetic_frame?: string | null;
-  bio?: string;
+  bio?: string; bio_audio_path?:string|null; bio_audio_enabled?:boolean;
   profile_cover_path?: string | null; profile_cover_blur?: number;
 };
 export type WheelPrize = { label: string; xp: number; weight: number };

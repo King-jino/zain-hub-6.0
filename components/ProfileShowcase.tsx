@@ -7,6 +7,7 @@ import { RARE_CODES, RARE_NAMES } from './RareStyles';
 import { CosmeticAvatar, cosmeticIndex, themeStyle, frameRingStyle } from './CosmeticVisuals';
 import { coverUrl } from './ProfileCoverSettings';
 import { LvBadge } from './LvBadge';
+import { ProfileVoicePlayer } from './ProfileVoice';
 
 export const BACKGROUNDS: Record<string, string> = { ocean: 'أزرق المحيط', violet: 'بنفسجي', emerald: 'زمردي', gold: 'ذهبي', midnight: 'ليلي' };
 export type ShowcaseData = {
@@ -14,12 +15,13 @@ export type ShowcaseData = {
   role?: string; level: number; level_name?: string; exp?: number; xp_balance?: number;
   equipped_title?: string | null; display_titles?: string[]; profile_background?: string; rare_style?: string | null;
   cosmetic_theme?: string | null; cosmetic_frame?: string | null; bio?: string | null;
+  bio_audio_path?:string|null; bio_audio_enabled?:boolean;
   profile_cover_path?: string | null; profile_cover_blur?: number;
 };
 type Reward = { level: number; title: string | null; points: number; frame: string | null };
 
-export function ProfileShowcase({ person: p, curve, stats, children, onSettings }: {
-  person: ShowcaseData; curve?: Curve; stats: { icon: string; label: string; value: number; action?: () => void }[]; children?: ReactNode; onSettings?: () => void;
+export function ProfileShowcase({ person: p, curve, stats, children, onSettings, playBioAudio }: {
+  person: ShowcaseData; curve?: Curve; stats: { icon: string; label: string; value: number; action?: () => void }[]; children?: ReactNode; onSettings?: () => void; playBioAudio?:boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [rewards, setRewards] = useState<Reward[]>([]);
@@ -54,6 +56,7 @@ export function ProfileShowcase({ person: p, curve, stats, children, onSettings 
       {onSettings && <button className="iconbtn profile-v5-settings" onClick={onSettings} aria-label="إعدادات البروفايل" title="إعدادات البروفايل">⚙</button>}
     </div>
 
+    {playBioAudio && <ProfileVoicePlayer key={p.bio_audio_path||'none'} path={p.bio_audio_path} enabled={p.bio_audio_enabled}/>}
     {p.role === 'admin' && <div className="leader-badge">♛ قائد الإدارة</div>}
     {rare && <div className="rare-profile-badge">✦ {RARE_NAMES[rare]}</div>}
     {titles.length > 0 && <div className="showcase-titles">{titles.map((t, i) => <span key={t} className={`showcase-title title-${i}`}>✦ {t}</span>)}</div>}

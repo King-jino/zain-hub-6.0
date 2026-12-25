@@ -15,6 +15,7 @@ import { Modal, Skeletons } from '@/components/Ui';
 import Link from 'next/link';
 import { SoundSettings } from '@/components/SoundSettings';
 import { ProfileCoverSettings } from '@/components/ProfileCoverSettings';
+import { ProfileVoiceSettings } from '@/components/ProfileVoice';
 
 function Inner() {
   const { me, settings, refresh } = useMe();
@@ -98,6 +99,7 @@ function Inner() {
           try { await rpc('save_profile_bio',{p_bio:bio}); await refresh(); toast.ok('تم حفظ الوصف'); }
           catch(e:any) { toast.err(e.message); }
         }}>حفظ الوصف</button>
+        <ProfileVoiceSettings userId={me.id} path={me.bio_audio_path} enabled={me.bio_audio_enabled} onSaved={refresh}/>
         </div></details>
         <details className="setting-group"><summary>المظهر والألقاب والشارات</summary><div className="stack">
 <ProfileCoverSettings userId={me.id} initialPath={me.profile_cover_path} initialBlur={me.profile_cover_blur} onSaved={refresh}/>
