@@ -1,7 +1,12 @@
 export default function Page() {
   return <div className="stack"><section className="hero stack"><h1>عن ZAIN7 HUB</h1><p>موقع للتعلم والدردشة والمشاركة مع الأعضاء.</p>
-    <span className="version-tag" dir="ltr">ver: 6,7</span></section>
-    <h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 6.7</h3>
+    <span className="version-tag" dir="ltr">ver: 7,0</span></section>
+    <h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 7.0</h3>
+      <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
+        <li>لوحة ملصقات مدمجة وحزم شخصية قابلة للتنظيم.</li>
+        <li>أزرار مباشرة لشراء الملصقات وبيعها في المتجر.</li>
+        <li>إنشاء ملصقات مربعة ومستطيلة ودائرية وتحديد سعر البيع.</li>
+      </ul></section><section className="card stack"><h3>الإصدار 6.7</h3>
       <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
         <li>إطار واحد للبروفايل وعرض صور أعضاء الشات بحجم متناسق.</li>
         <li>يتوقف الصوت السابق عند تشغيل صوت جديد.</li>

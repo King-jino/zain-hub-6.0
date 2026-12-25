@@ -214,7 +214,7 @@ export default function ChatPage() {
   },[roomId,userKey]);
   useEffect(() => {
     if(!stickerKey) return; let live=true;
-    void supabase().from('chat_stickers').select('id,label,emoji,object_path,premium').in('id',stickerKey.split(',')).then(({data}: {data: unknown}) => {
+    void supabase().from('chat_stickers').select('id,label,emoji,object_path,premium,shape').in('id',stickerKey.split(',')).then(({data}: {data: unknown}) => {
       if(live) setStickers(Object.fromEntries(((data || []) as Sticker[]).map(s => [s.id,s])));
     }); return () => { live=false; };
   },[stickerKey]);

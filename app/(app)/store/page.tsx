@@ -8,6 +8,7 @@ import { Empty, Modal, Skeletons } from '@/components/Ui';
 import { Avatar } from '@/components/Avatar';
 import { CosmeticMarket } from '@/components/CosmeticMarket';
 import { StickerMarket } from '@/components/StickerMarket';
+import Link from 'next/link';
 import { discounted, useChatPremium } from '@/components/ChatBubbleShop';
 
 type Product = { id: string; name: string; description: string | null; image_url: string | null; price: number; stock: number | null; terms: string | null; kind: string; grant_value: string | null };
@@ -23,6 +24,8 @@ export default function StorePage() {
   const [detail, setDetail] = useState<Product | null>(null);
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
+  const [stickerSection,setStickerSection]=useState(false);
+  useEffect(()=>{setStickerSection(new URLSearchParams(window.location.search).get('section')==='stickers');},[]);
 
   const load = useCallback(async () => {
     const sb = supabase();
@@ -50,6 +53,9 @@ export default function StorePage() {
     try { await rpc('equip_item', { p_kind: kind, p_value: value }); toast.ok(value ? 'تم التفعيل' : 'تم الإلغاء'); refresh(); } catch (e: any) { toast.err(e.message); }
   }
   const owned = new Set(mine.filter((m) => m.status !== 'cancelled').map((m) => `${m.kind}:${m.grant_value}`));
+
+  if(stickerSection)return <div className="stack"><div className="row between"><h1>الملصقات</h1>
+    <Link className="btn sm ghost" href="/store" onClick={()=>setStickerSection(false)}>العودة للمتجر</Link></div><StickerMarket/></div>;
 
   return (
     <>

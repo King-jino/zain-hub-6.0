@@ -4,12 +4,9 @@ import { openStudioMicrophone, studioRecorder } from '@/lib/recording';
 import { nativeVoice } from '@/lib/native-recording';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
-
-export type Sticker = { id: string; label: string; emoji: string | null; object_path: string | null; premium: boolean; owner_id?:string|null };
-export function StickerArt({ sticker }: { sticker: Sticker }) {
-  return sticker.emoji ? <span className="cc-emoji">{sticker.emoji}</span> :
-    sticker.object_path ? /* eslint-disable-next-line @next/next/no-img-element */ <img className="cc-sticker-img" alt={sticker.label} src={supabase().storage.from('stickers').getPublicUrl(sticker.object_path).data.publicUrl} /> : null;
-}
+import { StickerPackPanel } from './StickerPackPanel';
+import type { StickerShape } from './StickerArt';
+export { StickerArt, type Sticker } from './StickerArt';
 type Person = { id: string; username: string; display_name: string | null };
 function Icon({name}:{name:'camera'|'image'|'sticker'|'plus'|'mic'|'send'}) {
   const paths={
@@ -38,8 +35,9 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
   const [clip, setClip] = useState<Blob | null>(null);
   const [clipUrl, setClipUrl] = useState('');
   const [panel, setPanel] = useState<'stickers' | 'create' | 'tools' | null>(null);
-  const [stickers, setStickers] = useState<Sticker[]>([]);
   const [label, setLabel] = useState('');
+  const [shape,setShape]=useState<StickerShape>('square');
+  const [sellNow,setSellNow]=useState(false), [price,setPrice]=useState('');
   const [file, setFile] = useState<File | null>(null);
   const canvas=useRef<HTMLCanvasElement>(null);
   const [picture,setPicture]=useState<HTMLImageElement|null>(null);
@@ -73,15 +71,19 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
   useEffect(() => {
     const ctx=canvas.current?.getContext('2d');
     if(!ctx || !picture) return;
-    const side=Math.min(picture.naturalWidth,picture.naturalHeight)/crop.zoom;
-    const left=(picture.naturalWidth-side)*(crop.x+1)/2, top=(picture.naturalHeight-side)*(crop.y+1)/2;
-    ctx.clearRect(0,0,512,512); ctx.drawImage(picture,left,top,side,side,0,0,512,512);
+    const w=512,h=shape==='rectangle'?320:512,ratio=w/h;
+    const sw=Math.min(picture.naturalWidth,picture.naturalHeight*ratio)/crop.zoom,sh=sw/ratio;
+    const left=(picture.naturalWidth-sw)*(crop.x+1)/2, top=(picture.naturalHeight-sh)*(crop.y+1)/2;
+    ctx.clearRect(0,0,w,h);ctx.save();
+    if(shape==='circle'){ctx.beginPath();ctx.arc(w/2,h/2,w/2,0,Math.PI*2);ctx.clip();}
+    ctx.drawImage(picture,left,top,sw,sh,0,0,w,h);
     if(crop.text.trim()) {
       ctx.font='bold 42px Cairo, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='bottom';
       ctx.lineWidth=7; ctx.strokeStyle='#111827'; ctx.fillStyle='#ffffff';
-      ctx.strokeText(crop.text,256,490,480); ctx.fillText(crop.text,256,490,480);
+      ctx.strokeText(crop.text,w/2,h-22,480); ctx.fillText(crop.text,w/2,h-22,480);
     }
-  },[picture,crop,panel]);
+    ctx.restore();
+  },[picture,crop,panel,shape]);
   useEffect(() => {
     if (!recording) return;
     const t = setInterval(() => setSeconds(s => s + 1), 1000); return () => clearInterval(t);
@@ -96,10 +98,7 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
     }, 180);
     return () => { live = false; clearTimeout(t); };
   }, [mention]);
-  async function loadStickers() {
-    setPanel('stickers');
-    try { setStickers(await rpc<Sticker[]>('my_chat_stickers')); } catch(e:any) { error(e.message); }
-  }
+  function loadStickers() { setPanel('stickers'); }
   function change(value: string, pos: number) {
     setText(value); setCaret(pos);
     const match = value.slice(0, pos).match(/(?:^|\s)@([a-zA-Z0-9_\u0600-\u06FF]{0,30})$/);
@@ -130,6 +129,8 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
   }
   async function createSticker() {
     if (!picture || !canvas.current || !label.trim()) return;
+    const p=sellNow?Number(price):null;
+    if(sellNow && (p===null || !Number.isSafeInteger(p) || p<1 || p>1000000)){error('أدخل سعراً صالحاً');return;}
     setCreating(true);
     try {
       const output=await new Promise<Blob|null>(resolve => canvas.current!.toBlob(resolve,'image/webp',.88));
@@ -137,8 +138,8 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
       const path = userId + '/' + crypto.randomUUID() + (output.type==='image/png'?'.png':'.webp');
       const { error: e } = await supabase().storage.from('stickers').upload(path, output, { contentType: output.type });
       if (e) throw new Error(e.message);
-      await rpc('create_chat_sticker', { p_label: label.trim(), p_path: path });
-      setLabel(''); setFile(null); setCrop({zoom:1,x:0,y:0,text:''}); await loadStickers();
+      await rpc('create_shaped_sticker', { p_label: label.trim(), p_path: path,p_shape:shape,p_price:p });
+      setLabel(''); setFile(null); setCrop({zoom:1,x:0,y:0,text:''});setShape('square');setSellNow(false);setPrice('');loadStickers();
     } catch (e: any) { error(e.message); } finally { setCreating(false); }
   }
   return <div className="cc-compose">
@@ -156,19 +157,23 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
       {panel==='tools' ? <div className="cc-lobby-actions">
         <label className="btn ghost">▧ صورة<input type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" onChange={e => { const f=e.target.files?.[0]; if(f) { setPanel(null); setImageViews(0); setPendingImage(f); } e.target.value=''; }} /></label>
         <button type="button" className="btn ghost" onClick={() => void loadStickers()}>☺ ملصق</button>
-      </div> : panel === 'stickers' ? <><div className="cc-sticker-grid">{stickers.map(s => <button type="button" key={s.id} title={s.label} disabled={busy || (s.premium && !premium)}
-        onClick={async () => { try { await sticker(s.id); setPanel(null); } catch {} }}><StickerArt sticker={s} /><small>{s.premium ? '👑 ' : ''}{s.label}</small></button>)}</div>
-        <button type="button" className="btn sm ghost" onClick={() => setPanel('create')}>＋ صنع ملصق</button></> :
+      </div> : panel === 'stickers' ? <StickerPackPanel busy={busy} onCreate={()=>setPanel('create')}
+        send={async id=>{await sticker(id);setPanel(null);}}/> :
         <div className="stack"><input className="input" placeholder="اسم الملصق" maxLength={40} value={label} onChange={e => setLabel(e.target.value)} />
+          <div className="sticker-shapes">{([['square','□ مربع'],['rectangle','▭ مستطيل'],['circle','○ دائري']] as const).map(([v,l])=>
+            <button type="button" key={v} className={'btn sm '+(shape===v?'':'ghost')} onClick={()=>setShape(v)}>{l}</button>)}</div>
           <input type="file" accept="image/png,image/webp,image/jpeg" onChange={e => {
             const f=e.target.files?.[0]; if(f && (!['image/png','image/webp','image/jpeg'].includes(f.type) || f.size>10485760)) { error('اختر صورة حتى 10 ميغابايت'); return; }
             setFile(f || null);
           }} />
-          {file && <><canvas ref={canvas} width={512} height={512} className="cc-crop-preview" />
+          {file && <><canvas ref={canvas} width={512} height={shape==='rectangle'?320:512}
+            className={'cc-crop-preview sticker-crop-'+shape} />
             {([['zoom','تكبير',1,3,.1],['x','أفقي',-1,1,.05],['y','عمودي',-1,1,.05]] as const).map(([key,caption,min,max,step]) =>
               <label key={key} className="row">{caption}<input type="range" min={min} max={max} step={step} value={crop[key]} onChange={e => setCrop({...crop,[key]:Number(e.target.value)})} /></label>)}
             <input className="input" placeholder="عبارة على الملصق (اختياري)" maxLength={24} value={crop.text} onChange={e => setCrop({...crop,text:e.target.value})} /></>}
-          <button type="button" className="btn" disabled={creating || !picture || !label.trim()} onClick={createSticker}>حفظ الملصق</button></div>}
+          {premium && <><label className="row"><input type="checkbox" checked={sellNow} onChange={e=>setSellNow(e.target.checked)}/> عرضه للبيع بعد الإنشاء</label>
+            {sellNow && <input className="input" type="number" min={1} max={1000000} placeholder="سعر الملصق بالنقاط" value={price} onChange={e=>setPrice(e.target.value)}/>}</>}
+          <button type="button" className="btn" disabled={creating || !picture || !label.trim()} onClick={createSticker}>{sellNow?'إنشاء وعرض للبيع':'حفظ الملصق'}</button></div>}
     </div>}
     {pendingImage && <div className="cc-clip stack"><b>{pendingImage.name}</b>
       <label className="f"><span>عدد مرات المشاهدة لكل عضو</span><select className="input" value={imageViews} onChange={e=>setImageViews(Number(e.target.value))}>

@@ -1,10 +1,10 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { rpc } from '@/lib/util';
 import { useMe } from './Me';
 import { useToast } from './Toast';
 import { Modal } from './Ui';
-import { StickerArt, type Sticker } from './CommunityComposer';
+import { StickerArt, type Sticker } from './StickerArt';
 import { useChatPremium } from './ChatBubbleShop';
 
 type Listing={id:string;title:string;price:number;seller_id:string;seller:string;bought:boolean;items:Sticker[]};
@@ -13,6 +13,10 @@ export function StickerMarket() {
   const [list,setList]=useState<Listing[]>([]), [own,setOwn]=useState<Sticker[]>([]);
   const [selling,setSelling]=useState(false), [selected,setSelected]=useState<string[]>([]);
   const [title,setTitle]=useState(''), [price,setPrice]=useState(''), [buy,setBuy]=useState<Listing|null>(null), [busy,setBusy]=useState(false);
+  const [intent,setIntent]=useState<'buy'|'sell'>('buy'),opened=useRef(false);
+  const [filter,setFilter]=useState<'all'|'single'|'pack'>('all');
+  useEffect(()=>{if(new URLSearchParams(window.location.search).get('mode')==='sell')setIntent('sell');},[]);
+  useEffect(()=>{if(intent==='sell' && premium && !opened.current){opened.current=true;setSelling(true);}},[intent,premium]);
   const load=useCallback(async()=>{
     try {setList(await rpc<Listing[]>('sticker_market'));
       if(me?.id && premium) setOwn((await rpc<Sticker[]>('my_chat_stickers')).filter(s=>s.owner_id===me.id && !!s.object_path));
@@ -31,10 +35,13 @@ export function StickerMarket() {
     try {await rpc('buy_sticker_pack',{p_id:buy.id,p_price:buy.price});setBuy(null);await Promise.all([load(),refresh()]);toast.ok('تم شراء الملصقات');}
     catch(e:any){toast.err(e.message);}finally{setBusy(false);}
   }
-  return <section className="card stack"><div className="row between"><h2>متجر الملصقات</h2>
+  return <section id="sticker-market" className="card stack sticker-market"><div className="row between"><h2>متجر الملصقات</h2>
     {premium && <button className="btn ghost" onClick={()=>setSelling(true)}>عرض للبيع</button>}</div>
+    {intent==='sell' && !premium && <p className="muted">بيع الملصقات متاح لأصحاب العضوية المميزة.</p>}
+    <div className="sticker-pack-tabs">{([['all','الكل'],['single','ملصقات فردية'],['pack','حزم']] as const).map(([v,l])=>
+      <button key={v} className={filter===v?'active':''} onClick={()=>setFilter(v)}>{l}</button>)}</div>
     {!list.length && <p className="muted">لا توجد حزم معروضة بعد. أنشئ ملصقاً من الشات أولاً.</p>}
-    <div className="sticker-market-grid">{list.map(l=><button className="sticker-listing" key={l.id} onClick={()=>setBuy(l)}>
+    <div className="sticker-market-grid">{list.filter(l=>filter==='all'||(filter==='single'?l.items.length===1:l.items.length>1)).map(l=><button className="sticker-listing" key={l.id} onClick={()=>setBuy(l)}>
       <div className="sticker-thumbs">{l.items.slice(0,5).map(s=><StickerArt key={s.id} sticker={s}/>)}</div>
       <b>{l.title}</b><small>من {l.seller} · {l.price} ⭐</small></button>)}</div>
     {selling && <Modal title="بيع ملصق أو حزمة" onClose={()=>setSelling(false)}>

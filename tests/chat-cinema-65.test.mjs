@@ -15,7 +15,7 @@ try {
     create function storage.foldername(text) returns text[] language sql immutable as $$ select string_to_array($1,'/') $$;
     create publication supabase_realtime;
   `);
-  const files=readdirSync('supabase/migrations').filter(f=>/^(0001|0003|000[56]|0008|0009|001[0-5]|001[789]|002[0123]|002[789]|003[012])_.*sql$/.test(f)).sort();
+  const files=readdirSync('supabase/migrations').filter(f=>/^(0001|0003|000[56]|0008|0009|001[0-5]|001[789]|002[0123]|002[789]|003[0123])_.*sql$/.test(f)).sort();
   for(const file of files) {
     try {await db.exec(readFileSync('supabase/migrations/'+file,'utf8'));}
     catch(e){console.error(file,e.message);throw e;}
@@ -45,6 +45,17 @@ try {
   await root('update profiles set xp_balance=100 where id=$1',[b]);
   await as(b,'select buy_sticker_pack($1,5)',[listing]);
   await as(b,'select send_chat_sticker($1,$2)',[room,sticker]);
+  const shapedPath=a+'/circle.webp';
+  await root("insert into storage.objects(bucket_id,name) values('stickers',$1)",[shapedPath]);
+  const shaped=(await as(a,"select create_shaped_sticker('circle',$1,'circle',7) as id",[shapedPath])).rows[0].id;
+  assert.equal((await root('select shape from chat_stickers where id=$1',[shaped])).rows[0].shape,'circle');
+  const shapedListing=(await root('select listing_id from sticker_listing_items where sticker_id=$1',[shaped])).rows[0].listing_id;
+  await as(b,'select buy_sticker_pack($1,7)',[shapedListing]);
+  const pack=(await as(b,"select save_personal_sticker_pack(null,'my pack',$1::uuid[]) as id",[[sticker,shaped]])).rows[0].id;
+  const collections=(await as(b,'select my_sticker_collections() as r')).rows[0].r;
+  assert.equal(collections.find(p=>p.id==='personal:'+pack).items.length,2);
+  await assert.rejects(as(a,"select save_personal_sticker_pack($1,'other',$2::uuid[])",[pack,[sticker]]));
+  await as(b,'select delete_personal_sticker_pack($1)',[pack]);
   await root("update profiles set equipped_frame='gold',cosmetic_frame='frame_01' where id=$1",[a]);
   assert.equal((await root('select equipped_frame from profiles where id=$1',[a])).rows[0].equipped_frame,null);
   await root("update profiles set equipped_frame='neon' where id=$1",[a]);
