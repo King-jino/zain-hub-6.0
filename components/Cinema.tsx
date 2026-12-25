@@ -1,11 +1,12 @@
 'use client';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
 import { useMe } from './Me';
 import { useToast } from './Toast';
 import { Modal } from './Ui';
+import { CinemaYoutube } from './CinemaYoutube';
 
 const ROOM='00000000-0000-4000-8000-000000000065';
 type Session={session_id:string;host_id:string;source:'youtube'|'device';video_id:string|null;playing:boolean;position_seconds:number;changed_at:string};
@@ -32,12 +33,29 @@ export function Cinema() {
   const [messages,setMessages]=useState<Msg[]>([]), [text,setText]=useState('');
   const [names,setNames]=useState<Record<string,string>>({});
   const [viewerOpen,setViewerOpen]=useState(false);
+  const [theater,setTheater]=useState(false);
+  const screen=useRef<HTMLDivElement>(null);
   const video=useRef<CaptureVideo>(null), remote=useRef<HTMLVideoElement>(null), channel=useRef<RealtimeChannel|null>(null);
   const peers=useRef(new Map<string,RTCPeerConnection>()), pendingIce=useRef(new Map<string,RTCIceCandidateInit[]>());
   const session=state.session, host=!!session && session.host_id===me?.id;
   const load=useCallback(async()=>{
     try {const s=await rpc<State|null>('cinema_state'); if(s) setState(s);}catch{}
   },[]);
+  useEffect(()=>{
+    if(!me?.id)return;
+    const t=setInterval(()=>void load(),3000);return ()=>clearInterval(t);
+  },[me?.id,load]);
+  useEffect(()=>{
+    const change=()=>{if(!document.fullscreenElement)setTheater(false);};
+    const key=(e:KeyboardEvent)=>{if(e.key==='Escape')setTheater(false);};
+    document.addEventListener('fullscreenchange',change);document.addEventListener('keydown',key);
+    return ()=>{document.removeEventListener('fullscreenchange',change);document.removeEventListener('keydown',key);};
+  },[]);
+  async function fullscreen() {
+    if(theater || document.fullscreenElement){if(document.fullscreenElement)await document.exitFullscreen().catch(()=>{});setTheater(false);return;}
+    try {if(!screen.current?.requestFullscreen)throw new Error('unsupported');await screen.current.requestFullscreen();setTheater(true);}
+    catch {setTheater(true);}
+  }
   useEffect(()=>{
     if(!me?.id)return;
     let live=true;
@@ -56,6 +74,7 @@ export function Cinema() {
     if(!file){setLocalUrl('');return;}
     const u=URL.createObjectURL(file);setLocalUrl(u);return ()=>URL.revokeObjectURL(u);
   },[file]);
+  useEffect(()=>()=>{stream?.getTracks().forEach(t=>t.stop());},[stream]);
   useEffect(()=>{
     if(!me?.id || !session || session.source!=='device') return;
     const sb=supabase(), id=me.id, hostId=session.host_id;
@@ -140,7 +159,7 @@ export function Cinema() {
   }
   async function control(playing:boolean) {
     if(!session)return;
-    const pos=mode==='device' || session.source==='device' ? Math.floor(video.current?.currentTime || 0) :
+    const pos=session.source==='device' ? Math.floor(video.current?.currentTime || 0) :
       session.position_seconds+(session.playing?Math.floor((Date.now()-Date.parse(session.changed_at))/1000):0);
     try {
       await rpc('cinema_update',{p_session:session.session_id,p_playing:playing,p_position:pos});
@@ -148,27 +167,32 @@ export function Cinema() {
       await load();
     }catch(e:any){toast.err(e.message);}
   }
+  async function publish(playing:boolean,seconds:number) {
+    if(!session || !host)return;
+    try {await rpc('cinema_update',{p_session:session.session_id,p_playing:playing,p_position:seconds});await load();}
+    catch(e:any){toast.err(e.message);}
+  }
   async function send() {
     if(!text.trim())return;
     try {await rpc('send_message',{p_room:ROOM,p_body:text.trim(),p_image:null,p_reply:null});setText('');}
     catch(e:any){toast.err(e.message);}
   }
-  const offset=useMemo(()=>session?Math.max(0,session.position_seconds+(session.playing?Math.floor((Date.now()-Date.parse(session.changed_at))/1000):0)):0,
-    [session?.session_id,session?.changed_at,session?.playing,session?.position_seconds]);
   if(!me)return <p>سجّل الدخول لفتح السينيما.</p>;
   return <div className="cinema-page stack">
     <div className="row between"><h1>🎬 السينيما</h1><button className="btn ghost" onClick={()=>setViewerOpen(true)}>المشاهدون · {state.viewers.length}</button></div>
-    <div className="cinema-screen">
-      {session?.source==='youtube' && session.video_id ? <iframe key={session.session_id+':'+session.changed_at}
-        src={'https://www.youtube-nocookie.com/embed/'+session.video_id+'?autoplay='+(session.playing?1:0)+'&start='+offset+'&controls=1'}
-        title="عرض يوتيوب" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
+    <div ref={screen} className={'cinema-screen '+(theater?'cinema-theater':'')}>
+      {session?.source==='youtube' && session.video_id ? <CinemaYoutube key={session.session_id} videoId={session.video_id} timeline={session} host={host}
+        onControl={(playing,pos)=>void publish(playing,pos)} onEnd={()=>{if(host)void stop();}}/> :
         ((host && session?.source==='device') || (!session && mode==='device' && localUrl)) ? <video ref={video} src={localUrl} controls={!session} playsInline onEnded={()=>void stop()} /> :
         session?.source==='device' ? <><video ref={remote} autoPlay playsInline controls /><small>إذا لم يبدأ الصوت اضغط تشغيل.</small></> :
         <div className="cinema-empty">لا يوجد بث نشط حالياً</div>}
+      {(session || localUrl) && <button className="cinema-fullscreen" onClick={()=>void fullscreen()} aria-label={theater?'خروج من الشاشة الكاملة':'شاشة كاملة'}>
+        {theater?'✕ خروج':'⛶ شاشة كاملة'}</button>}
     </div>
-    {host && session && <div className="row"><button className="btn ghost" onClick={()=>void control(!session.playing)}>{session.playing?'إيقاف مؤقت':'متابعة'}</button>
+    {host && session && <div className="row">{session.source==='device' && <button className="btn ghost" onClick={()=>void control(!session.playing)}>{session.playing?'إيقاف مؤقت':'متابعة'}</button>}
       <button className="btn danger" onClick={()=>void stop()}>إنهاء البث وعرض المكافأة</button></div>}
-    {!session && <section className="card stack"><h2>بدء بث</h2>
+    {!session && me.level<15 && <p className="muted">يمكنك المشاهدة الآن. بدء البث متاح من المستوى 15.</p>}
+    {!session && me.level>=15 && <section className="card stack"><h2>بدء بث</h2>
       <div className="row"><button className={'btn '+(mode==='youtube'?'':'ghost')} onClick={()=>setMode('youtube')}>يوتيوب</button>
         <button className={'btn '+(mode==='device'?'':'ghost')} onClick={()=>setMode('device')}>فيديو أو موسيقى من الجهاز</button></div>
       {mode==='youtube'?<input className="input" placeholder="رابط يوتيوب" value={link} onChange={e=>setLink(e.target.value)}/>:

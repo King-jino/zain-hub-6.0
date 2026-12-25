@@ -18,10 +18,11 @@ import { VoiceMessage } from '@/components/VoiceMessage';
 import { HubIcon } from '@/components/HubIcon';
 import { playHubSound } from '@/lib/ui-sound';
 import { ChatImage } from '@/components/ChatImage';
+import { ChatAvatar } from '@/components/ChatAvatar';
 
 type Message = { id: number; user_id: string; room_id: string; body: string; image_url: string | null; reply_to: number | null; deleted: boolean; created_at: string; pinned_at?: string | null; sticker_id?: string | null; edited_at?: string | null; image_views?:number };
 type Marker = { message_id:number; user_id:string; name:string; avatar_url:string|null };
-type Style = { id: string; username: string; display_name: string | null; avatar_url: string | null; equipped_title: string | null; equipped_frame: string | null; level: number; role: string; premium: boolean };
+type Style = { id: string; username: string; display_name: string | null; avatar_url: string | null; equipped_title: string | null; equipped_frame: string | null; cosmetic_frame?:string|null; level: number; role: string; premium: boolean };
 type Reaction = { message_id: number; user_id: string; emoji: string };
 const PAGE=50;
 const time=(d: string) => new Intl.DateTimeFormat('ar-DZ-u-nu-latn',{hour:'2-digit',minute:'2-digit'}).format(new Date(d));
@@ -199,8 +200,9 @@ export default function ChatPage() {
   const messageKey=useMemo(() => messages.map(m => m.id).slice(-150).join(','),[messages]);
   useEffect(() => {
     if(!roomId || !userKey) return; let live=true;
-    void rpc<Style[]>('chat_member_styles',{p_room:roomId,p_users:userKey.split(',').slice(-200)}).then(rows => {
-      if(live) setStyles(Object.fromEntries(rows.map(s => [s.id,s])));
+    const args={p_room:roomId,p_users:userKey.split(',').slice(-200)};
+    void Promise.all([rpc<Style[]>('chat_member_styles',args),rpc<Record<string,string>>('chat_member_frames',args).catch(()=>({} as Record<string,string>))]).then(([rows,frames]) => {
+      if(live) setStyles(Object.fromEntries(rows.map(s => [s.id,{...s,cosmetic_frame:frames[s.id] || null}])));
     }).catch(() => {});
     return () => { live=false; };
   },[roomId,userKey]);
@@ -289,7 +291,7 @@ export default function ChatPage() {
         const mediaOnly=!m.deleted && !!(m.image_views || m.sticker_id || (m.image_url && !isAudio(m.image_url))) && (!m.body || !!m.image_views);
         const seen=markers.filter(x=>x.message_id===m.id);
         return <div key={m.id} data-message-id={m.id} className={'cc-msg-row '+(mine?'mine':'')}>
-          <div className="cc-msg-avatar">{first && <MentionAvatar href={'/u/'+(s?.username || '')} username={s?.username} onMention={name => setMentionRequest({name,id:Date.now()})}><Avatar name={s?.display_name || s?.username} url={s?.avatar_url} frame={s?.equipped_frame} size={32} /></MentionAvatar>}</div>
+          <div className="cc-msg-avatar">{first && <MentionAvatar href={'/u/'+(s?.username || '')} username={s?.username} onMention={name => setMentionRequest({name,id:Date.now()})}><ChatAvatar name={s?.display_name || s?.username} url={s?.avatar_url} frame={s?.equipped_frame} cosmetic={s?.cosmetic_frame} premium={s?.premium} size={34} /></MentionAvatar>}</div>
           <div className={'cc-msg-content '+(s?.premium?'premium ':'')+(mine?'mine':'')}>
             {first && <div className="cc-msg-name"><b>{s?.display_name || s?.username || 'عضو'}</b>
               {s && s.role!=='member' && <span className="cc-role">{roomRole(s.role)}</span>}

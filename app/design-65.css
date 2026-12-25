@@ -6,8 +6,14 @@
 .cc-chat-v65 .cc-chat-head .iconbtn { width:32px; height:32px; border-radius:10px; }
 .cc-chat-v65 .cc-messages { background:transparent; border:0; border-radius:0; padding:.45rem .4rem; gap:.2rem; }
 .cc-chat-v65 .cc-msg-row { gap:.25rem; }
-.cc-chat-v65 .cc-msg-avatar { width:27px; }
-.cc-chat-v65 .cc-msg-avatar .avatar { width:26px !important; height:26px !important; }
+.cc-chat-v65 .cc-msg-avatar { width:36px; }
+.chat-avatar-ring {
+  display:grid; place-items:center; flex:none; border-radius:50%; padding:2px;
+  background:var(--profile-ring); box-sizing:border-box;
+}
+.chat-avatar-ring .avatar { width:100% !important; height:100% !important; border:1px solid #16213b; }
+.cc-chat-v65 .cc-msg-avatar a { display:block; width:34px; height:34px; border-radius:50%; }
+.cc-chat-v65 .cc-msg-row:has(.premium) .cc-msg-avatar a { outline:0; animation:none; box-shadow:none; }
 .cc-chat-v65 .cc-msg-content { gap:.08rem; max-width:min(82%,530px); }
 .cc-chat-v65 .cc-msg-name { font-size:.7rem; gap:.2rem; }
 .cc-chat-v65 .cc-bubble { padding:.32rem .55rem; border-radius:12px 12px 4px 12px; line-height:1.45; }
@@ -26,8 +32,14 @@
 .chat-image-viewport img { display:block; height:auto; }
 .chat-limited-button { border:1px solid #6578a0; color:#eef2ff; background:#273858; border-radius:18px; padding:.5rem .8rem; cursor:pointer; }
 .cinema-page { max-width:900px; margin-inline:auto; }
-.cinema-screen { aspect-ratio:16/9; width:100%; border-radius:16px; overflow:hidden; background:#080d1a; display:grid; place-items:center; }
+.cinema-screen { position:relative; aspect-ratio:16/9; width:100%; border-radius:16px; overflow:hidden; background:#080d1a; display:grid; place-items:center; }
 .cinema-screen iframe,.cinema-screen video { width:100%; height:100%; border:0; object-fit:contain; }
+.cinema-youtube,.cinema-youtube-mount { width:100%; height:100%; position:relative; }
+.cinema-unblock { position:absolute; bottom:2.8rem; left:50%; transform:translateX(-50%); z-index:2; }
+.cinema-fullscreen { position:absolute; top:.4rem; left:.4rem; z-index:3; background:#111827cc; color:white; border:1px solid #ffffff50; border-radius:9px; padding:.35rem .6rem; cursor:pointer; }
+.cinema-screen.cinema-theater,.cinema-screen:fullscreen { width:100vw; height:100dvh; aspect-ratio:auto; border-radius:0; background:#000; }
+.cinema-screen.cinema-theater:not(:fullscreen) { position:fixed; inset:0; z-index:100; }
+.cinema-screen.cinema-theater .cinema-fullscreen { top:calc(env(safe-area-inset-top,0px) + .5rem); }
 .cinema-empty { color:#a9b6d2; }
 .cinema-messages { max-height:280px; overflow:auto; display:grid; gap:.35rem; }
 .cinema-messages > div { padding:.4rem .6rem; border-radius:10px; background:var(--card2); overflow-wrap:anywhere; }

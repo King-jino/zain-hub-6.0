@@ -4,6 +4,7 @@ import { ToastProvider } from '@/components/Toast';
 import { ViewSync } from '@/components/ViewToggle';
 import { InstallApp } from '@/components/InstallApp';
 import { NativeBridge } from '@/components/NativeBridge';
+import { AudioFocus } from '@/components/AudioFocus';
 import './globals.css';
 import './design-46.css';
 import './design-50.css';
@@ -30,7 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
       </head>
-      <body><ViewSync /><NativeBridge /><ToastProvider>{children}</ToastProvider><InstallApp /></body>
+      <body><ViewSync /><NativeBridge /><AudioFocus /><ToastProvider>{children}</ToastProvider><InstallApp /></body>
     </html>
   );
 }

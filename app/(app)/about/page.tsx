@@ -1,7 +1,12 @@
 export default function Page() {
   return <div className="stack"><section className="hero stack"><h1>عن ZAIN7 HUB</h1><p>موقع للتعلم والدردشة والمشاركة مع الأعضاء.</p>
-    <span className="version-tag" dir="ltr">ver: 6,5</span></section>
-    <h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 6.5</h3>
+    <span className="version-tag" dir="ltr">ver: 6,7</span></section>
+    <h2>سجل التحديثات</h2><section className="card stack"><h3>الإصدار 6.7</h3>
+      <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
+        <li>إطار واحد للبروفايل وعرض صور أعضاء الشات بحجم متناسق.</li>
+        <li>يتوقف الصوت السابق عند تشغيل صوت جديد.</li>
+        <li>شاشة كاملة ومزامنة يوتيوب في السينيما. بدء البث من المستوى 15.</li>
+      </ul></section><section className="card stack"><h3>الإصدار 6.5</h3>
       <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>
         <li>تكبير صور الشات وصور محدودة المشاهدة ومؤشرات قراءة الرسائل.</li>
         <li>السينيما للمشاهدة المشتركة والدردشة ومكافآت قابلة للضبط.</li>

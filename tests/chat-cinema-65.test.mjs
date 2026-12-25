@@ -15,7 +15,7 @@ try {
     create function storage.foldername(text) returns text[] language sql immutable as $$ select string_to_array($1,'/') $$;
     create publication supabase_realtime;
   `);
-  const files=readdirSync('supabase/migrations').filter(f=>/^(0001|0003|000[56]|0008|0009|001[0-5]|001[789]|002[0123]|002[789]|003[01])_.*sql$/.test(f)).sort();
+  const files=readdirSync('supabase/migrations').filter(f=>/^(0001|0003|000[56]|0008|0009|001[0-5]|001[789]|002[0123]|002[789]|003[012])_.*sql$/.test(f)).sort();
   for(const file of files) {
     try {await db.exec(readFileSync('supabase/migrations/'+file,'utf8'));}
     catch(e){console.error(file,e.message);throw e;}
@@ -45,6 +45,12 @@ try {
   await root('update profiles set xp_balance=100 where id=$1',[b]);
   await as(b,'select buy_sticker_pack($1,5)',[listing]);
   await as(b,'select send_chat_sticker($1,$2)',[room,sticker]);
+  await root("update profiles set equipped_frame='gold',cosmetic_frame='frame_01' where id=$1",[a]);
+  assert.equal((await root('select equipped_frame from profiles where id=$1',[a])).rows[0].equipped_frame,null);
+  await root("update profiles set equipped_frame='neon' where id=$1",[a]);
+  assert.equal((await root('select cosmetic_frame from profiles where id=$1',[a])).rows[0].cosmetic_frame,null);
+  await assert.rejects(as(b,"select cinema_start('youtube','abcdefghijk')"));
+  await root('update profiles set level=15 where id=$1',[a]);
   const run=(await as(a,"select cinema_start('youtube','abcdefghijk') as id")).rows[0].id;
   await as(b,'select cinema_tick($1,true)',[run]);
   await root("update cinema_runs set host_seconds=120 where id=$1",[run]);
