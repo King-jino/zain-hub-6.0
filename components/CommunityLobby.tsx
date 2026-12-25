@@ -63,12 +63,13 @@ export function CommunityLobby({ openRoom, premium, refreshPremium }: { openRoom
         <span className={'cc-note-bubble note-color-'+(n.color || 'blue')}>{n.audio_url?'🎙 ':''}{n.body || 'نوت صوتية'}</span><small>{n.profiles?.display_name || n.profiles?.username}</small></button>)}
     </section>
     <div className="cc-lobby-actions"><button className="btn" onClick={() => setPanel('room')}><HubIcon name="chat" /> إنشاء غرفة</button>
+      <Link className="btn ghost" href="/cinema">🎬 السينيما</Link>
       <button className="btn ghost" onClick={() => setPanel('direct')}><HubIcon name="user" /> خاص</button>
       <button className="btn ghost" onClick={() => setPanel('bubbles')}><HubIcon name="spark" /> الفقاعات</button>
       <button className="btn ghost cc-premium-btn" onClick={showPremium}><HubIcon name="spark" /> المميزة</button></div>
     <div className="row between"><h2>غرف الدردشة</h2><small className="muted">{rooms?.length ?? '…'} غرفة</small></div>
     <input className="input cc-room-search" type="search" aria-label="البحث في الغرف" placeholder="ابحث عن محادثة أو غرفة" value={query} onChange={e => setQuery(e.target.value)} />
-    <div className="cc-room-grid">{rooms?.filter(r => (r.name+' '+(r.description || '')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).map(r => <button key={r.id} className="cc-room-card" onClick={() => openRoom(r)}>
+    <div className="cc-room-grid">{rooms?.filter(r => r.id!=='00000000-0000-4000-8000-000000000065' && (r.name+' '+(r.description || '')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).map(r => <button key={r.id} className="cc-room-card" onClick={() => openRoom(r)}>
       <span className="cc-room-icon">{r.icon}</span><span className="grow"><b>{r.name}</b><small>{r.description || 'غرفة للدردشة'}</small></span>
       <span className="cc-room-type">{r.visibility==='private' ? '🔒 خاصة' : '🌐 عامة'}</span><span aria-hidden>‹</span>
     </button>)}</div>

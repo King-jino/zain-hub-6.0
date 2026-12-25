@@ -1,0 +1,193 @@
+'use client';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { RealtimeChannel } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase/client';
+import { rpc } from '@/lib/util';
+import { useMe } from './Me';
+import { useToast } from './Toast';
+import { Modal } from './Ui';
+
+const ROOM='00000000-0000-4000-8000-000000000065';
+type Session={session_id:string;host_id:string;source:'youtube'|'device';video_id:string|null;playing:boolean;position_seconds:number;changed_at:string};
+type State={session:Session|null;viewers:{id:string;name:string}[]};
+type Result={run_id:string;seconds:number;audience_minutes:number;viewers:number;points:number;exp:number};
+type Msg={id:number;user_id:string;body:string;created_at:string};
+type Signal={from:string;to?:string;kind:'ready'|'offer'|'answer'|'ice';sdp?:RTCSessionDescriptionInit;ice?:RTCIceCandidateInit};
+type CaptureVideo=HTMLVideoElement & {captureStream?:()=>MediaStream};
+function youtubeId(s:string) {
+  try {
+    const u=new URL(s);
+    if(u.hostname==='youtu.be') return u.pathname.slice(1).split('/')[0];
+    if(['youtube.com','www.youtube.com','m.youtube.com','music.youtube.com'].includes(u.hostname))
+      return u.searchParams.get('v') || u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]{11})/)?.[1] || '';
+  } catch {}
+  return '';
+}
+export function Cinema() {
+  const {me,refresh}=useMe(), toast=useToast();
+  const [state,setState]=useState<State>({session:null,viewers:[]});
+  const [link,setLink]=useState(''), [file,setFile]=useState<File|null>(null), [localUrl,setLocalUrl]=useState('');
+  const [mode,setMode]=useState<'youtube'|'device'>('youtube'), [busy,setBusy]=useState(false);
+  const [stream,setStream]=useState<MediaStream|null>(null), [result,setResult]=useState<Result|null>(null);
+  const [messages,setMessages]=useState<Msg[]>([]), [text,setText]=useState('');
+  const [names,setNames]=useState<Record<string,string>>({});
+  const [viewerOpen,setViewerOpen]=useState(false);
+  const video=useRef<CaptureVideo>(null), remote=useRef<HTMLVideoElement>(null), channel=useRef<RealtimeChannel|null>(null);
+  const peers=useRef(new Map<string,RTCPeerConnection>()), pendingIce=useRef(new Map<string,RTCIceCandidateInit[]>());
+  const session=state.session, host=!!session && session.host_id===me?.id;
+  const load=useCallback(async()=>{
+    try {const s=await rpc<State|null>('cinema_state'); if(s) setState(s);}catch{}
+  },[]);
+  useEffect(()=>{
+    if(!me?.id)return;
+    let live=true;
+    const tick=async()=>{
+      try {
+        const s=await rpc<State>('cinema_state'); if(!live || !s)return;
+        setState(s);
+        await rpc('cinema_tick',{p_session:s.session?.session_id || null,p_visible:document.visibilityState==='visible'});
+        const pending=await rpc<Result[]>('cinema_pending_results');
+        if(live && pending.length) setResult(old=>old || pending[0]);
+      }catch{}
+    };
+    void tick();const t=setInterval(tick,15000);return ()=>{live=false;clearInterval(t);};
+  },[me?.id]);
+  useEffect(()=>{
+    if(!file){setLocalUrl('');return;}
+    const u=URL.createObjectURL(file);setLocalUrl(u);return ()=>URL.revokeObjectURL(u);
+  },[file]);
+  useEffect(()=>{
+    if(!me?.id || !session || session.source!=='device') return;
+    const sb=supabase(), id=me.id, hostId=session.host_id;
+    const ch=sb.channel('cinema-'+session.session_id);
+    channel.current=ch;
+    const send=(p:Signal)=>{void ch.send({type:'broadcast',event:'signal',payload:p});};
+    const make=(peerId:string)=>{
+      const existing=peers.current.get(peerId);if(existing)return existing;
+      const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+      peers.current.set(peerId,pc);
+      pc.onicecandidate=e=>{if(e.candidate)send({from:id,to:peerId,kind:'ice',ice:e.candidate.toJSON()});};
+      pc.ontrack=e=>{if(remote.current) {remote.current.srcObject=e.streams[0] || new MediaStream([e.track]);void remote.current.play().catch(()=>{});}};
+      return pc;
+    };
+    const flush=async(pc:RTCPeerConnection,from:string)=>{
+      for(const ice of pendingIce.current.get(from)||[]) await pc.addIceCandidate(ice).catch(()=>{});
+      pendingIce.current.delete(from);
+    };
+    ch.on('broadcast',{event:'signal'},async({payload}:{payload:unknown})=>{
+      const p=payload as Signal;if(p.to && p.to!==id || p.from===id)return;
+      try {
+        if(id===hostId && p.kind==='ready' && stream) {
+          const old=peers.current.get(p.from);old?.close();peers.current.delete(p.from);
+          const pc=make(p.from);stream.getTracks().forEach(t=>pc.addTrack(t,stream));
+          await pc.setLocalDescription(await pc.createOffer());
+          send({from:id,to:p.from,kind:'offer',sdp:pc.localDescription!.toJSON()});
+        } else if(id!==hostId && p.from===hostId && p.kind==='offer' && p.sdp) {
+          const pc=make(hostId);await pc.setRemoteDescription(p.sdp);await flush(pc,hostId);
+          await pc.setLocalDescription(await pc.createAnswer());
+          send({from:id,to:hostId,kind:'answer',sdp:pc.localDescription!.toJSON()});
+        } else if(id===hostId && p.kind==='answer' && p.sdp) {
+          const pc=peers.current.get(p.from);if(pc){await pc.setRemoteDescription(p.sdp);await flush(pc,p.from);}
+        } else if(p.kind==='ice' && p.ice && (id===hostId || p.from===hostId)) {
+          const pc=peers.current.get(p.from);
+          if(pc?.remoteDescription) await pc.addIceCandidate(p.ice).catch(()=>{});
+          else pendingIce.current.set(p.from,[...(pendingIce.current.get(p.from)||[]),p.ice]);
+        }
+      }catch{}
+    }).subscribe((status:string)=>{if(status==='SUBSCRIBED' && id!==hostId)send({from:id,kind:'ready'});});
+    const retry=setInterval(()=>{if(id!==hostId && !remote.current?.srcObject)send({from:id,kind:'ready'});},5000);
+    return ()=>{clearInterval(retry);void sb.removeChannel(ch);channel.current=null;
+      peers.current.forEach(p=>p.close());peers.current.clear();pendingIce.current.clear();};
+  },[me?.id,session?.session_id,session?.host_id,session?.source,stream]);
+  useEffect(()=>{
+    if(!me?.id)return;
+    const sb=supabase();let live=true;
+    const fetchMessages=async()=>{
+      const {data}=await sb.from('chat_messages').select('id,user_id,body,created_at').eq('room_id',ROOM).eq('deleted',false).order('id',{ascending:false}).limit(50);
+      if(!live)return;const rows=((data||[]) as Msg[]).reverse();setMessages(rows);
+      if(rows.length) {
+        try {const ss=await rpc<{id:string;username:string;display_name:string|null}[]>('chat_member_styles',{p_room:ROOM,p_users:[...new Set(rows.map(m=>m.user_id))]});
+          if(live)setNames(Object.fromEntries(ss.map(s=>[s.id,s.display_name || s.username]))); }catch{}
+      }
+    };
+    void fetchMessages();const t=setInterval(fetchMessages,5000);
+    return ()=>{live=false;clearInterval(t);};
+  },[me?.id]);
+  async function start() {
+    if(busy)return;
+    const id=mode==='youtube'?youtubeId(link):null;
+    if(mode==='youtube' && !/^[\w-]{11}$/.test(id||''))return toast.err('أدخل رابط يوتيوب صالحاً');
+    if(mode==='device' && (!file || !video.current))return toast.err('اختر ملف فيديو أو صوت');
+    setBusy(true);
+    try {
+      if(mode==='device') {
+        const el=video.current!;await el.play();
+        const captured=el.captureStream?.();
+        if(!captured) {el.pause();throw new Error('هذا المتصفح لا يدعم بث ملفات الجهاز. استخدم Chrome أو Edge على الكمبيوتر.');}
+        setStream(captured);
+      }
+      await rpc('cinema_start',{p_source:mode,p_video:id});await load();
+    }catch(e:any){setStream(null);video.current?.pause();toast.err(e.message);}finally{setBusy(false);}
+  }
+  async function stop() {
+    if(!session)return;
+    try {
+      await rpc('cinema_tick',{p_session:session.session_id,p_visible:document.visibilityState==='visible'});
+      await rpc('cinema_stop',{p_session:session.session_id});
+      stream?.getTracks().forEach(t=>t.stop());setStream(null);video.current?.pause();
+      await load();const r=await rpc<Result[]>('cinema_pending_results');if(r.length)setResult(r[0]);await refresh();
+    }catch(e:any){toast.err(e.message);}
+  }
+  async function control(playing:boolean) {
+    if(!session)return;
+    const pos=mode==='device' || session.source==='device' ? Math.floor(video.current?.currentTime || 0) :
+      session.position_seconds+(session.playing?Math.floor((Date.now()-Date.parse(session.changed_at))/1000):0);
+    try {
+      await rpc('cinema_update',{p_session:session.session_id,p_playing:playing,p_position:pos});
+      if(session.source==='device') {if(playing)void video.current?.play().catch(()=>{});else video.current?.pause();}
+      await load();
+    }catch(e:any){toast.err(e.message);}
+  }
+  async function send() {
+    if(!text.trim())return;
+    try {await rpc('send_message',{p_room:ROOM,p_body:text.trim(),p_image:null,p_reply:null});setText('');}
+    catch(e:any){toast.err(e.message);}
+  }
+  const offset=useMemo(()=>session?Math.max(0,session.position_seconds+(session.playing?Math.floor((Date.now()-Date.parse(session.changed_at))/1000):0)):0,
+    [session?.session_id,session?.changed_at,session?.playing,session?.position_seconds]);
+  if(!me)return <p>سجّل الدخول لفتح السينيما.</p>;
+  return <div className="cinema-page stack">
+    <div className="row between"><h1>🎬 السينيما</h1><button className="btn ghost" onClick={()=>setViewerOpen(true)}>المشاهدون · {state.viewers.length}</button></div>
+    <div className="cinema-screen">
+      {session?.source==='youtube' && session.video_id ? <iframe key={session.session_id+':'+session.changed_at}
+        src={'https://www.youtube-nocookie.com/embed/'+session.video_id+'?autoplay='+(session.playing?1:0)+'&start='+offset+'&controls=1'}
+        title="عرض يوتيوب" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen /> :
+        ((host && session?.source==='device') || (!session && mode==='device' && localUrl)) ? <video ref={video} src={localUrl} controls={!session} playsInline onEnded={()=>void stop()} /> :
+        session?.source==='device' ? <><video ref={remote} autoPlay playsInline controls /><small>إذا لم يبدأ الصوت اضغط تشغيل.</small></> :
+        <div className="cinema-empty">لا يوجد بث نشط حالياً</div>}
+    </div>
+    {host && session && <div className="row"><button className="btn ghost" onClick={()=>void control(!session.playing)}>{session.playing?'إيقاف مؤقت':'متابعة'}</button>
+      <button className="btn danger" onClick={()=>void stop()}>إنهاء البث وعرض المكافأة</button></div>}
+    {!session && <section className="card stack"><h2>بدء بث</h2>
+      <div className="row"><button className={'btn '+(mode==='youtube'?'':'ghost')} onClick={()=>setMode('youtube')}>يوتيوب</button>
+        <button className={'btn '+(mode==='device'?'':'ghost')} onClick={()=>setMode('device')}>فيديو أو موسيقى من الجهاز</button></div>
+      {mode==='youtube'?<input className="input" placeholder="رابط يوتيوب" value={link} onChange={e=>setLink(e.target.value)}/>:
+        <><input type="file" accept="video/*,audio/*" onChange={e=>setFile(e.target.files?.[0]||null)}/>
+          {localUrl && <small className="muted">الملف جاهز للعرض أعلاه.</small>}</>}
+      <button className="btn" disabled={busy} onClick={()=>void start()}>بدء البث</button>
+      <small className="muted">بث الجهاز يعتمد على دعم المتصفح واتصال المشاركين. استخدم مواد تملك حق عرضها.</small>
+    </section>}
+    <section className="card stack"><h2>محادثة السينيما</h2><div className="cinema-messages">
+      {messages.map(m=><div key={m.id}><b>{names[m.user_id] || 'عضو'} </b><span>{m.body}</span></div>)}</div>
+      <form className="row" onSubmit={e=>{e.preventDefault();void send();}}><input className="input grow" maxLength={500} value={text} onChange={e=>setText(e.target.value)} placeholder="اكتب رسالة"/>
+        <button className="btn" disabled={!text.trim()}>إرسال</button></form></section>
+    {viewerOpen && <Modal title="مشاهدو السينيما" onClose={()=>setViewerOpen(false)}>
+      {state.viewers.length?state.viewers.map(v=><p key={v.id}>{v.name}</p>):<p>لا يوجد مشاهدون حالياً.</p>}</Modal>}
+    {result && <Modal title="ملخص مكافأة البث" onClose={()=>{void rpc('cinema_ack',{p_run:result.run_id});setResult(null);}}>
+      <p>مدة نشاطك {Math.floor(result.seconds/60)} دقيقة و{result.seconds%60} ثانية</p>
+      <p>المشاهدون {result.viewers} · مجموع دقائق المشاهدة {result.audience_minutes}</p>
+      <div className="row"><span className="badge">⭐ +{result.points} نقطة</span><span className="badge blue">+{result.exp} EXP</span></div>
+      <button className="btn" onClick={async()=>{await rpc('cinema_ack',{p_run:result.run_id});setResult(null);await refresh();}}>تم</button>
+    </Modal>}
+  </div>;
+}

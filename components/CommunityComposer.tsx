@@ -5,7 +5,7 @@ import { nativeVoice } from '@/lib/native-recording';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
 
-export type Sticker = { id: string; label: string; emoji: string | null; object_path: string | null; premium: boolean };
+export type Sticker = { id: string; label: string; emoji: string | null; object_path: string | null; premium: boolean; owner_id?:string|null };
 export function StickerArt({ sticker }: { sticker: Sticker }) {
   return sticker.emoji ? <span className="cc-emoji">{sticker.emoji}</span> :
     sticker.object_path ? /* eslint-disable-next-line @next/next/no-img-element */ <img className="cc-sticker-img" alt={sticker.label} src={supabase().storage.from('stickers').getPublicUrl(sticker.object_path).data.publicUrl} /> : null;
@@ -23,7 +23,7 @@ function Icon({name}:{name:'camera'|'image'|'sticker'|'plus'|'mic'|'send'}) {
 }
 export function CommunityComposer({ userId, text, setText, busy, reply, clearReply, send, image, voice, sticker, error, premium, canMentionAll, mentionRequest }: {
   userId: string; text: string; setText: (s: string) => void; busy: boolean; reply: string | null; clearReply: () => void;
-  send: () => void; image: (f: File) => Promise<void>; voice: (f: Blob) => Promise<void>;
+  send: () => void; image: (f: File, views?:number) => Promise<void>; voice: (f: Blob) => Promise<void>;
   sticker: (id: string) => Promise<void>; error: (s: string) => void; premium: boolean;
   canMentionAll: boolean; mentionRequest: {name:string;id:number}|null;
 }) {
@@ -32,6 +32,8 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
   const stream = useRef<MediaStream | null>(null);
   const cancelled = useRef(false);
   const [recording, setRecording] = useState(false);
+  const [pendingImage,setPendingImage]=useState<File|null>(null);
+  const [imageViews,setImageViews]=useState(0);
   const [seconds, setSeconds] = useState(0);
   const [clip, setClip] = useState<Blob | null>(null);
   const [clipUrl, setClipUrl] = useState('');
@@ -96,8 +98,7 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
   }, [mention]);
   async function loadStickers() {
     setPanel('stickers');
-    const { data, error: e } = await supabase().from('chat_stickers').select('id,label,emoji,object_path,premium').eq('active', true);
-    if (e) error(e.message); else setStickers((data || []) as Sticker[]);
+    try { setStickers(await rpc<Sticker[]>('my_chat_stickers')); } catch(e:any) { error(e.message); }
   }
   function change(value: string, pos: number) {
     setText(value); setCaret(pos);
@@ -153,7 +154,7 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
     {panel && <div className="cc-sticker-panel">
       <div className="row between"><b>{panel === 'create' ? 'صنع ملصق' : panel==='tools'?'إرفاق':'الملصقات'}</b><button type="button" className="iconbtn" onClick={() => setPanel(null)}>✕</button></div>
       {panel==='tools' ? <div className="cc-lobby-actions">
-        <label className="btn ghost">▧ صورة<input type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" onChange={e => { const f=e.target.files?.[0]; if(f) { setPanel(null); void image(f); } e.target.value=''; }} /></label>
+        <label className="btn ghost">▧ صورة<input type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" onChange={e => { const f=e.target.files?.[0]; if(f) { setPanel(null); setImageViews(0); setPendingImage(f); } e.target.value=''; }} /></label>
         <button type="button" className="btn ghost" onClick={() => void loadStickers()}>☺ ملصق</button>
       </div> : panel === 'stickers' ? <><div className="cc-sticker-grid">{stickers.map(s => <button type="button" key={s.id} title={s.label} disabled={busy || (s.premium && !premium)}
         onClick={async () => { try { await sticker(s.id); setPanel(null); } catch {} }}><StickerArt sticker={s} /><small>{s.premium ? '👑 ' : ''}{s.label}</small></button>)}</div>
@@ -169,8 +170,13 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
             <input className="input" placeholder="عبارة على الملصق (اختياري)" maxLength={24} value={crop.text} onChange={e => setCrop({...crop,text:e.target.value})} /></>}
           <button type="button" className="btn" disabled={creating || !picture || !label.trim()} onClick={createSticker}>حفظ الملصق</button></div>}
     </div>}
+    {pendingImage && <div className="cc-clip stack"><b>{pendingImage.name}</b>
+      <label className="f"><span>عدد مرات المشاهدة لكل عضو</span><select className="input" value={imageViews} onChange={e=>setImageViews(Number(e.target.value))}>
+        <option value={0}>دائمة</option><option value={1}>مرة واحدة</option><option value={2}>مرتان</option></select></label>
+      <div className="row"><button type="button" className="btn" disabled={busy} onClick={async()=>{try {await image(pendingImage,imageViews);setPendingImage(null);}catch{}}}>إرسال الصورة</button>
+        <button type="button" className="btn ghost" onClick={()=>setPendingImage(null)}>إلغاء</button></div></div>}
     <form className="cc-compose-form" onSubmit={e => { e.preventDefault(); setMention('__closed'); send(); }}>
-      <label className="cc-tool cc-camera" title="التقاط صورة"><Icon name="camera" /><input type="file" hidden accept="image/*" capture="environment" onChange={e => { const f=e.target.files?.[0]; if(f) void image(f); e.target.value=''; }} /></label>
+      <label className="cc-tool cc-camera" title="التقاط صورة"><Icon name="camera" /><input type="file" hidden accept="image/*" capture="environment" onChange={e => { const f=e.target.files?.[0]; if(f) {setImageViews(0);setPendingImage(f);} e.target.value=''; }} /></label>
       <textarea ref={field} rows={1} maxLength={500} value={text} placeholder="اكتب رسالة…" onChange={e => {
         change(e.target.value,e.target.selectionStart); e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';
       }} onClick={e => change(text,e.currentTarget.selectionStart)} onKeyDown={e => {

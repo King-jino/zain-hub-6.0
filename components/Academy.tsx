@@ -8,7 +8,7 @@ import { HomeworkComposer } from './HomeworkComposer';
 import { HubIcon } from './HubIcon';
 
 type Lesson = { id:string; track:string; title:string; exp:number; points:number; open:boolean; body:string|null;
-  media_url:string|null; task:string|null; status:string|null; stars:number|null; feedback:string|null; attachments:Attachment[] };
+  media_url:string|null; task:string|null; status:string|null; stars:number|null; feedback:string|null; attachments:Attachment[]; reader_count:number; homework_count:number };
 type Overview={last_lesson:string|null;saved:string[]};
 export function LessonMedia({ url }: { url:string }) {
   if(!/^https:\/\//i.test(url)) return null;
@@ -81,11 +81,13 @@ export function Academy() {
             setLesson(lesson===l.id?null:l.id);
           }}><span className="academy-number">{l.open?i+1:'🔒'}</span>
             <span className="grow"><b>{l.title}</b><small>{l.open?'درس في المسار':'يفتح بعد قبول الواجب السابق'}</small></span>
+            <small className="academy-count" title="عدد القراء">◉ {l.reader_count ?? 0}</small>
             <span className={'badge '+(l.status==='accepted'?'ok':l.open?'blue':'')}>{statusLabel(l)}</span><span aria-hidden>‹</span>
           </button>
           {l.open && lesson===l.id && <div className="academy-entry-body stack">
             <button className="btn sm ghost" onClick={()=>void toggleSave(l.id)}>{overview.saved.includes(l.id)?'إزالة من مكتبتي':'حفظ في مكتبتي'}</button>
-            {l.media_url && <LessonMedia url={l.media_url} />}{l.body && <RichText value={l.body} />}<LessonAttachments items={l.attachments || []} />
+            {l.media_url && <LessonMedia url={l.media_url} />}{l.body && <RichText value={l.body} attachments={l.attachments || []} />}
+            <LessonAttachments items={(l.attachments || []).filter(a=>!a.path || !l.body?.includes('[[audio:'+a.path+']]'))} />
           </div>}
         </div>)}</div>
         <h3>الواجبات</h3>
@@ -93,6 +95,7 @@ export function Academy() {
           <button className="academy-entry-button" disabled={!l.open} aria-expanded={task===l.id} onClick={()=>setTask(task===l.id?null:l.id)}>
             <span className="academy-number">{l.open?i+1:'🔒'}</span><span className="grow"><b>{l.title}</b>
               <small>{l.open?'واجب الدرس':'يفتح بعد قبول الواجب السابق'}</small></span>
+            <small className="academy-count" title="عدد من سلّموا الواجب">◉ {l.homework_count ?? 0}</small>
             <span className={'badge '+(l.status==='accepted'?'ok':l.open?'blue':'')}>{statusLabel(l)}</span><span aria-hidden>‹</span>
           </button>
           {l.open && task===l.id && <div className="academy-entry-body stack">

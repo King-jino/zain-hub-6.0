@@ -14,7 +14,8 @@
     "test:45": "node tests/chat-45.test.mjs",
     "test:46": "node tests/design-46.test.mjs",
     "test:50": "node tests/design-50.test.mjs",
-    "test:60": "node tests/discovery-60.test.mjs"
+    "test:60": "node tests/discovery-60.test.mjs",
+    "test:65": "node tests/chat-cinema-65.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

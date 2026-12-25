@@ -7,6 +7,7 @@ import { useToast } from '@/components/Toast';
 import { Skeletons } from '@/components/Ui';
 import type { Settings, WheelPrize } from '@/lib/util';
 import { SoundAssetAdmin } from '@/components/SoundSettings';
+import { CinemaRewardAdmin } from '@/components/CinemaRewardAdmin';
 
 const XP_LABELS: Record<string, string> = { daily_login: 'تسجيل الدخول اليومي', daily_challenge: 'حل تحدي اليوم', contest_win: 'الفوز بمسابقة', special_challenge: 'المشاركة في تحدٍ خاص' };
 
@@ -52,6 +53,7 @@ export default function Page() {
         <div className="row"><button className="btn sm ghost" onClick={() => setS({ ...s, wheel: { ...s.wheel, prizes: [...s.wheel.prizes, { label: '+? نقاط', xp: 5, weight: 10 }] } })}>+ جائزة</button><button className="btn" onClick={() => save('wheel')}>حفظ العجلة</button></div></section>
 
       <LevelsAdmin />
+      <CinemaRewardAdmin />
       <SoundAssetAdmin />
 
     </>

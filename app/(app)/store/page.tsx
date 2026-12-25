@@ -7,6 +7,7 @@ import { useToast } from '@/components/Toast';
 import { Empty, Modal, Skeletons } from '@/components/Ui';
 import { Avatar } from '@/components/Avatar';
 import { CosmeticMarket } from '@/components/CosmeticMarket';
+import { StickerMarket } from '@/components/StickerMarket';
 import { discounted, useChatPremium } from '@/components/ChatBubbleShop';
 
 type Product = { id: string; name: string; description: string | null; image_url: string | null; price: number; stock: number | null; terms: string | null; kind: string; grant_value: string | null };
@@ -54,6 +55,7 @@ export default function StorePage() {
     <>
       <div className="page-heading row between"><div><h1>متجر النقاط</h1><p className="muted">تصفح المظاهر والمكافآت وافتح المنتج لمعرفة تفاصيله.</p></div><div className="row">{premium && <span className="premium-mark">خصم 15%</span>}{me && <span className="badge"><span className="xp">رصيدك ⭐ {me.xp_balance}</span></span>}</div></div>
       <CosmeticMarket mode="store" />
+      <StickerMarket />
       {!products ? <Skeletons /> : products.length === 0 ? <Empty icon="🛒" title="المتجر فارغ حالياً" hint="ستُضاف المكافآت قريباً" /> : (
         <section className="stack"><h2>منتجات المتجر</h2>
           <input className="input" type="search" aria-label="البحث في المنتجات" placeholder="ابحث عن منتج" value={query} onChange={e => setQuery(e.target.value)} />

@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Modal } from '@/components/Ui';
 
 type Prefs = { bg: string; size: number; image?: string };
@@ -24,7 +24,7 @@ export function useChatPrefs() {
   return { prefs, setPrefs, background };
 }
 
-export function ChatSettings({ prefs, onChange, onClose, onError }: { prefs: Prefs; onChange: (p: Prefs) => void; onClose: () => void; onError: (m: string) => void }) {
+export function ChatSettings({ prefs, onChange, onClose, onError, children }: { prefs: Prefs; onChange: (p: Prefs) => void; onClose: () => void; onError: (m: string) => void; children?:ReactNode }) {
   async function pick(file?: File) {
     if (!file) return;
     try {
@@ -38,6 +38,7 @@ export function ChatSettings({ prefs, onChange, onClose, onError }: { prefs: Pre
   }
   return (
     <Modal title="إعدادات الشات" onClose={onClose}>
+      {children}
       <b>الخلفية</b>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
         {Object.entries(BACKGROUNDS).map(([k, v]) => (

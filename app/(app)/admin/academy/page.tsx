@@ -73,10 +73,10 @@ export default function AdminAcademy() {
       loadMail();
     } catch { toast.err('تعذر إرسال البريد حالياً، ستتم إعادة المحاولة لاحقاً'); }
   }
-  async function addMedia(file?: File) {
-    if (!file) return;
+  async function addMedia(file?: File):Promise<Attachment|null> {
+    if (!file) return null;
     const type = file.type.startsWith('image/') ? 'image' : file.type.startsWith('audio/') ? 'audio' : null;
-    if (!type || file.size > 52428800) return toast.err('اختر صورة أو صوتاً حتى 50 ميغابايت');
+    if (!type || file.size > 52428800) {toast.err('اختر صورة أو صوتاً حتى 50 ميغابايت');return null;}
     setUploading(true);
     try {
       const ext = file.name.split('.').pop()?.toLowerCase().replace(/[^a-z0-9]/g,'') || (type === 'image' ? 'png' : 'webm');
@@ -84,13 +84,16 @@ export default function AdminAcademy() {
       const bucket = supabase().storage.from('academy-media');
       const { error } = await bucket.upload(key,file,{contentType:file.type});
       if (error) throw new Error(error.message);
-      setF(old => ({...old,attachments:[...(old.attachments || []),{type,path:key,label:file.name}]}));
+      const attachment:Attachment={type,path:key,label:file.name};
+      setF(old => ({...old,attachments:[...(old.attachments || []),attachment]}));
       toast.ok('تم رفع الملف');
-    } catch(e) { toast.err(e instanceof Error ? e.message : 'تعذر الرفع'); }
+      return attachment;
+    } catch(e) { toast.err(e instanceof Error ? e.message : 'تعذر الرفع');return null; }
     finally { setUploading(false); }
   }
   const text = (k: 'track' | 'title' | 'media_url', label: string) => <label className="f"><span>{label}</span><input className="input" value={f[k] || ''} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></label>;
-  const area = (k: 'body' | 'task', label: string) => <RichEditor label={label} value={f[k] || ''} onChange={v => setF(old => ({...old,[k]:v}))} />;
+  const area = (k: 'body' | 'task', label: string) => <RichEditor label={label} value={f[k] || ''} onChange={v => setF(old => ({...old,[k]:v}))}
+    onInsertAudio={k==='body'?async f=>(await addMedia(f))?.path || null:undefined}/>;
   const number = (k: 'position' | 'exp' | 'points' | 'duration_minutes', label: string) => <label className="f"><span>{label}</span><input className="input" type="number" min={k==='duration_minutes'?1:0} max={k==='duration_minutes'?1440:undefined} value={f[k]} onChange={(e) => setF({ ...f, [k]: Math.max(k==='duration_minutes'?1:0, Math.floor(Number(e.target.value) || 0)) })} /></label>;
   return (
     <div className="stack">
