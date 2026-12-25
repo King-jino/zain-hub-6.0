@@ -1,4 +1,6 @@
-import { levelStyle } from '@/lib/level-style';
-export function LvBadge({ level = 1 }: { level?: number }) {
-  return <span className="lv level-color" style={levelStyle(level)} dir="ltr"><i aria-hidden="true">◆</i>LV {level}</span>;
+import { levelStyle, levelTier } from '@/lib/level-style';
+export function LvBadge({level=1}:{level?:number}){
+ const tier=levelTier(level);
+ return <span className={'lv level-color lv-evolution tier-'+tier} style={levelStyle(level)} dir="ltr">
+ <i aria-hidden="true">{['◆','◈','✦','⬟','♜','✧','❖','♛','✺','✵'][tier]}</i>LV {level}</span>;
 }

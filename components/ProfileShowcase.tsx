@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase/client';
 import { RARE_CODES, RARE_NAMES } from './RareStyles';
 import { CosmeticAvatar, cosmeticIndex, themeStyle, frameRingStyle } from './CosmeticVisuals';
 import { coverUrl } from './ProfileCoverSettings';
+import { LvBadge } from './LvBadge';
 
 export const BACKGROUNDS: Record<string, string> = { ocean: 'أزرق المحيط', violet: 'بنفسجي', emerald: 'زمردي', gold: 'ذهبي', midnight: 'ليلي' };
 export type ShowcaseData = {
@@ -58,7 +59,7 @@ export function ProfileShowcase({ person: p, curve, stats, children, onSettings 
     {titles.length > 0 && <div className="showcase-titles">{titles.map((t, i) => <span key={t} className={`showcase-title title-${i}`}>✦ {t}</span>)}</div>}
     {p.bio && <div className="profile-bio"><b>نبذة شخصية</b><p>{p.bio}</p></div>}
     <button className="showcase-level" onClick={() => setOpen(true)} aria-haspopup="dialog">
-      <span>◆ المستوى {fmtNum(p.level)} {p.level_name && `· ${p.level_name}`}</span>
+      <span><LvBadge level={p.level}/> المستوى {fmtNum(p.level)} {p.level_name && `· ${p.level_name}`}</span>
       <span className="showcase-progress"><span style={{ width: `${pct}%` }} /></span>
       <small>{max ? 'أعلى مستوى' : p.exp != null && curve ? `${fmtNum(p.exp)} EXP · عرض جوائز المستويات ‹` : 'عرض المستويات وجوائزها ‹'}</small>
     </button>

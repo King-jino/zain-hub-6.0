@@ -13,6 +13,8 @@ import { OnlineMembers } from './OnlineMembers';
 import { HubIcon } from './HubIcon';
 import { SiteActivity } from './SiteActivity';
 import { SoundEngine } from './SoundEngine';
+import { CinemaDock } from './CinemaDock';
+import { GuideBubble, unlocks } from './GuideBubble';
 import { playHubSound } from '@/lib/ui-sound';
 
 const NAV = [
@@ -127,7 +129,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <Link href="/" className="side-brand" dir="ltr"><span className="hub-mark">Z</span> ZAIN7 HUB</Link>
         {items.map((n) => (
           <Link key={n.href} href={n.href} className={(n.href === '/' ? path === '/' : path.startsWith(n.href)) ? 'active' : ''}>
-            <span className="i"><HubIcon name={({ '/':'home','/academy':'book','/chat':'chat','/store':'bag','/profile':'user','/leaderboard':'trophy','/tasks':'target' } as Record<string,string>)[n.href] || 'spark'} /></span><span>{n.label}</span>
+            <span className="i">{me && unlocks[n.href] && me.level<unlocks[n.href].level && me.role!=='admin' ? '🔒' : <HubIcon name={({ '/':'home','/academy':'book','/chat':'chat','/store':'bag','/profile':'user','/leaderboard':'trophy','/tasks':'target' } as Record<string,string>)[n.href] || 'spark'} />}</span><span>{n.label}</span>
           </Link>
         ))}
       </nav>
@@ -140,7 +142,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <div className="row between"><h2>كل الأقسام</h2><button className="iconbtn" onClick={() => setOpen(false)} aria-label="إغلاق">✕</button></div>
             <div className="tiles">
               {items.map((n) => (
-                <Link key={n.href} href={n.href} className={isActive(path, n.href) ? 'tile active' : 'tile'} onClick={() => setOpen(false)}><i>{n.icon}</i>{n.label}</Link>
+                <Link key={n.href} href={n.href} className={isActive(path, n.href) ? 'tile active' : 'tile'} onClick={() => setOpen(false)}><i>{me && unlocks[n.href] && me.level<unlocks[n.href].level && me.role!=='admin' ? '🔒' : n.icon}</i>{n.label}</Link>
               ))}
               <Link href="/notifications" className="tile" onClick={() => setOpen(false)}><i>🔔</i>الإشعارات</Link>
             </div>
@@ -152,7 +154,8 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-      <main className="main">{children}</main>
+      <main className="main"><CinemaDock allowed={!me || me.role==='admin' || me.level>=12} />{me && unlocks[path] && me.level<unlocks[path].level && me.role!=='admin' ? <section className="card stack"><h2>🔒 {unlocks[path].title}</h2><p>يفتح عند المستوى {unlocks[path].level}</p><Link href="/" className="btn">الرئيسية</Link></section> : children}</main>
+      <GuideBubble />
       <OnlineMembers />
     </div>
   );

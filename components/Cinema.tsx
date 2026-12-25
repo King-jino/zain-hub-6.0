@@ -26,7 +26,7 @@ function youtubeId(s:string) {
   } catch {}
   return '';
 }
-export function Cinema() {
+export function Cinema({onSessionChange}:{onSessionChange?:(active:boolean)=>void}) {
   const {me,refresh}=useMe(), toast=useToast();
   const [state,setState]=useState<State>({session:null,viewers:[]});
   const [link,setLink]=useState(''), [file,setFile]=useState<File|null>(null), [localUrl,setLocalUrl]=useState('');
@@ -41,6 +41,7 @@ export function Cinema() {
   const video=useRef<CaptureVideo>(null), remote=useRef<HTMLVideoElement>(null), channel=useRef<RealtimeChannel|null>(null);
   const peers=useRef(new Map<string,RTCPeerConnection>()), pendingIce=useRef(new Map<string,RTCIceCandidateInit[]>());
   const session=state.session, host=!!session && session.host_id===me?.id;
+  useEffect(()=>{onSessionChange?.(!!session);},[!!session,onSessionChange]);
   const presence=useCinemaPresence(session?.session_id,me);
   const viewers=presence.connected?presence.viewers:state.viewers;
   const mention=text.match(/@([a-zA-Z0-9_]{0,30})$/);

@@ -7,6 +7,7 @@ import { useToast } from '@/components/Toast';
 import { Skeletons } from '@/components/Ui';
 import type { Settings, WheelPrize } from '@/lib/util';
 import { SoundAssetAdmin } from '@/components/SoundSettings';
+import { GuideAudioAdmin } from '@/components/GuideAudioAdmin';
 import { CinemaRewardAdmin } from '@/components/CinemaRewardAdmin';
 
 const XP_LABELS: Record<string, string> = { daily_login: 'تسجيل الدخول اليومي', daily_challenge: 'حل تحدي اليوم', contest_win: 'الفوز بمسابقة', special_challenge: 'المشاركة في تحدٍ خاص' };
@@ -55,6 +56,7 @@ export default function Page() {
       <LevelsAdmin />
       <CinemaRewardAdmin />
       <SoundAssetAdmin />
+      <GuideAudioAdmin />
 
     </>
   );

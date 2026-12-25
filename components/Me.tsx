@@ -23,6 +23,6 @@ export function MeProvider({ children }: { children: ReactNode }) {
     if (s) setSettings(Object.fromEntries(s.map((r: any) => [r.key, r.value])) as unknown as Settings);
   }, []);
 
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => { void refresh(); const focus=()=>{void refresh();}; const timer=window.setInterval(()=>{if(document.visibilityState==='visible')focus();},30000); window.addEventListener('focus',focus); return ()=>{clearInterval(timer);window.removeEventListener('focus',focus);}; }, [refresh]);
   return <MeCtx.Provider value={{ me, settings, refresh }}>{children}</MeCtx.Provider>;
 }
