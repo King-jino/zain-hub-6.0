@@ -1,9 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
 import { supabase } from '@/lib/supabase/client';
-import { rpc } from '@/lib/util';
 import { useMe } from './Me';
 import { useToast } from './Toast';
 import { UpdateBadge } from './UpdateBadge';
@@ -19,6 +18,8 @@ import { GuideBubble, unlocks } from './GuideBubble';
 import { WelcomeGuide } from './WelcomeGuide';
 import { LevelCelebration } from './LevelCelebration';
 import { playHubSound } from '@/lib/ui-sound';
+import { LoginStreak } from './LoginStreak';
+import { coverUrl } from './ProfileCoverSettings';
 
 const NAV = [
   { href: '/arcade', icon: '🎮', label: 'قسم الترفيه' },
@@ -48,18 +49,21 @@ const TABS = [
   { href: '/academy', label: 'الأكاديمية', icon: 'book' },
   { href: '/chat', label: 'الدردشة', icon: 'chat' },
   { href: '/store', label: 'المتجر', icon: 'bag' },
-  { href: '/profile', label: 'ملفي', icon: 'user' },
+  { href: '/leaderboard', label: 'المتصدرون', icon: 'trophy' },
 ];
 const isActive = (path: string, href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const { me, refresh } = useMe();
+  const { me } = useMe();
   const toast = useToast();
   const [unread, setUnread] = useState(0);
-  const claimed = useRef(false);
   const [open, setOpen] = useState(false);
+  const [bannerEnabled,setBannerEnabled]=useState(true);
+  const [banner,setBanner]=useState<{body:string;link:string}|null>(null);
+  useEffect(()=>{try{setBannerEnabled(localStorage.getItem('chat-banner')!=='off');}catch{}},[]);
+  useEffect(()=>{if(!banner)return;const t=setTimeout(()=>setBanner(null),5000);return ()=>clearTimeout(t);},[banner]);
   const [nativeMenu,setNativeMenu]=useState(false);
   useEffect(()=>{setNativeMenu(!!window.NativeHub?.openAppMenu);},[]);
 
@@ -77,16 +81,6 @@ export function Shell({ children }: { children: ReactNode }) {
     setUnread(count || 0);
   }, []);
 
-  // الدخول اليومي (يمنح النقاط مرة واحدة فقط من الخادم)
-  useEffect(() => {
-    if (!me || claimed.current) return;
-    claimed.current = true;
-    rpc<{ claimed: boolean; xp?: number; streak: number }>('claim_daily_login')
-      .then((r) => { if (r.claimed) { toast.ok(`+${r.xp} نقاط للدخول اليومي 🔥 تتابع ${r.streak} يوم`); refresh(); } })
-      .catch(() => {})
-      .finally(loadUnread);
-  }, [me, toast, refresh, loadUnread]);
-
   useEffect(() => { loadUnread(); }, [path, loadUnread]);
   useEffect(() => {
     window.addEventListener('notifications-read', loadUnread);
@@ -96,10 +90,12 @@ export function Shell({ children }: { children: ReactNode }) {
     if (!me) return;
     const ch = supabase().channel('notif-' + me.id)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${me.id}` },
-        (p: any) => { setUnread((n) => n + 1); playHubSound('notification'); toast.ok(p.new.title); })
+        (p: any) => { setUnread((n) => n + 1); playHubSound('notification');
+          if(p.new.kind==='chat_message'){if(bannerEnabled)setBanner({body:p.new.body||p.new.title,link:p.new.link||'/chat'});}
+          else toast.ok(p.new.title); })
       .subscribe();
     return () => { supabase().removeChannel(ch); };
-  }, [me, toast]);
+  }, [me, toast,bannerEnabled]);
 
   function toggleTheme() {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
@@ -122,6 +118,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="topbar-start">
           <button className="topbar-action" onClick={()=>setOpen(true)} aria-label="كل الأقسام" aria-expanded={open}><HubIcon name="menu"/></button>
           <OnlineMembers/>
+          <LoginStreak/>
         </div>
         <div className="topbar-actions">
           <Link href="/search" className="topbar-action" aria-label="البحث الشامل"><HubIcon name="search"/></Link>
@@ -137,16 +134,16 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
         ))}
         <Link href="/notifications"><span className="i"><HubIcon name="bell" /></span><span>الإشعارات {unread > 0 && `(${unread})`}</span></Link>
-        <button className="nav-menu-button" onClick={()=>setOpen(true)}><HubIcon name="settings"/> الإعدادات والمزيد</button>
       </nav>
       <nav className="tabbar" aria-label="التنقل">
         {TABS.map(tab)}
-        <button className={open?'active':''} onClick={()=>setOpen(true)} aria-label="المزيد والإعدادات" aria-expanded={open}><HubIcon name="menu"/><span>المزيد</span></button>
       </nav>
       {open && (
         <div className="sheet-bg" onClick={() => setOpen(false)}>
-          <div className="sheet" role="dialog" aria-label="كل الأقسام" onClick={(e) => e.stopPropagation()}>
+          <div className="sheet community-menu" role="dialog" aria-label="كل الأقسام" onClick={(e) => e.stopPropagation()}
+            style={me?.profile_cover_path?{'--menu-cover':`url("${coverUrl(me.profile_cover_path)}")`} as React.CSSProperties:undefined}>
             <div className="row between"><h2>كل الأقسام</h2><button className="iconbtn" onClick={() => setOpen(false)} aria-label="إغلاق">✕</button></div>
+            {me&&<Link href="/profile" className="menu-profile-link" onClick={()=>setOpen(false)}><Avatar name={me.display_name||me.username} url={me.avatar_url} frame={me.equipped_frame} size={60}/><b>{me.display_name||me.username}</b><small>@{me.username} · ملفي الشخصي</small></Link>}
             <div className="tiles">
               {items.map((n) => (
                 <Link key={n.href} href={n.href} className={isActive(path, n.href) ? 'tile active' : 'tile'} onClick={() => setOpen(false)}><i>{me && unlocks[n.href] && me.level<unlocks[n.href].level && me.role!=='admin' ? '🔒' : n.icon}</i>{n.label}</Link>
@@ -154,6 +151,9 @@ export function Shell({ children }: { children: ReactNode }) {
               <Link href="/notifications" className="tile" onClick={() => setOpen(false)}><i>🔔</i>الإشعارات {unread > 0 && `(${unread})`}</Link>
             </div>
             <div className="sheet-version"><UpdateBadge/>{me&&<span className="xp">⭐ {me.xp_balance}</span>}</div>
+            <div className="sheet-tools">
+              <label className="row"><input type="checkbox" checked={bannerEnabled} onChange={e=>{setBannerEnabled(e.target.checked);if(!e.target.checked)setBanner(null);try{localStorage.setItem('chat-banner',e.target.checked?'on':'off');}catch{}}}/> بانر الدردشة</label>
+            </div>
             <div className="sheet-tools">
               <button className="btn ghost" onClick={toggleTheme}>🌓 المظهر</button>
               <span className="tool-view"><ViewToggle /> العرض</span>
@@ -167,7 +167,8 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
         </div>
       )}
-      <main className="main"><CinemaDock allowed={!me || me.role==='admin' || me.level>=12} />{me && unlocks[path] && me.level<unlocks[path].level && me.role!=='admin' ? <section className="card stack"><h2>🔒 {unlocks[path].title}</h2><p>يفتح عند المستوى {unlocks[path].level}</p><Link href="/" className="btn">الرئيسية</Link></section> : children}</main>
+      <main className="main"><CinemaDock allowed={!me || me.role==='admin' || me.level>=12} /><Fragment key={path}>{me && unlocks[path] && me.level<unlocks[path].level && me.role!=='admin' ? <section className="card stack"><h2>🔒 {unlocks[path].title}</h2><p>يفتح عند المستوى {unlocks[path].level}</p><Link href="/" className="btn">الرئيسية</Link></section> : children}</Fragment></main>
+      {banner&&<div className="chat-notice-banner" role="status"><Link href={banner.link} onClick={()=>setBanner(null)}><b>رسالة دردشة جديدة</b><span>{banner.body}</span></Link><button onClick={()=>setBanner(null)} aria-label="إغلاق">✕</button></div>}
       <GuideBubble />
       <LevelCelebration />
       <WelcomeGuide />

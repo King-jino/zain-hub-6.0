@@ -5,6 +5,7 @@ import { nativeVoice } from '@/lib/native-recording';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
 import { useToast } from './Toast';
+import { homeworkMedia } from '@/lib/homework-media';
 
 type Clip={id:string;blob:Blob;kind:'audio'|'video';name:string;path?:string};
 const MAX=52428800;
@@ -26,8 +27,8 @@ export function HomeworkComposer({lessonId,userId,done}:{lessonId:string;userId:
     stream.current?.getTracks().forEach(t=>t.stop());};},[]);
   const audioCount=clips.filter(c=>c.kind==='audio').length, videoCount=clips.length-audioCount;
   function add(blob:Blob,name:string,ac=audioCount,vc=videoCount) {
-    const mime=blob.type.split(';')[0], kind=mime.startsWith('audio/')?'audio':mime.startsWith('video/')?'video':null;
-    if(!kind || !EXT[mime] || blob.size<1 || blob.size>MAX) {toast.err('اختر صوتاً أو فيديو مدعوماً حتى 50 ميغابايت');return;}
+    const media=homeworkMedia(blob,name),kind=media?.kind;
+    if(!kind || blob.size<1 || blob.size>MAX) {toast.err('اختر صوتاً أو فيديو حتى 50 ميغابايت');return false;}
     if((kind==='audio' && ac>=4)||(kind==='video' && vc>=1)) {toast.err('الحد أربعة مقاطع صوتية وفيديو واحد');return false;}
     setClips(old=>[...old,{id:crypto.randomUUID(),blob,kind,name}]);
     return true;
@@ -58,9 +59,10 @@ export function HomeworkComposer({lessonId,userId,done}:{lessonId:string;userId:
       for(const clip of clips) {
         let path=clip.path;
         if(!path) {
-          const mime=clip.blob.type.split(';')[0];
-          path=userId+'/'+lessonId+'-'+clip.id+'.'+EXT[mime];
-          const {error}=await supabase().storage.from('academy-submissions').upload(path,clip.blob,{contentType:mime});
+          const media=homeworkMedia(clip.blob,clip.name);
+          if(!media)throw new Error('تعذر التعرف على الملف');
+          path=userId+'/'+lessonId+'-'+clip.id+'.'+media.ext;
+          const {error}=await supabase().storage.from('academy-submissions').upload(path,clip.blob,{contentType:media.mime});
           if(error) throw new Error(error.message);
           const saved=path;
           setClips(old=>old.map(c=>c.id===clip.id?{...c,path:saved}:c));
@@ -81,9 +83,9 @@ export function HomeworkComposer({lessonId,userId,done}:{lessonId:string;userId:
       <button className={'btn sm '+(recording?'danger':'')} disabled={busy || starting || (!recording && audioCount>=4)}
         onClick={()=>recording?recorder.current?.stop():void start()}>{recording?'إيقاف التسجيل':'🎙 تسجيل مقطع'}</button>
       <label className="btn sm ghost">رفع ملف
-        <input hidden type="file" multiple accept="audio/*,video/mp4,video/webm,video/quicktime" disabled={busy || recording || starting}
+        <input hidden type="file" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.opus,.ogg,.amr,.aiff,.3ga,video/mp4,video/webm,video/quicktime" disabled={busy || recording || starting}
           onChange={e=>{let ac=audioCount,vc=videoCount;
-            for(const file of Array.from(e.target.files || [])) if(add(file,file.name,ac,vc)) {if(file.type.startsWith('audio/'))ac++;else vc++;}
+            for(const file of Array.from(e.target.files || [])) if(add(file,file.name,ac,vc)) {if(homeworkMedia(file,file.name)?.kind==='audio')ac++;else vc++;}
             e.target.value='';}} /></label>
     </div>
     <label className="f"><span>ملاحظات للمدرب · اختياري</span><textarea className="input" rows={2} maxLength={500} value={note} onChange={e=>setNote(e.target.value)} /></label>

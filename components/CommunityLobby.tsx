@@ -21,6 +21,7 @@ export function CommunityLobby({ openRoom, premium, refreshPremium }: { openRoom
   const { me, refresh } = useMe();
   const toast = useToast();
   const [rooms, setRooms] = useState<CommunityRoom[] | null>(null);
+  const [previews,setPreviews]=useState<Record<string,string>>({});
   const [archived,setArchived] = useState<CommunityRoom[]>([]);
   const [notes, setNotes] = useState<any[]>([]);
   const [query, setQuery] = useState('');
@@ -44,6 +45,13 @@ export function CommunityLobby({ openRoom, premium, refreshPremium }: { openRoom
     setRooms(list); setNotes(n.data || []); setArchived((a.data || []) as CommunityRoom[]);
   }, [toast,me?.id]);
   useEffect(() => { void load(); }, [load]);
+  useEffect(()=>{
+    if(!rooms?.length)return;let live=true;
+    const fetchPreviews=()=>void rpc<{room_id:string;body:string}[]>('chat_last_previews',{p_rooms:rooms.map(r=>r.id)})
+      .then(rows=>{if(live)setPreviews(Object.fromEntries(rows.map(r=>[r.room_id,r.body])));}).catch(()=>{});
+    fetchPreviews();const t=setInterval(fetchPreviews,10000);
+    return ()=>{live=false;clearInterval(t);};
+  },[rooms]);
   async function run(fn: () => Promise<void>) {
     if (busy) return; setBusy(true);
     try { await fn(); setPanel(null); await load(); } catch (e: any) { toast.err(e.message); } finally { setBusy(false); }
@@ -69,7 +77,7 @@ export function CommunityLobby({ openRoom, premium, refreshPremium }: { openRoom
     <div className="row between"><h2>غرف الدردشة</h2><small className="muted">{rooms?.length ?? '…'} غرفة</small></div>
     <input className="input cc-room-search" type="search" aria-label="البحث في الغرف" placeholder="ابحث عن محادثة أو غرفة" value={query} onChange={e => setQuery(e.target.value)} />
     <div className="cc-room-grid">{rooms?.filter(r => r.id!=='00000000-0000-4000-8000-000000000065' && (r.name+' '+(r.description || '')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).map(r => <button key={r.id} className="cc-room-card" onClick={() => openRoom(r)}>
-      <span className="cc-room-icon">{r.icon}</span><span className="grow"><b>{r.name}</b><small>{r.description || 'غرفة للدردشة'}</small></span>
+      <span className="cc-room-icon">{r.icon}</span><span className="grow"><b>{r.name}</b><small>{previews[r.id]||r.description || 'غرفة للدردشة'}</small></span>
       <span className="cc-room-type">{r.visibility==='private' ? '🔒 خاصة' : '🌐 عامة'}</span><span aria-hidden>‹</span>
     </button>)}</div>
     {rooms?.length===0 && <p className="muted">لا توجد غرف متاحة حالياً.</p>}

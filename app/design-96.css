@@ -1,0 +1,41 @@
+.menu-profile-link{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding:1rem 0;color:var(--text)}
+.menu-profile-link small{color:var(--muted)}
+.shell .sheet{background:radial-gradient(ellipse at 80% 0%,#7154ad38,transparent 45%),var(--card)}
+.shell .community-menu{background:linear-gradient(180deg,#17182ac9,#141a2af5 48%),var(--menu-cover,linear-gradient(135deg,#393261,#17243b));background-size:cover;background-position:center;color:#f2efff}
+[data-view='mobile'] .sheet-bg{justify-content:flex-start;align-items:stretch}
+[data-view='mobile'] .sheet{width:min(340px,88vw);height:100dvh;max-height:100dvh;border-radius:0 22px 22px 0;
+ padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));animation:menu-in .24s ease-out}
+.shell .sheet .tiles{display:flex;flex-direction:column;gap:2px}
+.shell .sheet .tile{display:flex;align-items:center;justify-content:flex-start;gap:12px;border:0;border-bottom:1px solid var(--line);border-radius:8px;padding:11px 8px;background:transparent}
+.shell .sheet .tile i{width:26px;text-align:center;font-style:normal}
+.profile-hero .profile-v5-identity{flex-direction:column;align-items:center;gap:.55rem;direction:rtl}
+.profile-hero .profile-v5-name{flex:none;text-align:center}
+.profile-hero .showcase-name{justify-content:center}
+.profile-hero .showcase-handle{text-align:center}
+.profile-hero .showcase-titles{justify-content:center}
+.profile-hero .leader-badge,.profile-hero .rare-profile-badge{align-self:center}
+.profile-hero .profile-portrait{width:clamp(100px,24vw,150px);height:clamp(100px,24vw,150px)}
+.profile-hero .profile-v6-cover img{object-position:center}
+.streak-entry{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:12px;padding:5px 7px;background:var(--card);color:var(--text);cursor:pointer;font-size:.72rem}
+.streak-entry span{display:none}.streak-entry.broken,.streak-warning{border-color:#e55065;color:#ef6474}
+.streak-warning{display:grid;gap:.5rem;padding:.75rem;border:1px solid;border-radius:12px}
+.login-celebration,.chat-notice-banner{position:fixed;z-index:110;top:calc(var(--site-header-height) + 8px);left:50%;transform:translateX(-50%);
+ width:min(370px,calc(100vw - 20px));padding:12px 16px;border:1px solid #a18aff;border-radius:18px;color:white;
+ background:linear-gradient(120deg,#243c80,#6639a1);box-shadow:0 8px 26px #0005;animation:notice-in .45s ease-out}
+.login-celebration{display:grid;gap:3px;text-align:center}
+.login-celebration strong{font-size:1.4rem}.login-celebration button,.chat-notice-banner button{position:absolute;left:8px;top:8px;color:white;background:none;border:0;cursor:pointer}
+.login-celebration.gold{background:linear-gradient(120deg,#684716,#b88123,#493015);border-color:#ffd26f;animation:notice-in .65s ease-out,glow-96 1.4s ease-in-out 3}
+.login-celebration.pink{background:linear-gradient(120deg,#542c75,#a54392,#33205d)}
+.login-celebration.royal{background:linear-gradient(120deg,#50316e,#a36a24,#63388c);border:3px double #ffda80;animation:notice-in .65s ease-out,glow-96 1s ease-in-out 5}
+.chat-notice-banner{background:var(--card);color:var(--text);border-color:var(--line)}
+.chat-notice-banner a{display:grid;gap:3px;padding-inline-end:20px}.chat-notice-banner button{color:var(--text)}
+.cc-room-card .grow small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;max-width:100%}
+.shell .main > :not(.cinema-dock){animation:section-in-96 .25s ease-out}
+.luck-box-art.opening{animation:box-open-96 .55s ease-in-out infinite}
+.wheel-spinning{animation:glow-96 1s ease-in-out infinite}
+@keyframes box-open-96{0%,100%{transform:rotate(0) scale(1)}30%{transform:rotate(-9deg) scale(1.06)}65%{transform:rotate(9deg) scale(1.1);filter:drop-shadow(0 0 15px #f6bf4c)}}
+@keyframes menu-in{from{opacity:0;transform:translateX(25px)}to{opacity:1;transform:translateX(0)}}
+@keyframes section-in-96{from{opacity:.3;translate:0 6px}to{opacity:1;translate:0 0}}
+@keyframes notice-in{from{opacity:0;translate:0 -15px;scale:.92}to{opacity:1;translate:0 0;scale:1}}
+@keyframes glow-96{50%{box-shadow:0 0 26px #ffbe54aa}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}}

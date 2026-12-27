@@ -68,7 +68,7 @@ export function WheelGame() {
       <div><h1>🎡 عجلة الحظ</h1><p className="muted">{w.free_per_day+(premium?1:0)} محاولة مجانية يومياً، وبعدها بـ {w.cost} نقطة للمحاولة (حتى {w.max_per_day+(premium?1:0)} يومياً).</p>
         {premium && <span className="badge">✨ الحظ الذهبي · وزن فرص الجوائز الموجبة أعلى بـ 50% وجوائز النقاط مضاعفة</span>}</div>
       <div className="card stack center">
-        <div className="wheel-box">
+        <div className={'wheel-box '+(spinning?'wheel-spinning':'')}>
           <div className="pointer">▼</div>
           <svg onTransitionEnd={e=>{if(e.propertyName==='transform')finish();}} className="w" viewBox="0 0 300 300" style={{ transform: `rotate(${rot}deg)` }} aria-label="عجلة الحظ">
             {paths.map((p, i) => (
