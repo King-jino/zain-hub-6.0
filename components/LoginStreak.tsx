@@ -5,29 +5,36 @@ import { rpc } from '@/lib/util';
 import { useMe } from './Me';
 import { useToast } from './Toast';
 import { Modal } from './Ui';
+import { GoldenRoulette } from './GoldenRoulette';
 type Streak={days:number;broken:number;cost:number;milestones:number[]};
 const goals=[3,7,15,30,60,90,180,365];
 export function LoginStreak({menuOpen}:{menuOpen:boolean}){
  const {me,refresh}=useMe(),toast=useToast();
  const [state,setState]=useState<Streak|null>(null),[celebrate,setCelebrate]=useState(false),[details,setDetails]=useState(false),[busy,setBusy]=useState(false);
  const [target,setTarget]=useState<HTMLElement|null>(null);
+ const [gold,setGold]=useState(false),[available,setAvailable]=useState(false);
+ function loadGold(){void rpc<{available:boolean}>('golden_spin_status').then(s=>setAvailable(s.available)).catch(()=>setAvailable(false));}
  const swipeStart=useRef<number|null>(null);
  useEffect(()=>{setTarget(menuOpen?document.getElementById('menu-streak-slot'):null);},[menuOpen]);
  useEffect(()=>{if(!menuOpen)setDetails(false);},[menuOpen]);
  useEffect(()=>{if(!me?.id)return;let live=true;
   void rpc<{claimed:boolean;streak:number;bonus?:number}>('claim_daily_login').then(async r=>{
-   const s=await rpc<Streak>('login_streak_status');if(!live)return;setState(s);
+   const s=await rpc<Streak>('login_streak_status');if(!live)return;setState(s);loadGold();
    if(r.claimed){setCelebrate(true);if(r.bonus)toast.ok('جوائز سلسلة الدخول +'+r.bonus);void refresh();}
   }).catch(()=>{});return ()=>{live=false;};
  },[me?.id]);
  useEffect(()=>{if(!celebrate)return;const t=setTimeout(()=>setCelebrate(false),5500);return ()=>clearTimeout(t);},[celebrate]);
- async function repair(){setBusy(true);try{const s=await rpc<Streak>('repair_login_streak');setState(s);setDetails(false);setCelebrate(true);void refresh();toast.ok('تم إصلاح السلسلة');}catch(e:any){toast.err(e.message);}finally{setBusy(false);}}
+ async function repair(){setBusy(true);try{const s=await rpc<Streak>('repair_login_streak');setState(s);loadGold();setDetails(false);setCelebrate(true);void refresh();toast.ok('تم إصلاح السلسلة');}catch(e:any){toast.err(e.message);}finally{setBusy(false);}}
  if(!me||!state)return null;
  const tier=state.days>=90?'royal':state.days>=30?'gold':state.days>=15?'pink':state.days>=7?'violet':'blue';
  return <>
-  {target&&createPortal(<button className={'streak-entry '+(state.broken?'broken':'')} onClick={()=>setDetails(true)}>
-   <span>🔥 سلسلة الدخول</span><b>{state.days} يوم</b>{state.broken>0&&<small>⚠ تحتاج إصلاحاً</small>}
-  </button>,target)}
+  {target&&createPortal(<div className="streak-week">
+   <button className="streak-week-main" onClick={()=>setDetails(true)}>
+    <span className="streak-week-days">{['ح','ن','ث','ر','خ','ج','س'].map((_,i)=><span key={i} className={i<Math.min(state.days%7||7,7)&&state.days>0?'filled':''}><i>{i<Math.min(state.days%7||7,7)&&state.days>0?'✓':'○'}</i><small>{['ح','ن','ث','ر','خ','ج','س'][i]}</small></span>)}</span>
+    <span className="streak-week-caption">{state.broken?'⚠ السلسلة تحتاج إصلاحاً':available?'الروليت الذهبية متاحة':`باقي ${7-(state.days%7)} أيام للروليت`} <b>{state.days%7||Math.min(state.days,7)}/7</b></span>
+   </button>
+   <button className="gold-unlock" disabled={!available} onClick={()=>{setDetails(false);setGold(true);}}>♛ الروليت الذهبية {available?'· افتح':'🔒'}</button>
+  </div>,target)}
   {celebrate&&createPortal(<div className={'login-celebration '+tier} role="status"><b>✦ دخول يومي</b><strong>{state.days} يوم متتالٍ</strong><button onClick={()=>setCelebrate(false)} aria-label="إغلاق">✕</button></div>,document.body)}
   {details&&createPortal(<div onTouchStart={e=>{const panel=(e.target as HTMLElement).closest('.modal');swipeStart.current=panel&&panel.scrollTop===0?e.touches[0].clientY:null;}}
     onTouchEnd={e=>{if(swipeStart.current!==null&&e.changedTouches[0].clientY-swipeStart.current>90)setDetails(false);swipeStart.current=null;}}>
@@ -36,5 +43,6 @@ export function LoginStreak({menuOpen}:{menuOpen:boolean}){
    {state.broken>0&&<div className="streak-warning"><b>⚠ انقطعت سلسلة من {state.broken} يوم</b><button className="btn" disabled={busy} onClick={()=>void repair()}>إصلاح مقابل {state.cost} نقطة</button></div>}
    {goals.map(n=><div className="list-row" key={n}><b>{n} يوم</b><span className="grow">{n*5} نقطة</span><small>{state.milestones.includes(n)?'✓ استلمت':'قيد التقدم'}</small></div>)}
   </Modal></div>,document.body)}
+  {gold&&createPortal(<GoldenRoulette days={state.days} onClose={()=>setGold(false)} onWon={loadGold}/>,document.body)}
  </>;
 }

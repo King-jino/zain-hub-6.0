@@ -19,6 +19,7 @@ import { WelcomeGuide } from './WelcomeGuide';
 import { LevelCelebration } from './LevelCelebration';
 import { playHubSound } from '@/lib/ui-sound';
 import { LoginStreak } from './LoginStreak';
+import { LanguageSwitch } from './LanguageSwitch';
 import { coverUrl } from './ProfileCoverSettings';
 
 const NAV = [
@@ -60,6 +61,19 @@ export function Shell({ children }: { children: ReactNode }) {
   const toast = useToast();
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
+  useEffect(()=>{
+    let start:{x:number;y:number}|null=null;
+    const down=(e:TouchEvent)=>{if(e.touches.length===1)start={x:e.touches[0].clientX,y:e.touches[0].clientY};};
+    const up=(e:TouchEvent)=>{if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;
+      const rtl=document.documentElement.dir!=='ltr';
+      if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){
+        if(!open&&((rtl&&start.x>window.innerWidth-32&&dx<0)||(!rtl&&start.x<32&&dx>0)))setOpen(true);
+        if(open&&((rtl&&dx>0)||(!rtl&&dx<0)))setOpen(false);
+      }start=null;
+    };
+    document.addEventListener('touchstart',down,{passive:true});document.addEventListener('touchend',up,{passive:true});
+    return ()=>{document.removeEventListener('touchstart',down);document.removeEventListener('touchend',up);};
+  },[open]);
   const [bannerEnabled,setBannerEnabled]=useState(true);
   const [banner,setBanner]=useState<{body:string;link:string}|null>(null);
   useEffect(()=>{try{setBannerEnabled(localStorage.getItem('chat-banner')!=='off');}catch{}},[]);
@@ -118,6 +132,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="topbar-start">
           <button className="topbar-action" onClick={()=>setOpen(true)} aria-label="كل الأقسام" aria-expanded={open}><HubIcon name="menu"/></button>
           <OnlineMembers/>
+          <LanguageSwitch/>
         </div>
         <div className="topbar-actions">
           <Link href="/search" className="topbar-action" aria-label="البحث الشامل"><HubIcon name="search"/></Link>
