@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { useI18n } from '@/lib/i18n';
 const releases:[string,string[]][]=[
+ ['10.4 · Login streak and roulette',['Fixed the day-seven login claim and golden roulette prize selection.','The streak card now offers a retry when loading fails and shows time until the next spin.']],
  ['10.3 · Tour audio',['New members start the guided tour directly without a separate welcome recording.','A dedicated tour-start recording can be set in guide administration.']],
  ['10.2 · Level audio',['Level sounds start at level 10 and repeat every five levels.','Welcome and guide narration take priority over level sounds.']],
  ['10.1 · Sidebar and guided tour',['Responsive sidebar sizing and matching light and dark themes.','English weekday abbreviations in the login streak.','Guide and welcome narration share one audio channel.','Interactive tour with highlighted controls, swipe navigation and non-blocking hints.']],
