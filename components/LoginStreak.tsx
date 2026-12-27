@@ -8,9 +8,12 @@ import { useMe } from './Me';
 import { useToast } from './Toast';
 import { Modal } from './Ui';
 import { GoldenRoulette } from './GoldenRoulette';
+import { useI18n } from '@/lib/i18n';
 type Streak={days:number;broken:number;cost:number;milestones:number[]};
 const goals=[3,7,15,30,60,90,180,365];
+const weekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 export function LoginStreak({menuOpen}:{menuOpen:boolean}){
+ const {lang}=useI18n();
  const {me,refresh}=useMe(),toast=useToast();
  const [state,setState]=useState<Streak|null>(null),[celebrate,setCelebrate]=useState(false),[details,setDetails]=useState(false),[busy,setBusy]=useState(false);
  const [target,setTarget]=useState<HTMLElement|null>(null);
@@ -29,11 +32,12 @@ export function LoginStreak({menuOpen}:{menuOpen:boolean}){
  async function repair(){setBusy(true);try{const s=await rpc<Streak>('repair_login_streak');setState(s);loadGold();setDetails(false);setCelebrate(true);void refresh();toast.ok('تم إصلاح السلسلة');}catch(e:any){toast.err(e.message);}finally{setBusy(false);}}
  if(!me||!state)return null;
  const tier=state.days>=90?'royal':state.days>=30?'gold':state.days>=15?'pink':state.days>=7?'violet':'blue';
+ const today=new Date().getUTCDay();
  return <>
   {target&&createPortal(<div className="streak-week">
    <button className="streak-week-main" onClick={()=>setDetails(true)}>
-    <span className="streak-week-days">{['ح','ن','ث','ر','خ','ج','س'].map((_,i)=><span key={i} className={i<Math.min(state.days%7||7,7)&&state.days>0?'filled':''}><i>{i<Math.min(state.days%7||7,7)&&state.days>0?'✓':'○'}</i><small>{['ح','ن','ث','ر','خ','ج','س'][i]}</small></span>)}</span>
-    <span className="streak-week-caption">{state.broken?'⚠ السلسلة تحتاج إصلاحاً':available?<Localized text={"الروليت الذهبية متاحة"} />:`باقي ${7-(state.days%7)} أيام للروليت`} <b>{state.days%7||Math.min(state.days,7)}/7</b></span>
+    <span className="streak-week-days" dir="ltr">{weekdays.map((day,i)=>{const filled=i<=today&&i>today-state.days;return <span key={day} className={filled?'filled':''}><i>{filled?'✓':'○'}</i><small>{day}</small></span>;})}</span>
+    <span className="streak-week-caption">{state.broken?(lang==='en'?'⚠ Streak needs repair':'⚠ السلسلة تحتاج إصلاحاً'):available?<Localized text={"الروليت الذهبية متاحة"} />:lang==='en'?`${7-(state.days%7)} days to the roulette`:`باقي ${7-(state.days%7)} أيام للروليت`} <b>{state.days%7||Math.min(state.days,7)}/7</b></span>
    </button>
    <button className="gold-unlock" disabled={!available} onClick={()=>{setDetails(false);setGold(true);}}><Localized text={"♛ الروليت الذهبية"} /> {available?'· افتح':'🔒'}</button>
   </div>,target)}

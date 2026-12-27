@@ -30,6 +30,7 @@ import './design-96.css';
 import './design-97.css';
 import './design-98.css';
 import './design-99.css';
+import './design-101.css';
 
 export const metadata: Metadata = {
   title: 'ZAIN7 HUB — مجتمع ZAIN7_VA',

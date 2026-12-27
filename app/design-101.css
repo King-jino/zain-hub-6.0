@@ -1,0 +1,63 @@
+/* The drawer follows the active color scheme and the reading direction. */
+.shell .community-menu {
+  box-sizing:border-box;min-width:0;overflow-x:hidden;color:var(--text);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--card) 87%,transparent),var(--card) 65%),
+    var(--menu-cover,linear-gradient(145deg,var(--card2),var(--bg2)));
+  background-size:cover;background-position:center top;border-color:var(--line);
+  scrollbar-width:thin;overscroll-behavior:contain;
+}
+[data-theme='light'] .shell .community-menu {
+  background:linear-gradient(180deg,#f7f9fff0,#ffffff 62%),var(--menu-cover,#eef2fb);
+  color:var(--text);
+}
+[data-theme='light'] .streak-week {background:#fff9eb;color:#543b14;border-color:#ddbd78}
+[data-theme='light'] .streak-week-days>span {color:#725d37}
+[data-theme='light'] .streak-week-days i {border-color:#b4a583}
+.shell .community-menu .tile {color:var(--text)}
+[data-view='mobile'] .shell .sheet-bg {justify-content:flex-start;align-items:stretch}
+[data-view='mobile'] .shell .community-menu {
+  width:min(360px,calc(100vw - 36px));max-width:100%;height:100dvh;max-height:100dvh;
+  border-radius:0;border-start-end-radius:22px;border-end-end-radius:22px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));
+}
+[data-view='desktop'] .shell .community-menu {
+  width:min(420px,calc(100vw - 32px));max-height:min(850px,90dvh);
+}
+.community-menu .menu-profile-link {padding:.65rem 0;overflow-wrap:anywhere}
+.community-menu .streak-week {padding:10px}
+.community-menu .streak-week-days {gap:2px}
+.community-menu .streak-week-days small {font-size:clamp(10px,2.7vw,12px);line-height:1.3}
+.community-menu .sheet-tools {flex-wrap:wrap}
+.community-menu .sheet-tools>* {min-width:0}
+
+/* Only the hint card accepts input. The highlighted control stays interactive. */
+.tour-panel,.guide-tip-panel {
+  position:fixed;z-index:240;box-sizing:border-box;
+  width:min(370px,calc(100vw - 24px));max-height:min(42dvh,330px);overflow:auto;
+  padding:14px;border:1px solid var(--line);border-radius:20px;
+  background:var(--card);color:var(--text);box-shadow:0 8px 30px #0004;
+  display:grid;gap:8px;animation:tour-appear .2s ease-out;
+}
+.tour-panel {left:50%;translate:-50% 0}
+.tour-top {top:calc(var(--site-header-height,56px) + 8px)}
+.tour-bottom {bottom:calc(var(--bottom,68px) + 10px)}
+.tour-heading {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tour-heading small {color:var(--muted)}
+.tour-heading button {border:0;background:transparent;color:var(--muted);cursor:pointer;min-width:32px;min-height:32px}
+.tour-panel p,.guide-tip-panel p {font-size:.9rem;line-height:1.55;margin:0}
+.tour-actions {display:flex;gap:6px;flex-wrap:wrap}
+.tour-actions .btn,.tour-panel>.btn {padding:7px 12px;font-size:.82rem;min-height:34px}
+.tour-highlight {
+  position:fixed;z-index:210;pointer-events:none;border:2px solid #e8ae39;border-radius:16px;
+  box-shadow:0 0 0 3px #e8ae3933,0 0 14px #e8ae3977;
+}
+.tour-highlight span {position:absolute;inset-inline-end:-8px;bottom:-20px;font-size:21px;animation:tour-point 1.3s ease-in-out infinite}
+.guide-tip-panel {bottom:calc(var(--bottom,68px) + 12px);inset-inline-end:12px;z-index:105}
+body:has(.tour-panel) .shell .sheet-bg {background:transparent;pointer-events:none}
+body:has(.tour-panel) .shell .community-menu {pointer-events:auto}
+body:has(.tour-panel) {overflow:auto!important}
+@keyframes tour-appear {from{opacity:0;scale:.97}to{opacity:1;scale:1}}
+@keyframes tour-point {50%{translate:0 -5px}}
+@media(prefers-reduced-motion:reduce) {
+  .tour-panel,.guide-tip-panel,.tour-highlight span {animation:none}
+}

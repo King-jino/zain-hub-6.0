@@ -67,8 +67,15 @@ export function Shell({ children }: { children: ReactNode }) {
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
   useEffect(()=>{
+    const setMenu=(e:Event)=>setOpen(!!(e as CustomEvent<boolean>).detail);
+    window.addEventListener('guide-tour-menu',setMenu);
+    return ()=>window.removeEventListener('guide-tour-menu',setMenu);
+  },[]);
+  useEffect(()=>{
     let start:{x:number;y:number}|null=null;
-    const down=(e:TouchEvent)=>{if(e.touches.length===1)start={x:e.touches[0].clientX,y:e.touches[0].clientY};};
+    const down=(e:TouchEvent)=>{start=null;
+      if((e.target as Element|null)?.closest('.tour-panel,canvas,input,textarea'))return;
+      if(e.touches.length===1)start={x:e.touches[0].clientX,y:e.touches[0].clientY};};
     const up=(e:TouchEvent)=>{if(!start)return;const dx=e.changedTouches[0].clientX-start.x,dy=e.changedTouches[0].clientY-start.y;
       const rtl=document.documentElement.dir!=='ltr';
       if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){
@@ -125,7 +132,7 @@ export function Shell({ children }: { children: ReactNode }) {
 
   const items = me?.role === 'admin' ? [...NAV, { href: '/admin', icon: '🛡️', label: 'الإدارة' }] : NAV;
   const tab = (t: (typeof TABS)[number]) => (
-    <Link key={t.href} href={t.href} className={isActive(path, t.href) && !open ? 'active' : ''} onClick={() => setOpen(false)}>
+    <Link key={t.href} href={t.href} data-tour-target={t.href==='/academy'?'academy':t.href==='/chat'?'chat':undefined} className={isActive(path, t.href) && !open ? 'active' : ''} onClick={() => setOpen(false)}>
       <HubIcon name={t.icon} /><span><Localized text={t.label}/></span>
     </Link>
   );
@@ -135,7 +142,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {me && <SiteActivity userId={me.id} />}
       <header className="topbar site-topbar">
         <div className="topbar-start">
-          <LocalizedButton className="topbar-action" onClick={()=>setOpen(true)} aria-label="كل الأقسام" aria-expanded={open}><HubIcon name="menu"/></LocalizedButton>
+          <LocalizedButton className="topbar-action" data-tour-target="menu" onClick={()=>setOpen(true)} aria-label="كل الأقسام" aria-expanded={open}><HubIcon name="menu"/></LocalizedButton>
           <OnlineMembers/>
           <LanguageSwitch/>
           <PageRefresh/>
@@ -149,7 +156,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <nav className="nav" aria-label="التنقل">
         <Link href="/" className="side-brand" dir="ltr"><span className="hub-mark">Z</span> ZAIN7 HUB</Link>
         {items.map((n) => (
-          <Link key={n.href} href={n.href} className={(n.href === '/' ? path === '/' : path.startsWith(n.href)) ? 'active' : ''}>
+          <Link key={n.href} href={n.href} data-tour-target={n.href==='/academy'?'academy':n.href==='/chat'?'chat':undefined} className={(n.href === '/' ? path === '/' : path.startsWith(n.href)) ? 'active' : ''}>
             <span className="i">{me && unlocks[n.href] && me.level<unlocks[n.href].level && me.role!=='admin' ? '🔒' : <HubIcon name={({ '/':'home','/academy':'book','/chat':'chat','/store':'bag','/profile':'user','/leaderboard':'trophy','/tasks':'target' } as Record<string,string>)[n.href] || 'spark'} />}</span><span>{t(n.label)}</span>
           </Link>
         ))}
@@ -163,9 +170,10 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="sheet community-menu" role="dialog" aria-label="كل الأقسام" onClick={(e) => e.stopPropagation()}
             style={me?.profile_cover_path?{'--menu-cover':`url("${coverUrl(me.profile_cover_path)}")`} as React.CSSProperties:undefined}>
             <div className="row between"><h2><Localized text={"كل الأقسام"} /></h2><LocalizedButton className="iconbtn" onClick={() => setOpen(false)} aria-label="إغلاق">✕</LocalizedButton></div>
-            {me&&<Link href="/profile" className="menu-profile-link" onClick={()=>setOpen(false)}><Avatar name={me.display_name||me.username} url={me.avatar_url} frame={me.equipped_frame} size={60}/><b>{me.display_name||me.username}</b><small>@{me.username} <Localized text={"· ملفي الشخصي"} /></small></Link>}
+            {me&&<Link href="/profile" data-tour-target="menu-profile" className="menu-profile-link" onClick={()=>setOpen(false)}><Avatar name={me.display_name||me.username} url={me.avatar_url} frame={me.equipped_frame} size={60}/><b>{me.display_name||me.username}</b><small>@{me.username} <Localized text={"· ملفي الشخصي"} /></small></Link>}
             <div id="menu-streak-slot" className="menu-streak-slot"/>
             <div className="tiles">
+              <Link href="/earnings" data-tour-target="menu-earnings" className="tile" onClick={()=>setOpen(false)}><i>⭐</i><Localized text="طرق جمع النقاط والخبرة"/></Link>
               {items.map((n) => (
                 <Link key={n.href} href={n.href} className={isActive(path, n.href) ? 'tile active' : 'tile'} onClick={() => setOpen(false)}><i>{me && unlocks[n.href] && me.level<unlocks[n.href].level && me.role!=='admin' ? '🔒' : n.icon}</i>{t(n.label)}</Link>
               ))}

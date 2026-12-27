@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { useI18n } from '@/lib/i18n';
 const releases:[string,string[]][]=[
+ ['10.1 · Sidebar and guided tour',['Responsive sidebar sizing and matching light and dark themes.','English weekday abbreviations in the login streak.','Guide and welcome narration share one audio channel.','Interactive tour with highlighted controls, swipe navigation and non-blocking hints.']],
  ['10.0 · English interface',['English interface with left-to-right layout and saved language preference.','Translated navigation, common controls and built-in guide explanations.']],
  ['9.9 · Page refresh',['Refresh from the top bar or pull down from the top of the page on mobile.']],
  ['9.8 · Golden roulette and language',['Weekly login card and golden roulette with points and EXP rewards.','Swipe from the screen edge to open the menu in the current language direction.','Language switch beside the online indicator.']],
@@ -35,7 +36,7 @@ export function AboutLanguage({children}:{children:ReactNode}){
  const {lang}=useI18n();
  if(lang==='ar')return <>{children}</>;
  return <div className="stack" lang="en" dir="ltr"><section className="hero stack"><h1>About ZAIN7 HUB</h1>
-  <p>A community for learning, chatting and sharing with members.</p><span className="version-tag">ver: 10.0</span></section>
+  <p>A community for learning, chatting and sharing with members.</p><span className="version-tag">ver: 10.1</span></section>
   <h2>Release history</h2>{releases.map(([title,items])=><section className="card stack" key={title}><h3>Version {title}</h3>
    <ul style={{paddingInlineStart:'1.4rem',lineHeight:2}}>{items.map(item=><li key={item}>{item}</li>)}</ul></section>)}</div>;
 }
