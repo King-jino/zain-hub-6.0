@@ -6,3 +6,8 @@ export function levelStyle(level=1):CSSProperties {
  return {'--level-hue':h,'--level-bg':'hsl('+h+' 65% 25%)','--level-bright':'hsl('+h+' 75% 72%)','--tier':tier} as CSSProperties;
 }
 export function levelTier(level=1){return Math.min(19,Math.max(0,Math.floor((level-1)/5)));}
+// Existing audio setting keys use the same tier index as levels 10, 15, ... 100.
+export function levelSoundTier(previous:number,level:number):number|null{
+ const milestone=Math.min(100,Math.floor(level/5)*5);
+ return milestone>=10&&previous<milestone?milestone/5-1:null;
+}

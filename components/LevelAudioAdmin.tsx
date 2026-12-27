@@ -3,7 +3,9 @@ import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { useToast } from './Toast';
+import { useI18n } from '@/lib/i18n';
 export function LevelAudioAdmin(){
+ const {lang}=useI18n();
  const toast=useToast(),[tier,setTier]=useState(''),[url,setUrl]=useState(''),[busy,setBusy]=useState(false);
  const key=tier===''?'level_up_audio':'level_up_audio_'+tier;
  useEffect(()=>{let live=true;setUrl('');
@@ -27,9 +29,9 @@ export function LevelAudioAdmin(){
   }catch(e:any){toast.err(e.message);}finally{setBusy(false);}
  }
  return <section className="card stack"><h2><Localized text={"أصوات ترقية المستوى"} /></h2>
-  <p className="muted"><Localized text={"اختر صوتاً عاماً أو صوتاً خاصاً بفئة مستويات. يعمل الصوت العام عند غياب صوت الفئة."} /></p>
+  <p className="muted">{lang==='en'?'Level audio plays at level 10 and every 5 levels thereafter. The general sound is used when no level sound is set.':'يعمل صوت التهنئة عند المستوى 10 ثم كل 5 مستويات. يُستخدم الصوت العام عند غياب صوت المستوى.'}</p>
   <select className="input" value={tier} disabled={busy} onChange={e=>setTier(e.target.value)}>
-   <option value=""><Localized text={"الصوت العام"} /></option>{Array.from({length:20},(_,i)=><option key={i} value={String(i)}><Localized text={"المستويات"} /> {i*5+1} <Localized text={"إلى"} /> {i*5+5}</option>)}</select>
+   <option value=""><Localized text={"الصوت العام"} /></option>{Array.from({length:19},(_,i)=><option key={i} value={String(i+1)}>Level {(i+2)*5}</option>)}</select>
   {url&&<audio controls src={url}/>}
   <label className="btn"><Localized text={"رفع أو استبدال الصوت"} /><input className="guide-file-input" type="file" accept="audio/*" disabled={busy}
    onChange={e=>{void upload(e.target.files?.[0]);e.target.value='';}}/></label>
