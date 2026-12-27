@@ -20,6 +20,7 @@ import { LevelCelebration } from './LevelCelebration';
 import { playHubSound } from '@/lib/ui-sound';
 import { LoginStreak } from './LoginStreak';
 import { LanguageSwitch } from './LanguageSwitch';
+import { PageRefresh } from './PageRefresh';
 import { coverUrl } from './ProfileCoverSettings';
 
 const NAV = [
@@ -133,6 +134,7 @@ export function Shell({ children }: { children: ReactNode }) {
           <button className="topbar-action" onClick={()=>setOpen(true)} aria-label="كل الأقسام" aria-expanded={open}><HubIcon name="menu"/></button>
           <OnlineMembers/>
           <LanguageSwitch/>
+          <PageRefresh/>
         </div>
         <div className="topbar-actions">
           <Link href="/search" className="topbar-action" aria-label="البحث الشامل"><HubIcon name="search"/></Link>

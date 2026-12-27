@@ -1,0 +1,11 @@
+html{overscroll-behavior-y:contain}
+.refresh-action svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.refresh-indicator{position:fixed;left:50%;transform:translateX(-50%);z-index:120;display:flex;align-items:center;gap:8px;
+ padding:8px 15px;border:1px solid var(--line);border-radius:24px;background:var(--card);color:var(--text);
+ box-shadow:0 5px 18px #0003;pointer-events:none;font-size:.85rem}
+.refresh-indicator span{font-size:1.25rem;line-height:1}
+.refresh-indicator .spinning{animation:refresh-spin 1s linear infinite}
+@keyframes refresh-spin{to{transform:rotate(360deg)}}
+@media(max-width:380px){.site-topbar{gap:4px;padding-inline:6px}.topbar-start,.topbar-actions{gap:4px}
+ .site-topbar .topbar-action,.site-topbar .topbar-avatar{width:32px;height:34px}.site-topbar .online-header-button{height:34px;padding:0 5px}}
+@media(prefers-reduced-motion:reduce){.refresh-indicator .spinning{animation:none}}
