@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Modal } from './Ui';
 import { expNeeded, fmtNum, type Curve } from '@/lib/util';
@@ -54,17 +56,17 @@ export function ProfileShowcase({ person: p, curve, stats, children, onSettings,
       <div className="profile-v5-name"><div className="showcase-name"><h1>{p.display_name || p.username}</h1></div>
         <div className="showcase-handle" dir="ltr">@{p.username}</div>
       </div>
-      {onSettings && <button className="iconbtn profile-v5-settings" onClick={onSettings} aria-label="إعدادات البروفايل" title="إعدادات البروفايل">⚙</button>}
+      {onSettings && <LocalizedButton className="iconbtn profile-v5-settings" onClick={onSettings} aria-label="إعدادات البروفايل" title="إعدادات البروفايل">⚙</LocalizedButton>}
     </div>
 
     {playBioAudio && <ProfileVoicePlayer key={p.bio_audio_path||'none'} path={p.bio_audio_path} enabled={p.bio_audio_enabled}/>}
-    {p.role === 'admin' && <div className="leader-badge">♛ قائد الإدارة</div>}
+    {p.role === 'admin' && <div className="leader-badge"><Localized text={"♛ قائد الإدارة"} /></div>}
     {rare && <div className="rare-profile-badge">✦ {RARE_NAMES[rare]}</div>}
     {titles.length > 0 && <div className="showcase-titles">{titles.map((t, i) => <span key={t} className={`showcase-title title-${i}`}>✦ {t}</span>)}</div>}
     </div>
-    <div className="profile-bio"><b>نبذة شخصية</b><p>{p.bio||'لم تُضف نبذة شخصية بعد.'}</p></div>
+    <div className="profile-bio"><b><Localized text={"نبذة شخصية"} /></b><p>{p.bio||'لم تُضف نبذة شخصية بعد.'}</p></div>
     <button className="showcase-level" onClick={() => setOpen(true)} aria-haspopup="dialog">
-      <span><LvBadge level={p.level}/> المستوى {fmtNum(p.level)} {p.level_name && `· ${p.level_name}`}</span>
+      <span><LvBadge level={p.level}/> <Localized text={"المستوى"} /> {fmtNum(p.level)} {p.level_name && `· ${p.level_name}`}</span>
       <span className="showcase-progress"><span style={{ width: `${pct}%` }} /></span>
       <small>{max ? 'أعلى مستوى' : p.exp != null && curve ? `${fmtNum(p.exp)} EXP · عرض جوائز المستويات ‹` : 'عرض المستويات وجوائزها ‹'}</small>
     </button>
@@ -74,8 +76,8 @@ export function ProfileShowcase({ person: p, curve, stats, children, onSettings,
     })}</div>
     {children}
     {open && <Modal title="المستويات وجوائزها" onClose={() => setOpen(false)}>
-      {error ? <p>تعذر تحميل الجوائز. أغلق القائمة وحاول مجدداً.</p> : rewards.length === 0 ? <p>لا توجد جوائز محددة بعد.</p> :
-        rewards.map((r) => <div className="list-row" key={r.level}><span className="badge blue">المستوى {r.level}</span>
+      {error ? <p><Localized text={"تعذر تحميل الجوائز. أغلق القائمة وحاول مجدداً."} /></p> : rewards.length === 0 ? <p><Localized text={"لا توجد جوائز محددة بعد."} /></p> :
+        rewards.map((r) => <div className="list-row" key={r.level}><span className="badge blue"><Localized text={"المستوى"} /> {r.level}</span>
           <div className="grow"><b>{r.title || 'جائزة المستوى'}</b><p className="muted">{r.points > 0 && `⭐ ${fmtNum(r.points)} `}{r.frame && `· إطار ${r.frame}`}</p></div>
           <small>{p.level >= r.level ? '✓ تم بلوغه' : '🔒'}</small></div>)}
     </Modal>}

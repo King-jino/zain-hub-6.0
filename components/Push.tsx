@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
@@ -44,6 +45,6 @@ export function PushButton() {
 
   if (on === null) return null;
   return on
-    ? <button className="btn sm ghost" onClick={async () => { await disablePush(); setOn(false); }}>إيقاف إشعارات الهاتف</button>
-    : <button className="btn sm" onClick={enable}>🔔 تفعيل إشعارات الهاتف</button>;
+    ? <button className="btn sm ghost" onClick={async () => { await disablePush(); setOn(false); }}><Localized text={"إيقاف إشعارات الهاتف"} /></button>
+    : <button className="btn sm" onClick={enable}><Localized text={"🔔 تفعيل إشعارات الهاتف"} /></button>;
 }

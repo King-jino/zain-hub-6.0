@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { fmtDate, rpc } from '@/lib/util';
@@ -35,33 +37,33 @@ export function CommunityCalendar({admin=false}:{admin?:boolean}) {
   }
   async function remove(id:string){if(!confirm('حذف الفعالية من التقويم؟'))return;try{await rpc('remove_community_event',{p_id:id});load();toast.ok('تم حذف الفعالية');}catch(e:any){toast.err(e.message);}}
   return <section className="v6-page stack">
-    <div className="row between"><div><h1>تقويم المجتمع</h1><p className="muted">مواعيد الدروس والمسابقات والفعاليات.</p></div>
-      {admin&&<button className="btn" onClick={()=>setForm(blank())}>إضافة فعالية</button>}</div>
-    <div className="card stack"><div className="row between"><button className="btn sm ghost" onClick={()=>move(-1)} aria-label="الشهر السابق">›</button>
+    <div className="row between"><div><h1><Localized text={"تقويم المجتمع"} /></h1><p className="muted"><Localized text={"مواعيد الدروس والمسابقات والفعاليات."} /></p></div>
+      {admin&&<button className="btn" onClick={()=>setForm(blank())}><Localized text={"إضافة فعالية"} /></button>}</div>
+    <div className="card stack"><div className="row between"><LocalizedButton className="btn sm ghost" onClick={()=>move(-1)} aria-label="الشهر السابق">›</LocalizedButton>
       <b>{new Intl.DateTimeFormat('ar',{month:'long',year:'numeric'}).format(month)}</b>
-      <button className="btn sm ghost" onClick={()=>move(1)} aria-label="الشهر التالي">‹</button></div>
+      <LocalizedButton className="btn sm ghost" onClick={()=>move(1)} aria-label="الشهر التالي">‹</LocalizedButton></div>
       <div className="v6-calendar">{['ن','ث','ر','خ','ج','س','ح'].map((d,i)=><small key={'w'+i}>{d}</small>)}
         {Array.from({length:first},(_,i)=><span key={'b'+i}/>)}
         {Array.from({length:count},(_,i)=>{const key=dayKey(i+1);return <button key={key} className={selected===key?'selected':''}
           onClick={()=>setSelected(selected===key?'':key)} aria-label={key}>{i+1}{days.has(key)&&<i/>}</button>;})}</div>
-      {selected&&<button className="btn sm ghost" onClick={()=>setSelected('')}>عرض الشهر كله</button>}
+      {selected&&<button className="btn sm ghost" onClick={()=>setSelected('')}><Localized text={"عرض الشهر كله"} /></button>}
     </div>
-    {error?<p role="alert">{error}</p>:events===null?<p>جارٍ التحميل…</p>:shown.length===0?<p className="muted">لا توجد فعاليات في هذه الفترة.</p>:
+    {error?<p role="alert">{error}</p>:events===null?<p><Localized text={"جارٍ التحميل…"} /></p>:shown.length===0?<p className="muted"><Localized text={"لا توجد فعاليات في هذه الفترة."} /></p>:
       shown.map(e=><article className="card stack" key={e.id}><div className="row between"><span className="badge blue">{labels[e.kind]}</span>
         <small className="muted">{fmtDate(e.starts_at)}</small></div><h2>{e.title}</h2>{e.description&&<p>{e.description}</p>}
-        {e.ends_at&&<small className="muted">ينتهي {fmtDate(e.ends_at)}</small>}
-        <div className="row"><Link className="btn sm" href={e.destination}>فتح القسم</Link>
-          {admin&&e.source!=='challenge'&&<><button className="btn sm ghost" onClick={()=>setForm({...e,starts_at:localInput(e.starts_at),ends_at:localInput(e.ends_at)})}>تعديل</button>
-            <button className="btn sm ghost" onClick={()=>void remove(e.id)}>حذف</button></>}</div></article>)}
+        {e.ends_at&&<small className="muted"><Localized text={"ينتهي"} /> {fmtDate(e.ends_at)}</small>}
+        <div className="row"><Link className="btn sm" href={e.destination}><Localized text={"فتح القسم"} /></Link>
+          {admin&&e.source!=='challenge'&&<><button className="btn sm ghost" onClick={()=>setForm({...e,starts_at:localInput(e.starts_at),ends_at:localInput(e.ends_at)})}><Localized text={"تعديل"} /></button>
+            <button className="btn sm ghost" onClick={()=>void remove(e.id)}><Localized text={"حذف"} /></button></>}</div></article>)}
     {form&&<Modal title={form.id?'تعديل الفعالية':'فعالية جديدة'} onClose={()=>setForm(null)}><form className="stack" onSubmit={save}>
-      <label className="f">العنوان<input className="input" required minLength={2} maxLength={100} value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
-      <label className="f">الوصف<textarea className="input" maxLength={1000} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
-      <label className="f">النوع<select className="input" value={form.kind} onChange={e=>setForm({...form,kind:e.target.value as Kind})}>
+      <label className="f"><Localized text={"العنوان"} /><input className="input" required minLength={2} maxLength={100} value={form.title} onChange={e=>setForm({...form,title:e.target.value})}/></label>
+      <label className="f"><Localized text={"الوصف"} /><textarea className="input" maxLength={1000} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
+      <label className="f"><Localized text={"النوع"} /><select className="input" value={form.kind} onChange={e=>setForm({...form,kind:e.target.value as Kind})}>
         {Object.entries(labels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-      <label className="f">البداية<input className="input" type="datetime-local" required value={form.starts_at} onChange={e=>setForm({...form,starts_at:e.target.value})}/></label>
-      <label className="f">النهاية اختياري<input className="input" type="datetime-local" value={form.ends_at} onChange={e=>setForm({...form,ends_at:e.target.value})}/></label>
-      <label className="f">القسم<select className="input" value={form.destination} onChange={e=>setForm({...form,destination:e.target.value})}>
+      <label className="f"><Localized text={"البداية"} /><input className="input" type="datetime-local" required value={form.starts_at} onChange={e=>setForm({...form,starts_at:e.target.value})}/></label>
+      <label className="f"><Localized text={"النهاية اختياري"} /><input className="input" type="datetime-local" value={form.ends_at} onChange={e=>setForm({...form,ends_at:e.target.value})}/></label>
+      <label className="f"><Localized text={"القسم"} /><select className="input" value={form.destination} onChange={e=>setForm({...form,destination:e.target.value})}>
         {Object.entries(destinations).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-      <button className="btn" disabled={busy}>حفظ</button></form></Modal>}
+      <button className="btn" disabled={busy}><Localized text={"حفظ"} /></button></form></Modal>}
   </section>;
 }

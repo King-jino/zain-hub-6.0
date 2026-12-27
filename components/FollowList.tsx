@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { LvBadge } from '@/components/LvBadge';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
@@ -23,10 +24,10 @@ export function FollowList({ username, kind, meId, onClose, onChange }: { userna
   }
   return (
     <Modal title={kind === 'followers' ? 'المتابعون' : 'يتابع'} onClose={onClose}>
-      {!rows ? <p className="muted">جارٍ التحميل…</p> : rows.length === 0 ? <p className="muted">لا أحد هنا بعد.</p> : rows.map((r) => (
+      {!rows ? <p className="muted"><Localized text={"جارٍ التحميل…"} /></p> : rows.length === 0 ? <p className="muted"><Localized text={"لا أحد هنا بعد."} /></p> : rows.map((r) => (
         <div key={r.user_id} className="list-row">
           <Link href={`/u/${r.username}`} onClick={onClose} className="row grow"><Avatar name={r.display_name || r.username} url={r.avatar_url} frame={r.equipped_frame} size={38} />
-            <span><b>{r.display_name || r.username}</b>{r.follows_me && <span className="badge" style={{ marginInlineStart: 6 }}>يتابعك</span>}<br /><span className="muted"><LvBadge level={r.level} />{r.equipped_title ? ` · ${r.equipped_title}` : ''}</span></span></Link>
+            <span><b>{r.display_name || r.username}</b>{r.follows_me && <span className="badge" style={{ marginInlineStart: 6 }}><Localized text={"يتابعك"} /></span>}<br /><span className="muted"><LvBadge level={r.level} />{r.equipped_title ? ` · ${r.equipped_title}` : ''}</span></span></Link>
           {r.user_id !== meId && <button className={`btn sm ${r.i_follow ? 'ghost' : ''}`} onClick={() => toggle(r)}>{r.i_follow ? 'إلغاء المتابعة' : r.follows_me ? 'متابعة بالمقابل' : 'متابعة'}</button>}
         </div>))}
     </Modal>

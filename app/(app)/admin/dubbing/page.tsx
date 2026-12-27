@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
@@ -50,23 +51,23 @@ export default function Page() {
     try { await rpc('review_dubbing_room',{p_id:id,p_accept:accept,p_feedback:note}); toast.ok('تم التقييم'); void load(); }
     catch(e) { toast.err(e instanceof Error ? e.message : 'تعذر التقييم'); }
   }
-  return <div className="stack"><h1>إدارة غرفة الدبلجة</h1>
-    <h2>مشاركات بانتظار التقييم</h2>{pending.map(p=><div className="card stack" key={p.id}>
+  return <div className="stack"><h1><Localized text={"إدارة غرفة الدبلجة"} /></h1>
+    <h2><Localized text={"مشاركات بانتظار التقييم"} /></h2>{pending.map(p=><div className="card stack" key={p.id}>
       <b>{p.dubbing_rooms.title} · {p.profiles?.username}</b>
       {p.url && <DubRoom clip={p.dubbing_rooms} take={p.url} offset={p.offset_ms} />}
-      <div className="row"><button className="btn ok" onClick={()=>review(p.id,true)}>قبول</button><button className="btn danger" onClick={()=>review(p.id,false)}>إعادة المحاولة</button></div>
+      <div className="row"><button className="btn ok" onClick={()=>review(p.id,true)}><Localized text={"قبول"} /></button><button className="btn danger" onClick={()=>review(p.id,false)}><Localized text={"إعادة المحاولة"} /></button></div>
     </div>)}
     <section className="card stack"><h2>{f.id?'تعديل مقطع':'مقطع دبلجة جديد'}</h2>
-      <label className="f"><span>العنوان</span><input className="input" value={f.title} onChange={e=>setF({...f,title:e.target.value})} /></label>
+      <label className="f"><span><Localized text={"العنوان"} /></span><input className="input" value={f.title} onChange={e=>setF({...f,title:e.target.value})} /></label>
       {([['video_url','الفيديو','video/*'],['music_url','الموسيقى والمؤثرات','audio/*,video/mp4']] as const).map(([k,label,accept])=>
-        <div className="stack" key={k}><label className="f"><span>رابط {label}</span><input className="input" dir="ltr" value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})} /></label>
+        <div className="stack" key={k}><label className="f"><span><Localized text={"رابط"} /> {label}</span><input className="input" dir="ltr" value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})} /></label>
           <input type="file" accept={accept} disabled={busy} onChange={e=>{void upload(k,e.target.files?.[0]);e.target.value='';}} /></div>)}
-      <label className="f"><span>النص مع التوقيت</span><textarea className="input" value={f.script || ''} onChange={e=>setF({...f,script:e.target.value})} /></label>
-      {(['points','exp'] as const).map(k=><label className="f" key={k}><span>{k==='points'?'النقاط':'الخبرة'}</span>
+      <label className="f"><span><Localized text={"النص مع التوقيت"} /></span><textarea className="input" value={f.script || ''} onChange={e=>setF({...f,script:e.target.value})} /></label>
+      {(['points','exp'] as const).map(k=><label className="f" key={k}><span>{k==='points'?<Localized text={"النقاط"} />:'الخبرة'}</span>
         <input className="input" type="number" min={0} max={10000} value={f[k]} onChange={e=>setF({...f,[k]:Math.max(0,Math.min(10000,Math.floor(Number(e.target.value)||0)))})} /></label>)}
-      <label><input type="checkbox" checked={f.published} onChange={e=>setF({...f,published:e.target.checked})} /> منشور</label>
-      <button className="btn" disabled={busy} onClick={save}>حفظ</button>{f.id && <button className="btn ghost" onClick={()=>setF(blank)}>إلغاء</button>}
+      <label><input type="checkbox" checked={f.published} onChange={e=>setF({...f,published:e.target.checked})} /> <Localized text={"منشور"} /></label>
+      <button className="btn" disabled={busy} onClick={save}><Localized text={"حفظ"} /></button>{f.id && <button className="btn ghost" onClick={()=>setF(blank)}><Localized text={"إلغاء"} /></button>}
     </section>
-    {rooms.map(r=><div className="list-row" key={r.id}><span className="grow">{r.title}</span><button className="btn sm ghost" onClick={()=>setF(r)}>تعديل</button></div>)}
+    {rooms.map(r=><div className="list-row" key={r.id}><span className="grow">{r.title}</span><button className="btn sm ghost" onClick={()=>setF(r)}><Localized text={"تعديل"} /></button></div>)}
   </div>;
 }

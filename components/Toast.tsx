@@ -1,12 +1,14 @@
 'use client';
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import { playHubSound } from '@/lib/ui-sound';
+import { useI18n } from '@/lib/i18n';
 
 type T = { id: number; msg: string; kind: 'ok' | 'err' };
 const Ctx = createContext<{ ok: (m: string) => void; err: (m: string) => void }>({ ok: () => {}, err: () => {} });
 export const useToast = () => useContext(Ctx);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
+  const {t}=useI18n();
   const [items, setItems] = useState<T[]>([]);
   const push = useCallback((msg: string, kind: T['kind']) => {
     if(kind==='err') playHubSound('error');
@@ -19,7 +21,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={value}>
       {children}
       <div className="toasts" role="status" aria-live="polite">
-        {items.map((t) => <div key={t.id} className={`toast ${t.kind}`}>{t.kind === 'ok' ? '✅ ' : '⚠️ '}{t.msg}</div>)}
+        {items.map((item) => <div key={item.id} className={`toast ${item.kind}`}>{item.kind === 'ok' ? '✅ ' : '⚠️ '}{t(item.msg)}</div>)}
       </div>
     </Ctx.Provider>
   );

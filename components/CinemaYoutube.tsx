@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState } from 'react';
 
 type Player={
@@ -74,6 +75,6 @@ export function CinemaYoutube({videoId,timeline,host,onControl,onEnd}:{
   },[ready,timeline.playing,timeline.position_seconds,timeline.changed_at,host]);
   return <div className="cinema-youtube"><div ref={mount} className="cinema-youtube-mount"/>
     {error && <p role="alert">{error}</p>}
-    {blocked && <button className="btn cinema-unblock" onClick={()=>{player.current?.unMute();player.current?.playVideo();setBlocked(false);}}>تشغيل العرض</button>}
+    {blocked && <button className="btn cinema-unblock" onClick={()=>{player.current?.unMute();player.current?.playVideo();setBlocked(false);}}><Localized text={"تشغيل العرض"} /></button>}
   </div>;
 }

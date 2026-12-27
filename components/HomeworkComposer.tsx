@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState } from 'react';
 import { openStudioMicrophone, studioRecorder } from '@/lib/recording';
 import { nativeVoice } from '@/lib/native-recording';
@@ -74,21 +75,21 @@ export function HomeworkComposer({lessonId,userId,done}:{lessonId:string;userId:
     } catch(e:any){toast.err(e.message || 'تعذر إرسال الواجب');} finally {setBusy(false);}
   }
   return <section className="homework-composer stack">
-    <div className="row between"><h3>المقاطع الصوتية</h3><span className="badge">{audioCount} / 4</span></div>
-    <p className="muted">سجّل أو ارفع حتى أربعة مقاطع صوتية، ويمكنك إرفاق فيديو واحد حتى 50 ميغابايت.</p>
+    <div className="row between"><h3><Localized text={"المقاطع الصوتية"} /></h3><span className="badge">{audioCount} / 4</span></div>
+    <p className="muted"><Localized text={"سجّل أو ارفع حتى أربعة مقاطع صوتية، ويمكنك إرفاق فيديو واحد حتى 50 ميغابايت."} /></p>
     {clips.map((clip,i)=><div className="homework-clip" key={clip.id}>
-      <div className="row between"><b>{i+1} · {clip.name}</b><button className="btn sm ghost" disabled={busy || recording} onClick={()=>setClips(old=>old.filter(c=>c.id!==clip.id))}>إزالة</button></div>
+      <div className="row between"><b>{i+1} · {clip.name}</b><button className="btn sm ghost" disabled={busy || recording} onClick={()=>setClips(old=>old.filter(c=>c.id!==clip.id))}><Localized text={"إزالة"} /></button></div>
       <Preview clip={clip} /></div>)}
     <div className="row">
       <button className={'btn sm '+(recording?'danger':'')} disabled={busy || starting || (!recording && audioCount>=4)}
-        onClick={()=>recording?recorder.current?.stop():void start()}>{recording?'إيقاف التسجيل':'🎙 تسجيل مقطع'}</button>
-      <label className="btn sm ghost">رفع ملف
+        onClick={()=>recording?recorder.current?.stop():void start()}>{recording?<Localized text={"إيقاف التسجيل"} />:'🎙 تسجيل مقطع'}</button>
+      <label className="btn sm ghost"><Localized text={"رفع ملف"} />
         <input hidden type="file" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.flac,.opus,.ogg,.amr,.aiff,.3ga,video/mp4,video/webm,video/quicktime" disabled={busy || recording || starting}
           onChange={e=>{let ac=audioCount,vc=videoCount;
             for(const file of Array.from(e.target.files || [])) if(add(file,file.name,ac,vc)) {if(homeworkMedia(file,file.name)?.kind==='audio')ac++;else vc++;}
             e.target.value='';}} /></label>
     </div>
-    <label className="f"><span>ملاحظات للمدرب · اختياري</span><textarea className="input" rows={2} maxLength={500} value={note} onChange={e=>setNote(e.target.value)} /></label>
-    <button className="btn block" disabled={!clips.length || busy || recording || starting} onClick={()=>void submit()}>{busy?'جارٍ الإرسال…':'إرسال الواجب'}</button>
+    <label className="f"><span><Localized text={"ملاحظات للمدرب · اختياري"} /></span><textarea className="input" rows={2} maxLength={500} value={note} onChange={e=>setNote(e.target.value)} /></label>
+    <button className="btn block" disabled={!clips.length || busy || recording || starting} onClick={()=>void submit()}>{busy?'جارٍ الإرسال…':<Localized text={"إرسال الواجب"} />}</button>
   </section>;
 }

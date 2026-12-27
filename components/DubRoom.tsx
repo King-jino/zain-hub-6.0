@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState } from 'react';
 import { useToast } from './Toast';
 import { AudioEnhancer } from './AudioEnhancer';
@@ -65,16 +66,16 @@ export function DubRoom({ clip, take, offset, onOffset, onTake }: { clip: Clip; 
       {script.length > 0 && <div className="card center" style={{ fontSize: '1.15rem' }}><b>{script[Math.max(0, current)].text}</b><p className="muted">{script[current + 1]?.text}</p></div>}
       <div className="row">
         <button className="btn ghost grow" disabled={mode !== 'idle'} onClick={original}>▶ الأصلي</button>
-        {onTake && (mode === 'rec' ? <button className="btn danger grow" onClick={halt}>⏹ إنهاء</button> : <button className="btn grow" disabled={mode === 'count'} onClick={record}>🎙️ دبلج الآن</button>)}
-        {take && <button className="btn ghost grow" disabled={mode !== 'idle'} onClick={result}>🎬 النتيجة</button>}
+        {onTake && (mode === 'rec' ? <button className="btn danger grow" onClick={halt}>⏹ إنهاء</button> : <button className="btn grow" disabled={mode === 'count'} onClick={record}><Localized text={"🎙️ دبلج الآن"} /></button>)}
+        {take && <button className="btn ghost grow" disabled={mode !== 'idle'} onClick={result}><Localized text={"🎬 النتيجة"} /></button>}
       </div>
       {onTake && <>
         <p className="muted">🎧 استعمل سماعات. أو سجّل خارج التطبيق على الموسيقى ثم ارفع صوتك.</p>
-        <a className="btn ghost" href={`${clip.music_url}?download`}>⬇ تنزيل الموسيقى</a>
-        <label className="f"><span>رفع تسجيلي</span><input className="input" type="file" accept="audio/*" onChange={(e) => e.target.files?.[0] && keep(e.target.files[0])} /></label>
+        <a className="btn ghost" href={`${clip.music_url}?download`}><Localized text={"⬇ تنزيل الموسيقى"} /></a>
+        <label className="f"><span><Localized text={"رفع تسجيلي"} /></span><input className="input" type="file" accept="audio/*" onChange={(e) => e.target.files?.[0] && keep(e.target.files[0])} /></label>
       </>}
       {onTake && take && raw && <AudioEnhancer original={raw} disabled={mode !== 'idle'} onSave={onTake} />}
-      {take && onOffset && <label className="f"><span>ضبط التزامن: {offset} ms (زدها إن تأخر صوتك)</span><input type="range" dir="ltr" min={-500} max={500} step={20} value={offset} onChange={(e) => onOffset(Number(e.target.value))} /></label>}
+      {take && onOffset && <label className="f"><span><Localized text={"ضبط التزامن:"} /> {offset} <Localized text={"ms (زدها إن تأخر صوتك)"} /></span><input type="range" dir="ltr" min={-500} max={500} step={20} value={offset} onChange={(e) => onOffset(Number(e.target.value))} /></label>}
     </div>
   );
 }

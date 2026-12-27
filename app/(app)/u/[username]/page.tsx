@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { ProfileShowcase } from '@/components/ProfileShowcase';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import { fmtNum, rpc } from '@/lib/util';
@@ -59,16 +60,16 @@ export default function PublicProfile({ params }: { params: Promise<{ username: 
 ]}>{!p.is_me && <div className="row">
         <button className="btn" disabled={busy} onClick={toggle}>{p.is_following?'إلغاء المتابعة':'متابعة'}</button>
         <DirectChatButton userId={p.id} />
-        <button className="btn ok" disabled={!me || !!me.banned || me.xp_balance < 1} onClick={openDonation}>🎁 تبرع بالنقاط</button>
+        <button className="btn ok" disabled={!me || !!me.banned || me.xp_balance < 1} onClick={openDonation}><Localized text={"🎁 تبرع بالنقاط"} /></button>
       </div>}</ProfileShowcase>
       {donating && me && <Modal title={`تبرع إلى ${p.display_name || p.username}`} onClose={() => { if (!sending) setDonating(false); }}>
-        <p>رصيدك المتاح <b>{fmtNum(me.xp_balance)}</b> نقطة</p>
-        <label className="f"><span>عدد النقاط</span><input className="input" type="number" min={1} max={Math.min(me.xp_balance, 1000000)} step={1} value={amount} onChange={e => setAmount(e.target.value)} disabled={sending} /></label>
-        <p className="muted">ستُخصم النقاط من رصيدك وتُضاف إلى رصيد العضو. لا يتغير مستوى أي منكما.</p>
+        <p><Localized text={"رصيدك المتاح"} /> <b>{fmtNum(me.xp_balance)}</b> <Localized text={"نقطة"} /></p>
+        <label className="f"><span><Localized text={"عدد النقاط"} /></span><input className="input" type="number" min={1} max={Math.min(me.xp_balance, 1000000)} step={1} value={amount} onChange={e => setAmount(e.target.value)} disabled={sending} /></label>
+        <p className="muted"><Localized text={"ستُخصم النقاط من رصيدك وتُضاف إلى رصيد العضو. لا يتغير مستوى أي منكما."} /></p>
         <button className="btn ok" disabled={sending || !Number.isSafeInteger(Number(amount)) || Number(amount) < 1 || Number(amount) > Math.min(me.xp_balance, 1000000)} onClick={donate}>{sending ? 'جارٍ الإرسال…' : 'تأكيد التبرع'}</button>
       </Modal>}
-      <details className="profile-fold"><summary>🏅 الأوسمة</summary>
-      {p.achievements.length === 0 ? <p className="muted">لا أوسمة بعد.</p> : <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))' }}>{p.achievements.map((a: any) => <div key={a.code} className="card ach"><div className="ic">{a.icon}</div><b>{a.name}</b><p className="muted">{a.description}</p></div>)}</div>}
+      <details className="profile-fold"><summary><Localized text={"🏅 الأوسمة"} /></summary>
+      {p.achievements.length === 0 ? <p className="muted"><Localized text={"لا أوسمة بعد."} /></p> : <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fill,minmax(150px,1fr))' }}>{p.achievements.map((a: any) => <div key={a.code} className="card ach"><div className="ic">{a.icon}</div><b>{a.name}</b><p className="muted">{a.description}</p></div>)}</div>}
       </details>
       {list && <FollowList username={p.username} kind={list} meId={me?.id} onClose={() => setList(null)} onChange={load} />}
     </>

@@ -1,4 +1,5 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 export function PageRefresh(){
@@ -37,9 +38,9 @@ export function PageRefresh(){
    document.removeEventListener('touchend',end);document.removeEventListener('touchcancel',cancel);window.removeEventListener('pageshow',restore);};
  },[path]);
  return <>
-  <button className="topbar-action refresh-action" onClick={refresh} disabled={loading} aria-label="تحديث الصفحة" title="تحديث الصفحة">
+  <LocalizedButton className="topbar-action refresh-action" onClick={refresh} disabled={loading} aria-label="تحديث الصفحة" title="تحديث الصفحة">
    <svg viewBox="0 0 24 24" aria-hidden><path d="M20 7v5h-5 M19 12a7 7 0 1 0-2 5 M20 7l-2 3"/></svg>
-  </button>
+  </LocalizedButton>
   {(pull>0||loading)&&<div className="refresh-indicator" role="status" style={{top:'calc(var(--site-header-height) + '+Math.max(4,pull-25)+'px)'}}>
    <span className={loading?'spinning':''}>↻</span>{loading?'جارٍ التحديث…':pull>=63?'أفلت للتحديث':'اسحب للتحديث'}
   </div>}

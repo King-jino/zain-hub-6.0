@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
@@ -18,14 +20,14 @@ function HomeworkReview({h,done}:{h:Hw;done:()=>void}) {
     catch(e) { toast.err(e instanceof Error?e.message:'تعذر التقييم'); }
   }
   return <div className="card stack"><b>@{h.profiles?.username} — {h.lessons?.title}</b>
-    {h.media?.length ? h.media.map(m=><div className="homework-clip" key={m.position}><b>المقطع {m.position}</b>
-      {m.url ? m.kind==='video'?<video controls playsInline src={m.url} />:<audio controls src={m.url} />:<p className="muted">تعذر تحميل المقطع</p>}</div>) :
+    {h.media?.length ? h.media.map(m=><div className="homework-clip" key={m.position}><b><Localized text={"المقطع"} /> {m.position}</b>
+      {m.url ? m.kind==='video'?<video controls playsInline src={m.url} />:<audio controls src={m.url} />:<p className="muted"><Localized text={"تعذر تحميل المقطع"} /></p>}</div>) :
       h.url && (h.media_kind==='video'?<video controls playsInline src={h.url} style={{width:'100%'}} />:<audio controls src={h.url} style={{width:'100%'}} />)}
-    {h.note && <p className="muted">ملاحظات العضو · {h.note}</p>}
-    <label className="f"><span>التقييم</span><select className="input" value={stars} onChange={e=>setStars(Number(e.target.value))}>
+    {h.note && <p className="muted"><Localized text={"ملاحظات العضو ·"} /> {h.note}</p>}
+    <label className="f"><span><Localized text={"التقييم"} /></span><select className="input" value={stars} onChange={e=>setStars(Number(e.target.value))}>
       {[5,4,3,2,1].map(n=><option key={n} value={n}>{n}/5</option>)}</select></label>
-    <textarea className="input" placeholder="ملاحظتك" value={note} onChange={e=>setNote(e.target.value)} />
-    <div className="row"><button className="btn ok" onClick={()=>send(true)}>قبول</button><button className="btn ghost" onClick={()=>send(false)}>إعادة المحاولة</button></div>
+    <LocalizedTextarea className="input" placeholder="ملاحظتك" value={note} onChange={e=>setNote(e.target.value)} />
+    <div className="row"><button className="btn ok" onClick={()=>send(true)}><Localized text={"قبول"} /></button><button className="btn ghost" onClick={()=>send(false)}><Localized text={"إعادة المحاولة"} /></button></div>
   </div>;
 }
 export default function AdminAcademy() {
@@ -97,33 +99,33 @@ export default function AdminAcademy() {
   const number = (k: 'position' | 'exp' | 'points' | 'duration_minutes', label: string) => <label className="f"><span>{label}</span><input className="input" type="number" min={k==='duration_minutes'?1:0} max={k==='duration_minutes'?1440:undefined} value={f[k]} onChange={(e) => setF({ ...f, [k]: Math.max(k==='duration_minutes'?1:0, Math.floor(Number(e.target.value) || 0)) })} /></label>;
   return (
     <div className="stack">
-      <section className="card stack"><b>📧 إشعارات البريد</b>
+      <section className="card stack"><b><Localized text={"📧 إشعارات البريد"} /></b>
         {missingMail && missingMail.length>0 && <div className="stack">
-          <p className="badge warn">إعداد البريد غير مكتمل. الرسائل المعلقة محفوظة.</p>
-          <p className="muted">أضف المتغيرات التالية في Vercel ثم أعد النشر.</p>
+          <p className="badge warn"><Localized text={"إعداد البريد غير مكتمل. الرسائل المعلقة محفوظة."} /></p>
+          <p className="muted"><Localized text={"أضف المتغيرات التالية في Vercel ثم أعد النشر."} /></p>
           <ul dir="ltr">{missingMail.map(n=><li key={n}>{n}</li>)}</ul>
         </div>}
-        {mailStatus && <p>أُرسل {mailStatus.sent} · معلق {mailStatus.pending} · جارٍ {mailStatus.sending} · فشل {mailStatus.failed}</p>}
-        <button className="btn ghost" onClick={dispatchMail}>إرسال إشعارات البريد المعلقة</button>
+        {mailStatus && <p><Localized text={"أُرسل"} /> {mailStatus.sent} <Localized text={"· معلق"} /> {mailStatus.pending} <Localized text={"· جارٍ"} /> {mailStatus.sending} <Localized text={"· فشل"} /> {mailStatus.failed}</p>}
+        <button className="btn ghost" onClick={dispatchMail}><Localized text={"إرسال إشعارات البريد المعلقة"} /></button>
         {!!mailStatus?.failed && <button className="btn ghost" onClick={async () => {
           try { await rpc('admin_retry_academy_mail'); loadMail(); toast.ok('أُعيدت الرسائل الفاشلة للطابور'); }
           catch { toast.err('تعذرت إعادة المحاولة'); }
-        }}>إعادة محاولة الرسائل الفاشلة</button>}
+        }}><Localized text={"إعادة محاولة الرسائل الفاشلة"} /></button>}
       </section>
       <h2>🎧 واجبات بانتظار التقييم ({pending.length})</h2>
       {pending.map(h => <HomeworkReview key={h.id} h={h} done={load} />)}
-      <section className="card stack"><h2>{f.id ? 'تعديل درس' : 'درس جديد'}</h2>
+      <section className="card stack"><h2>{f.id ? 'تعديل درس' : <Localized text={"درس جديد"} />}</h2>
         {text('track', 'المسار')}{number('position', 'ترتيب الدرس')}{text('title', 'العنوان')}{text('media_url', 'رابط الفيديو أو الصوت (https)')}
         {number('duration_minutes','المدة المقدرة بالدقائق')}
         {area('body', 'الشرح')}{area('task', 'الواجب / النص المطلوب أداؤه')}{number('exp', 'EXP')}{number('points', 'النقاط')}
-        <label className="f"><span>إضافة صورة أو ملف صوتي للدرس</span><input className="input" type="file" accept="image/*,audio/*" disabled={uploading}
+        <label className="f"><span><Localized text={"إضافة صورة أو ملف صوتي للدرس"} /></span><input className="input" type="file" accept="image/*,audio/*" disabled={uploading}
           onChange={e => { void addMedia(e.target.files?.[0]); e.target.value=''; }} /></label>
         {(f.attachments || []).map((a,i) => <div className="row" key={a.path || a.url || i}><span className="grow">{a.label}</span>
-          <button className="btn sm ghost" onClick={() => setF(old => ({...old,attachments:old.attachments?.filter((_,j) => j !== i)}))}>إزالة من الدرس</button></div>)}
-        <label className="row"><input type="checkbox" checked={f.published} onChange={(e) => setF({ ...f, published: e.target.checked })} /> منشور</label>
-        <button className="btn" disabled={uploading} onClick={save}>حفظ</button>{f.id && <button className="btn ghost" onClick={() => setF(blank)}>إلغاء</button>}
+          <button className="btn sm ghost" onClick={() => setF(old => ({...old,attachments:old.attachments?.filter((_,j) => j !== i)}))}><Localized text={"إزالة من الدرس"} /></button></div>)}
+        <label className="row"><input type="checkbox" checked={f.published} onChange={(e) => setF({ ...f, published: e.target.checked })} /> <Localized text={"منشور"} /></label>
+        <button className="btn" disabled={uploading} onClick={save}><Localized text={"حفظ"} /></button>{f.id && <button className="btn ghost" onClick={() => setF(blank)}><Localized text={"إلغاء"} /></button>}
       </section>
-      {lessons.map((l) => <div key={l.id} className="list-row"><span className="grow">{l.track} · {l.position}. {l.title}</span><button className="btn sm ghost" onClick={() => setF(l)}>تعديل</button></div>)}
+      {lessons.map((l) => <div key={l.id} className="list-row"><span className="grow">{l.track} · {l.position}. {l.title}</span><button className="btn sm ghost" onClick={() => setF(l)}><Localized text={"تعديل"} /></button></div>)}
     </div>
   );
 }

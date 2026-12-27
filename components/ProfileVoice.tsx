@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
@@ -85,14 +86,14 @@ export function ProfileVoiceSettings({userId,path,enabled,onSaved}:{userId:strin
    setFile(null);setFormat('');if(remove)setAuto(false);await onSaved();toast.ok('تم حفظ صوت السيرة');
   }catch(e:any){toast.err(e.message||'تعذر حفظ الصوت');}finally{setBusy(false);}
  }
- return <section className="stack"><h3>صوت السيرة الشخصية</h3><p className="muted">سجّل أو ارفع MP3 أو M4A أو WAV أو OGG أو WebM حتى 30 ثانية و3 ميغابايت.</p>
- <div className="row"><button type="button" className="btn ghost" disabled={busy||starting} onClick={()=>void record()}>{recording?'إيقاف التسجيل':'🎙 تسجيل صوت'}</button>
- <label className="btn ghost">رفع ملف صوت<input className="guide-file-input" type="file" accept=".mp3,.m4a,.wav,.ogg,.webm,.aac,audio/*" disabled={busy||recording||starting}
+ return <section className="stack"><h3><Localized text={"صوت السيرة الشخصية"} /></h3><p className="muted"><Localized text={"سجّل أو ارفع MP3 أو M4A أو WAV أو OGG أو WebM حتى 30 ثانية و3 ميغابايت."} /></p>
+ <div className="row"><button type="button" className="btn ghost" disabled={busy||starting} onClick={()=>void record()}>{recording?<Localized text={"إيقاف التسجيل"} />:'🎙 تسجيل صوت'}</button>
+ <label className="btn ghost"><Localized text={"رفع ملف صوت"} /><input className="guide-file-input" type="file" accept=".mp3,.m4a,.wav,.ogg,.webm,.aac,audio/*" disabled={busy||recording||starting}
  onChange={e=>{void choose(e.target.files?.[0]);e.target.value='';}}/></label></div>
  {preview?<audio controls src={preview}/>:path&&<audio controls src={supabase().storage.from('chat').getPublicUrl(path).data.publicUrl}/>}
- <label className="row"><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/> تشغيل تلقائي عند زيارة البروفايل</label>
- <div className="row"><button className="btn" disabled={busy||recording||starting||(!path&&!file)} onClick={()=>void save()}>حفظ الصوت</button>
- {path&&<button className="btn ghost" disabled={busy||recording||starting} onClick={()=>void save(true)}>إزالة الصوت</button>}</div></section>;
+ <label className="row"><input type="checkbox" checked={auto} onChange={e=>setAuto(e.target.checked)}/> <Localized text={"تشغيل تلقائي عند زيارة البروفايل"} /></label>
+ <div className="row"><button className="btn" disabled={busy||recording||starting||(!path&&!file)} onClick={()=>void save()}><Localized text={"حفظ الصوت"} /></button>
+ {path&&<button className="btn ghost" disabled={busy||recording||starting} onClick={()=>void save(true)}><Localized text={"إزالة الصوت"} /></button>}</div></section>;
 }
 export function ProfileVoicePlayer({path,enabled}:{path?:string|null;enabled?:boolean}){
  const audio=useRef<HTMLAudioElement>(null),[blocked,setBlocked]=useState(false);
@@ -101,6 +102,6 @@ export function ProfileVoicePlayer({path,enabled}:{path?:string|null;enabled?:bo
   if(!mute)void a.play().catch(()=>setBlocked(true));return ()=>a.pause();
  },[path,enabled]);
  if(!path)return null;
- return <div className="profile-voice-player"><small>🎙 صوت السيرة</small><audio ref={audio} controls preload="none" src={supabase().storage.from('chat').getPublicUrl(path).data.publicUrl} onPlay={()=>setBlocked(false)}/>
- {blocked&&<small>اضغط تشغيل للاستماع إلى صوت السيرة.</small>}</div>;
+ return <div className="profile-voice-player"><small><Localized text={"🎙 صوت السيرة"} /></small><audio ref={audio} controls preload="none" src={supabase().storage.from('chat').getPublicUrl(path).data.publicUrl} onPlay={()=>setBlocked(false)}/>
+ {blocked&&<small><Localized text={"اضغط تشغيل للاستماع إلى صوت السيرة."} /></small>}</div>;
 }

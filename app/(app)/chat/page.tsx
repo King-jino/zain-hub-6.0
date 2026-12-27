@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { chatDay, sameChatGroup } from '@/lib/chat-groups';
 import Link from 'next/link';
@@ -266,20 +268,20 @@ export default function ChatPage() {
   const pinned=[...messages].reverse().find(m => m.pinned_at && !m.deleted);
   return <div className="cc-chat cc-chat-v5 cc-chat-v65 cc-chat-v91 cc-chat-v92" style={{background}}>
     <ChatActivity />
-    <header className="cc-chat-head"><button className="iconbtn" onClick={() => {
+    <header className="cc-chat-head"><LocalizedButton className="iconbtn" onClick={() => {
       if(window.history.state?.communityRoom) window.history.back();
       else { window.history.replaceState(null,'','/chat'); setRoom(null); }
-    }} aria-label="رجوع"><HubIcon name="back" /></button>
+    }} aria-label="رجوع"><HubIcon name="back" /></LocalizedButton>
       <span className="cc-head-icon" aria-hidden>{room.icon || '💬'}</span>
-      <div className="grow"><b>{room.name}</b><small>● {online} متصل الآن</small></div>
-      <button className="iconbtn" onClick={()=>setPanel('members')} aria-label="أعضاء الغرفة"><HubIcon name="user"/></button>
-      <button className="iconbtn" onClick={() => setPanel('settings')} aria-label="إعدادات الشات"><HubIcon name="settings" /></button>
+      <div className="grow"><b>{room.name}</b><small>● {online} <Localized text={"متصل الآن"} /></small></div>
+      <LocalizedButton className="iconbtn" onClick={()=>setPanel('members')} aria-label="أعضاء الغرفة"><HubIcon name="user"/></LocalizedButton>
+      <LocalizedButton className="iconbtn" onClick={() => setPanel('settings')} aria-label="إعدادات الشات"><HubIcon name="settings" /></LocalizedButton>
     </header>
     {pinned && <button className="cc-pin" onClick={e => openMenu(pinned,e.currentTarget.getBoundingClientRect())}>📌 {pinned.body || 'رسالة مثبتة'}</button>}
     <div ref={box} className="cc-messages" onScroll={e => { const el=e.currentTarget; stick.current=el.scrollHeight-el.scrollTop-el.clientHeight<80;setAtBottom(stick.current); }}>
-      {more && <button className="btn sm ghost cc-older" onClick={older}>رسائل أقدم</button>}
-      {loading && <p className="muted center">جارٍ التحميل…</p>}
-      {!loading && !messages.length && <p className="muted center">ابدأ الحوار في هذه الغرفة.</p>}
+      {more && <button className="btn sm ghost cc-older" onClick={older}><Localized text={"رسائل أقدم"} /></button>}
+      {loading && <p className="muted center"><Localized text={"جارٍ التحميل…"} /></p>}
+      {!loading && !messages.length && <p className="muted center"><Localized text={"ابدأ الحوار في هذه الغرفة."} /></p>}
       {messages.filter(m => !hidden.has(m.id)).map((m,i,filtered) => {
         const s=styles[m.user_id], mine=m.user_id===me?.id, q=m.reply_to ? byId.get(m.reply_to) || quotes[m.reply_to] : null;
         const first=!sameChatGroup(filtered[i-1],m),last=!sameChatGroup(m,filtered[i+1]);
@@ -299,7 +301,7 @@ export default function ChatPage() {
               }).catch(e => toast.err(e.message)); } }}>
             <div className={(mediaOnly?'cc-media-message ':'cc-bubble ')+(m.sticker_id?'sticker-bubble ':'')}
               style={!mediaOnly && s?.premium?bubbleStyle(bubbleCodes[m.user_id]):undefined}>
-              {m.deleted ? <i>تم حذف الرسالة</i> : <>
+              {m.deleted ? <i><Localized text={"تم حذف الرسالة"} /></i> : <>
                 {q && !q.deleted && <span className="cc-quoted">↪ {styles[q.user_id]?.username}: {q.body || 'مرفق'}</span>}
                 {m.sticker_id && stickers[m.sticker_id] && <StickerArt sticker={stickers[m.sticker_id]} />}
                 {m.image_url && isAudio(m.image_url) && <VoiceMessage src={m.image_url} />}
@@ -309,7 +311,7 @@ export default function ChatPage() {
               </>}
             </div>
             </MessageGesture>
-            {(last||reactions.some(r=>r.message_id===m.id))&&<div className="cc-meta">{last&&<span>{time(m.created_at)}</span>}{m.edited_at?<span>معدلة</span>:null}
+            {(last||reactions.some(r=>r.message_id===m.id))&&<div className="cc-meta">{last&&<span>{time(m.created_at)}</span>}{m.edited_at?<span><Localized text={"معدلة"} /></span>:null}
               {EMOJIS.map(em => { const list=reactions.filter(r => r.message_id===m.id && r.emoji===em); return list.length ? <button key={em} className={list.some(r => r.user_id===me?.id)?'reacted':''} onClick={() => action('react_message',{p_id:m.id,p_emoji:em})}>{em} {list.length}</button> : null; })}</div>}
             {!!seen.length && <div className="cc-seen" aria-label="شاهد الرسالة">{seen.slice(0,6).map(x=>
               <span key={x.user_id} title={x.name}><Avatar name={x.name} url={x.avatar_url} size={18}/></span>)}
@@ -319,7 +321,7 @@ export default function ChatPage() {
       })}
     </div>
     {!atBottom&&<button className="cc-jump-latest" onClick={()=>{if(box.current)box.current.scrollTo({top:box.current.scrollHeight,behavior:'smooth'});stick.current=true;setAtBottom(true);}}>↓ آخر الرسائل</button>}
-    {typing.length>0 && <small className="cc-typing">{typing.slice(0,3).join('، ')} يكتب الآن…</small>}
+    {typing.length>0 && <small className="cc-typing">{typing.slice(0,3).join('، ')} <Localized text={"يكتب الآن…"} /></small>}
     {me && <CommunityComposer userId={me.id} text={text} setText={changeText} busy={busy} premium={premium} canMentionAll={canManage && !room.is_direct} mentionRequest={mentionRequest}
       reply={reply ? (styles[reply.user_id]?.username || 'عضو')+': '+(reply.body.slice(0,50)||'مرفق') : null}
       clearReply={() => setReply(null)} send={() => { if(text.trim()) void post().catch(() => {}); }}
@@ -331,47 +333,47 @@ export default function ChatPage() {
       });
     }} />}
     {panel==='saved' && <Modal title="الرسائل المحفوظة في الغرفة" onClose={() => setPanel(null)}>
-      {saved.length===0 && <p className="muted">لا توجد رسائل محفوظة.</p>}
+      {saved.length===0 && <p className="muted"><Localized text={"لا توجد رسائل محفوظة."} /></p>}
       {saved.map(m => <button key={m.id} className="cc-room-card" onClick={e => { setPanel(null); openMenu(m,e.currentTarget.getBoundingClientRect()); }}>
         <span className="grow">{styles[m.user_id]?.username || 'عضو'} · {m.body.slice(0,80) || 'مرفق'}</span></button>)}
     </Modal>}
     {panel==='settings' && <ChatSettings prefs={prefs} onChange={setPrefs} onClose={() => setPanel(null)} onError={toast.err}>
       <div className="row"><button className="btn ghost" onClick={()=>setPanel('members')}>الأعضاء · {online}</button>
-        <button className="btn ghost" onClick={async()=>{try {setSaved(await rpc<Message[]>('saved_chat_messages',{p_room:room.id}));setPanel('saved');}catch(e:any){toast.err(e.message);}}}>المحفوظات</button></div>
+        <button className="btn ghost" onClick={async()=>{try {setSaved(await rpc<Message[]>('saved_chat_messages',{p_room:room.id}));setPanel('saved');}catch(e:any){toast.err(e.message);}}}><Localized text={"المحفوظات"} /></button></div>
     </ChatSettings>}
     {forward && <Modal title="إعادة توجيه الرسالة" onClose={() => setForward(null)}>
-      <p className="muted">اختر غرفة لإرسال نسخة من الرسالة إليها.</p>
+      <p className="muted"><Localized text={"اختر غرفة لإرسال نسخة من الرسالة إليها."} /></p>
       {destinations.map(r => <button className="btn ghost" key={r.id} onClick={async () => {
         if(!window.confirm('إرسال نسخة إلى '+r.name+'؟')) return;
         try { await rpc('forward_chat_message',{p_id:forward.id,p_room:r.id}); toast.ok('تمت إعادة التوجيه'); setForward(null); }
         catch(e:any) { toast.err(e.message); }
       }}>{r.icon} {r.name}</button>)}
-      {!destinations.length && <p className="muted">لا توجد غرف أخرى متاحة.</p>}
+      {!destinations.length && <p className="muted"><Localized text={"لا توجد غرف أخرى متاحة."} /></p>}
     </Modal>}
     {menu && <MessagePopup rect={menuRect} onClose={() => { setMenu(null); setEdit(null); }}>
       <div className="cg-reaction-bar">{EMOJIS.map(em => <button key={em} onClick={() => action('react_message',{p_id:menu.id,p_emoji:em})}>{em}</button>)}</div>
       <div className="cg-actions"><small>{time(menu.created_at)} · {selectedStyle?.username || 'رسالة'}</small>
-      <button className="btn ghost" onClick={() => { setReply(menu); setMenu(null); }}>↪ رد</button>
-      <button className="btn ghost" onClick={() => startForward(menu)}>➤ إعادة توجيه</button>
+      <button className="btn ghost" onClick={() => { setReply(menu); setMenu(null); }}><Localized text={"↪ رد"} /></button>
+      <button className="btn ghost" onClick={() => startForward(menu)}><Localized text={"➤ إعادة توجيه"} /></button>
       <button className="btn ghost" onClick={async () => {
         try { await rpc('hide_chat_message',{p_id:menu.id}); setHidden(old => new Set([...old,menu.id])); setMenu(null); toast.ok('أُخفيت الرسالة لديك'); }
         catch(e:any) { toast.err(e.message); }
-      }}>إخفاء لدي</button>
-      <button className="btn ghost" onClick={async () => { try { const ok=await rpc<boolean>('save_chat_message',{p_id:menu.id}); toast.ok(ok?'تم حفظ الرسالة':'أزيلت من المحفوظات'); setMenu(null); } catch(e: any) { toast.err(e.message); } }}>☆ حفظ الرسالة</button>
-      {!!menu.body && <button className="btn ghost" onClick={async () => { try { await navigator.clipboard.writeText(menu.body); toast.ok('تم النسخ'); setMenu(null); } catch { toast.err('تعذر النسخ'); } }}>نسخ النص</button>}
+      }}><Localized text={"إخفاء لدي"} /></button>
+      <button className="btn ghost" onClick={async () => { try { const ok=await rpc<boolean>('save_chat_message',{p_id:menu.id}); toast.ok(ok?'تم حفظ الرسالة':'أزيلت من المحفوظات'); setMenu(null); } catch(e: any) { toast.err(e.message); } }}><Localized text={"☆ حفظ الرسالة"} /></button>
+      {!!menu.body && <button className="btn ghost" onClick={async () => { try { await navigator.clipboard.writeText(menu.body); toast.ok('تم النسخ'); setMenu(null); } catch { toast.err('تعذر النسخ'); } }}><Localized text={"نسخ النص"} /></button>}
       {menu.user_id!==me?.id && <button className="btn ghost" onClick={() => { setText(t => (t+' @'+(selectedStyle?.username || '')+' ').trimStart().slice(0,500)); setMenu(null); }}>@ منشن</button>}
-      {menu.user_id===me?.id && !!menu.body && !menu.sticker_id && <button className="btn ghost" onClick={() => { setEdit(menu.body); }}>تعديل النص</button>}
-      {canManage && <button className="btn ghost" onClick={() => action('pin_message',{p_id:menu.id})}>📌 تثبيت أو إلغاء التثبيت</button>}
-      {selectedStyle && <Link className="btn ghost" href={'/u/'+selectedStyle.username}>عرض الملف</Link>}
+      {menu.user_id===me?.id && !!menu.body && !menu.sticker_id && <button className="btn ghost" onClick={() => { setEdit(menu.body); }}><Localized text={"تعديل النص"} /></button>}
+      {canManage && <button className="btn ghost" onClick={() => action('pin_message',{p_id:menu.id})}><Localized text={"📌 تثبيت أو إلغاء التثبيت"} /></button>}
+      {selectedStyle && <Link className="btn ghost" href={'/u/'+selectedStyle.username}><Localized text={"عرض الملف"} /></Link>}
       {menu.user_id!==me?.id && <button className="btn ghost" onClick={() => {
         if(window.confirm('سيُرسل محتوى الرسالة المبلّغ عنها إلى الإدارة للمراجعة. متابعة؟')) {
           const reason=window.prompt('سبب البلاغ (اختياري)') || null; void action('report_message',{p_id:menu.id,p_reason:reason});
         }
-      }}>إبلاغ</button>}
-      {(menu.user_id===me?.id || canManage) && <button className="btn danger" onClick={() => action('delete_message',{p_id:menu.id})}>حذف الرسالة</button>}
+      }}><Localized text={"إبلاغ"} /></button>}
+      {(menu.user_id===me?.id || canManage) && <button className="btn danger" onClick={() => action('delete_message',{p_id:menu.id})}><Localized text={"حذف الرسالة"} /></button>}
       {edit!==null && <div className="stack"><textarea className="input" value={edit} maxLength={500} onChange={e => setEdit(e.target.value)} />
-        <button className="btn" onClick={() => { void action('edit_chat_message',{p_id:menu.id,p_body:edit}); setEdit(null); }}>حفظ</button>
-        <button className="btn ghost" onClick={() => setEdit(null)}>إلغاء</button></div>}
+        <button className="btn" onClick={() => { void action('edit_chat_message',{p_id:menu.id,p_body:edit}); setEdit(null); }}><Localized text={"حفظ"} /></button>
+        <button className="btn ghost" onClick={() => setEdit(null)}><Localized text={"إلغاء"} /></button></div>}
       </div>
     </MessagePopup>}
   </div>;

@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { CinemaLiveBadge } from './CinemaLiveBadge';
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -60,45 +62,45 @@ export function CommunityLobby({ openRoom, premium, refreshPremium }: { openRoom
     try { setExpiry(await rpc<string|null>('my_chat_premium')); setPanel('premium'); } catch (e: any) { toast.err(e.message); }
   }
   return <div className="cc-lobby">
-    <div className="row between cc-lobby-title"><h1>المحادثات</h1><small className="muted">نوت الأعضاء</small></div>
+    <div className="row between cc-lobby-title"><h1><Localized text={"المحادثات"} /></h1><small className="muted"><Localized text={"نوت الأعضاء"} /></small></div>
     <section className="cc-notes">
       <button className="cc-note-tile" onClick={() => setPanel('note')}>
         <span className="cc-note-avatar"><Avatar name={me?.display_name || me?.username} url={me?.avatar_url} size={48} /><i>＋</i></span>
         <span className={'cc-note-bubble note-color-'+(notes.find(n => n.user_id===me?.id)?.color || 'blue')+' note-shape-'+(notes.find(n=>n.user_id===me?.id)?.shape||'bubble')}>{notes.find(n => n.user_id===me?.id)?.body || (notes.find(n=>n.user_id===me?.id)?.audio_url?'🎙':'أضف نوت')}</span>
-        <small>نوتك</small></button>
+        <small><Localized text={"نوتك"} /></small></button>
       {notes.filter(n => n.user_id!==me?.id).map(n => <button key={n.user_id} className="cc-note-tile" onClick={() => setViewNote(n)}>
         <span className="cc-note-avatar"><Avatar name={n.profiles?.display_name || n.profiles?.username} url={n.profiles?.avatar_url} size={48} /></span>
         <span className={'cc-note-bubble note-color-'+(n.color || 'blue')+' note-shape-'+(n.shape||'bubble')}>{n.audio_url?'🎙 ':''}{n.body || 'نوت صوتية'}</span><small>{n.profiles?.display_name || n.profiles?.username}</small></button>)}
     </section>
     <div className="cc-lobby-actions">
       <CinemaLiveBadge lobby />
-      <button className="btn ghost" onClick={() => setPanel('bubbles')}><HubIcon name="spark" /> الفقاعات</button>
-      <button className="btn ghost cc-premium-btn" onClick={showPremium}><HubIcon name="spark" /> المميزة</button></div>
-    <div className="row between"><h2>غرف الدردشة</h2><small className="muted">{rooms?.length ?? '…'} غرفة</small></div>
-    <input className="input cc-room-search" type="search" aria-label="البحث في الغرف" placeholder="ابحث عن محادثة أو غرفة" value={query} onChange={e => setQuery(e.target.value)} />
+      <button className="btn ghost" onClick={() => setPanel('bubbles')}><HubIcon name="spark" /> <Localized text={"الفقاعات"} /></button>
+      <button className="btn ghost cc-premium-btn" onClick={showPremium}><HubIcon name="spark" /> <Localized text={"المميزة"} /></button></div>
+    <div className="row between"><h2><Localized text={"غرف الدردشة"} /></h2><small className="muted">{rooms?.length ?? '…'} <Localized text={"غرفة"} /></small></div>
+    <LocalizedInput className="input cc-room-search" type="search" aria-label="البحث في الغرف" placeholder="ابحث عن محادثة أو غرفة" value={query} onChange={e => setQuery(e.target.value)} />
     <div className="cc-room-grid">{rooms?.filter(r => r.id!=='00000000-0000-4000-8000-000000000065' && (r.name+' '+(r.description || '')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).map(r => <button key={r.id} className="cc-room-card" onClick={() => openRoom(r)}>
       <span className="cc-room-icon">{r.icon}</span><span className="grow"><b>{r.name}</b><small>{previews[r.id]||r.description || 'غرفة للدردشة'}</small></span>
       <span className="cc-room-type">{r.visibility==='private' ? '🔒 خاصة' : '🌐 عامة'}</span><span aria-hidden>‹</span>
     </button>)}</div>
-    {rooms?.length===0 && <p className="muted">لا توجد غرف متاحة حالياً.</p>}
-    {archived.length>0 && <section className="stack"><h2>غرفك المخفية</h2>{archived.map(r => <div key={r.id} className="cc-room-card">
+    {rooms?.length===0 && <p className="muted"><Localized text={"لا توجد غرف متاحة حالياً."} /></p>}
+    {archived.length>0 && <section className="stack"><h2><Localized text={"غرفك المخفية"} /></h2>{archived.map(r => <div key={r.id} className="cc-room-card">
       <b className="grow">{r.icon} {r.name}</b><button className="btn sm ghost" disabled={busy} onClick={() => run(async () => {
         await rpc('update_community_room',{p_room:r.id,p_name:r.name,p_description:r.description,p_icon:r.icon,p_active:true}); toast.ok('تم إظهار الغرفة');
-      })}>إظهار</button></div>)}</section>}
+      })}><Localized text={"إظهار"} /></button></div>)}</section>}
     {panel==='note' && me && <ChatNoteEditor userId={me.id} initial={notes.find(n => n.user_id===me.id)} onSaved={() => { void load(); }} onClose={() => setPanel(null)} />}
     {viewNote && <Modal title={viewNote.profiles?.display_name || viewNote.profiles?.username || 'نوت'} onClose={() => setViewNote(null)}>
       <p className={'note-view note-color-'+(viewNote.color || 'blue')}>{viewNote.body || 'نوت صوتية'}</p>
       {viewNote.audio_url && <audio controls src={viewNote.audio_url} />}
-      <Link className="btn ghost" href={'/u/'+encodeURIComponent(viewNote.profiles?.username || '')}>عرض الملف</Link>
+      <Link className="btn ghost" href={'/u/'+encodeURIComponent(viewNote.profiles?.username || '')}><Localized text={"عرض الملف"} /></Link>
     </Modal>}
     {panel==='bubbles' && <Modal title="فقاعات الدردشة" onClose={() => setPanel(null)}><ChatBubbleShop /></Modal>}
     {panel==='premium' && <Modal title="👑 عضوية الدردشة المميزة" onClose={() => setPanel(null)}>
       <p>400 نقطة لكل 30 يوماً. جوائز مضاعفة، خصم 15% في المتجر، محاولة روليت مجانية إضافية يومياً وحظ ذهبي، مع مزايا الدردشة.</p>
-      {expiry && <p className="muted">نهاية الاشتراك المسجلة {fmtDay(expiry)}</p>}
-      <p className="muted">الرصيد الحالي {me?.xp_balance ?? 0} نقطة. التجديد يدوي.</p>
+      {expiry && <p className="muted"><Localized text={"نهاية الاشتراك المسجلة"} /> {fmtDay(expiry)}</p>}
+      <p className="muted"><Localized text={"الرصيد الحالي"} /> {me?.xp_balance ?? 0} <Localized text={"نقطة. التجديد يدوي."} /></p>
       <button className="btn" disabled={busy || (me?.xp_balance || 0)<400} onClick={() => run(async () => {
         await rpc('subscribe_chat_premium'); refreshPremium(); await refresh(); toast.ok('تم تفعيل العضوية لمدة 30 يوماً');
-      })}>اشتراك أو تمديد · 400 ⭐</button>
+      })}><Localized text={"اشتراك أو تمديد · 400 ⭐"} /></button>
     </Modal>}
   </div>;
 }
@@ -131,20 +133,20 @@ export function RoomMembers({ room, onClose, onChanged }: { room: CommunityRoom;
   }
   const canAssign=me?.role==='admin' || me?.id===room.owner_id;
   return <Modal title="أعضاء الغرفة" onClose={onClose}>
-    <div className="cc-tabs"><button className={tab==='online'?'selected':''} onClick={() => setTab('online')}>متصلون الآن ({online.length})</button>
-      <button className={tab==='joined'?'selected':''} onClick={() => setTab('joined')}>المنضمون ({joined.length})</button></div>
+    <div className="cc-tabs"><button className={tab==='online'?'selected':''} onClick={() => setTab('online')}><Localized text={"متصلون الآن ("} />{online.length})</button>
+      <button className={tab==='joined'?'selected':''} onClick={() => setTab('joined')}><Localized text={"المنضمون ("} />{joined.length})</button></div>
     {(tab==='online'?online:joined).map(p => <div className="cc-member-row" key={p.user_id}>
       <Avatar name={p.display_name || p.username} url={p.avatar_url} size={34} />
       <Link className="grow" href={'/u/'+encodeURIComponent(p.username)}><b>{p.display_name || p.username}</b><small>{roomRole(p.role)}</small></Link>
       {manage && p.user_id!==me?.id && p.role!=='admin' && p.role!=='owner' && <div className="cc-member-actions">
-        <button className="btn sm danger" disabled={busy} onClick={() => action(p.user_id,'kick')}>طرد</button>
+        <button className="btn sm danger" disabled={busy} onClick={() => action(p.user_id,'kick')}><Localized text={"طرد"} /></button>
         {canAssign && <button className="btn sm ghost" disabled={busy} onClick={() => action(p.user_id,p.role==='moderator'?'member':'moderator')}>{p.role==='moderator'?'إلغاء الإشراف':'ترقية'}</button>}
       </div>}
     </div>)}
-    {(tab==='online'?online:joined).length===0 && <p className="muted">لا يوجد أعضاء في هذه القائمة.</p>}
-    {manage && <div className="stack"><input className="input" value={username} onChange={e => setUsername(e.target.value)} placeholder="اسم المستخدم لدعوة عضو" />
-      <button className="btn" disabled={busy || !username.trim()} onClick={invite}>دعوة</button></div>}
-    {canAssign && !room.is_direct && <button className="btn ghost" onClick={() => setEditing(v => !v)}>إعدادات الغرفة</button>}
+    {(tab==='online'?online:joined).length===0 && <p className="muted"><Localized text={"لا يوجد أعضاء في هذه القائمة."} /></p>}
+    {manage && <div className="stack"><LocalizedInput className="input" value={username} onChange={e => setUsername(e.target.value)} placeholder="اسم المستخدم لدعوة عضو" />
+      <button className="btn" disabled={busy || !username.trim()} onClick={invite}><Localized text={"دعوة"} /></button></div>}
+    {canAssign && !room.is_direct && <button className="btn ghost" onClick={() => setEditing(v => !v)}><Localized text={"إعدادات الغرفة"} /></button>}
     {editing && <div className="stack">
       <input className="input" value={form.name} maxLength={40} onChange={e => setForm({...form,name:e.target.value})} />
       <input className="input" value={form.description} maxLength={160} onChange={e => setForm({...form,description:e.target.value})} />
@@ -152,12 +154,12 @@ export function RoomMembers({ room, onClose, onChanged }: { room: CommunityRoom;
       <button className="btn" disabled={busy} onClick={async () => {
         setBusy(true); try { await rpc('update_community_room',{p_room:room.id,p_name:form.name,p_description:form.description,p_icon:form.icon,p_active:true}); toast.ok('تم الحفظ'); onChanged(); }
         catch(e: any) { toast.err(e.message); } finally { setBusy(false); }
-      }}>حفظ</button>
+      }}><Localized text={"حفظ"} /></button>
       <button className="btn danger" disabled={busy} onClick={async () => {
         if(!window.confirm('إخفاء الغرفة عن الأعضاء؟')) return;
         try { await rpc('update_community_room',{p_room:room.id,p_name:form.name,p_description:form.description,p_icon:form.icon,p_active:false}); onChanged(); }
         catch(e: any) { toast.err(e.message); }
-      }}>إخفاء الغرفة</button>
+      }}><Localized text={"إخفاء الغرفة"} /></button>
     </div>}
     {!room.is_direct && room.owner_id!==me?.id && me && <button className="btn ghost" disabled={busy} onClick={() => action(me.id,'leave')}>مغادرة قائمة الأعضاء</button>}
   </Modal>;

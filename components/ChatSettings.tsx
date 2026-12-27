@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Modal } from '@/components/Ui';
 
@@ -39,16 +40,16 @@ export function ChatSettings({ prefs, onChange, onClose, onError, children }: { 
   return (
     <Modal title="إعدادات الشات" onClose={onClose}>
       {children}
-      <b>الخلفية</b>
+      <b><Localized text={"الخلفية"} /></b>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
         {Object.entries(BACKGROUNDS).map(([k, v]) => (
           <button key={k} type="button" onClick={() => onChange({ ...prefs, bg: k })} style={{ height: 72, borderRadius: 14, cursor: 'pointer', background: v.css, color: k === 'default' ? 'var(--text)' : '#fff', border: prefs.bg === k ? '2px solid var(--accent)' : '1px solid var(--line)' }}>{v.label}</button>
         ))}
         <label style={{ height: 72, borderRadius: 14, cursor: 'pointer', display: 'grid', placeItems: 'center', border: prefs.bg === 'image' ? '2px solid var(--accent)' : '1px dashed var(--line)' }}>
-          🖼️ من جهازي<input type="file" hidden accept="image/*" onChange={(e) => pick(e.target.files?.[0])} />
+          <Localized text={"🖼️ من جهازي"} /><input type="file" hidden accept="image/*" onChange={(e) => pick(e.target.files?.[0])} />
         </label>
       </div>
-      <b>حجم الخط</b>
+      <b><Localized text={"حجم الخط"} /></b>
       <div className="row">{SIZES.map(([label, n]) => <button key={n} type="button" className={`btn sm grow ${prefs.size === n ? '' : 'ghost'}`} onClick={() => onChange({ ...prefs, size: n })}>{label}</button>)}</div>
     </Modal>
   );

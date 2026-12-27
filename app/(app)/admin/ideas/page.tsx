@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
@@ -19,9 +21,9 @@ function Review({ item, done }: { item:Idea; done:()=>void }) {
     <div className="row">{([['النقاط',points,setPoints],['الخبرة',exp,setExp]] as const).map(([label,value,set]) =>
       <label key={label} className="f"><span>{label}</span><input className="input" type="number" min={0} max={10000} value={value}
         onChange={e => set(Math.max(0,Math.min(10000,Math.floor(Number(e.target.value)||0))))} /></label>)}</div>
-    <textarea className="input" placeholder="رد الإدارة" maxLength={1000} value={response} onChange={e => setResponse(e.target.value)} />
-    <div className="row"><button className="btn ok" disabled={busy} onClick={() => review(true)}>قبول ومنح المكافأة</button>
-      <button className="btn danger" disabled={busy} onClick={() => review(false)}>رفض</button></div>
+    <LocalizedTextarea className="input" placeholder="رد الإدارة" maxLength={1000} value={response} onChange={e => setResponse(e.target.value)} />
+    <div className="row"><button className="btn ok" disabled={busy} onClick={() => review(true)}><Localized text={"قبول ومنح المكافأة"} /></button>
+      <button className="btn danger" disabled={busy} onClick={() => review(false)}><Localized text={"رفض"} /></button></div>
   </div>;
 }
 export default function Page() {
@@ -33,6 +35,6 @@ export default function Page() {
     if (error) toast.err(error.message); else setRows(data as unknown as Idea[]);
   }, [toast]);
   useEffect(() => { void load(); }, [load]);
-  return <div className="stack"><h1>مراجعة الاقتراحات والبلاغات</h1>
-    {rows?.length === 0 && <p>لا توجد إرسالات معلقة.</p>}{rows?.map(i => <Review key={i.id} item={i} done={load} />)}</div>;
+  return <div className="stack"><h1><Localized text={"مراجعة الاقتراحات والبلاغات"} /></h1>
+    {rows?.length === 0 && <p><Localized text={"لا توجد إرسالات معلقة."} /></p>}{rows?.map(i => <Review key={i.id} item={i} done={load} />)}</div>;
 }

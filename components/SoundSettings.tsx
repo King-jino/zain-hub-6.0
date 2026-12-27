@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { SOUND_KINDS, SOUND_LABELS, playHubSound, saveSoundPrefs, soundPrefs, type SoundKind } from '@/lib/ui-sound';
 import { supabase } from '@/lib/supabase/client';
@@ -10,11 +11,11 @@ export function SoundSettings() {
     return ()=>window.removeEventListener('storage',sync); },[]);
   function save(p:typeof prefs) { setPrefs(p); saveSoundPrefs(p); }
   return <div className="stack">
-    <label className="settings-line"><span><b>أصوات التطبيق</b><small>الأزرار والشراء والإنفاق والتنبيهات</small></span>
+    <label className="settings-line"><span><b><Localized text={"أصوات التطبيق"} /></b><small><Localized text={"الأزرار والشراء والإنفاق والتنبيهات"} /></small></span>
       <input type="checkbox" checked={prefs.enabled} onChange={e=>save({...prefs,enabled:e.target.checked})} /></label>
-    <label className="f"><span>مستوى الصوت · {Math.round(prefs.volume*100)}%</span>
+    <label className="f"><span><Localized text={"مستوى الصوت ·"} /> {Math.round(prefs.volume*100)}%</span>
       <input type="range" min={0} max={100} value={Math.round(prefs.volume*100)} onChange={e=>save({...prefs,volume:Number(e.target.value)/100})} /></label>
-    <button className="btn sm ghost" data-sound="off" onClick={()=>playHubSound('click',true)}>تجربة الصوت</button>
+    <button className="btn sm ghost" data-sound="off" onClick={()=>playHubSound('click',true)}><Localized text={"تجربة الصوت"} /></button>
   </div>;
 }
 export function SoundAssetAdmin() {
@@ -47,9 +48,9 @@ export function SoundAssetAdmin() {
     if(error) { toast.err(error.message); return; }
     await load(); window.dispatchEvent(new Event('hub-sound-assets')); toast.ok('أزيل الصوت من الإعدادات');
   }
-  return <section className="card stack"><h2>أصوات التطبيق</h2><p className="muted">ارفع مقطعاً قصيراً لكل نوع. الحجم الأقصى 1 ميغابايت.</p>
+  return <section className="card stack"><h2><Localized text={"أصوات التطبيق"} /></h2><p className="muted"><Localized text={"ارفع مقطعاً قصيراً لكل نوع. الحجم الأقصى 1 ميغابايت."} /></p>
     {SOUND_KINDS.map(kind=><div key={kind} className="settings-line"><b>{SOUND_LABELS[kind]}</b><div className="row">
-      {assets[kind] && <><button className="btn sm ghost" onClick={()=>playHubSound(kind,true)}>▶</button><button className="btn sm ghost" onClick={()=>void remove(kind)}>إزالة</button></>}
+      {assets[kind] && <><button className="btn sm ghost" onClick={()=>playHubSound(kind,true)}>▶</button><button className="btn sm ghost" onClick={()=>void remove(kind)}><Localized text={"إزالة"} /></button></>}
       <label className="btn sm ghost">{busy===kind?'جارٍ الرفع…':assets[kind]?'استبدال':'رفع صوت'}
         <input type="file" hidden accept="audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/webm" disabled={!!busy}
           onChange={e=>{void upload(kind,e.target.files?.[0]);e.target.value='';}} /></label>

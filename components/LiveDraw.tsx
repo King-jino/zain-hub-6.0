@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { useMe } from './Me';
@@ -103,29 +105,29 @@ export function LiveDraw(){
    if(stale.length){setRooms(old=>old.filter(r=>!stale.includes(r.code)));stale.forEach(k=>expires.delete(k));}},5000);
   return ()=>{clearInterval(t);void sb.removeChannel(ch);};
  },[room,id]);
- if(!me)return <p>سجل الدخول للعب.</p>;
- if(!room)return <section className="arcade-panel"><h2>ارسم وخمّن عبر الإنترنت</h2>
- <label><input type="checkbox" checked={advertise} onChange={e=>setAdvertise(e.target.checked)}/> غرفة مفتوحة</label>
- <button className="btn" onClick={()=>enter(true)}>إنشاء غرفة</button>
- <form onSubmit={e=>{e.preventDefault();enter(false);}}><input className="input" value={input} onChange={e=>setInput(e.target.value)} placeholder="رمز الغرفة" maxLength={6}/><button className="btn">انضمام</button></form>
- <h3>الغرف المفتوحة</h3>{rooms.length?rooms.map(r=><button className="btn ghost" key={r.code} onClick={()=>{setInput(r.code);setHost('');setRoom(r.code);setPublicRoom(false);setRound(null);roundRef.current=null;}}>غرفة {r.name} · {r.code}</button>):<p>لا توجد غرف معلنة حالياً.</p>}
+ if(!me)return <p><Localized text={"سجل الدخول للعب."} /></p>;
+ if(!room)return <section className="arcade-panel"><h2><Localized text={"ارسم وخمّن عبر الإنترنت"} /></h2>
+ <label><input type="checkbox" checked={advertise} onChange={e=>setAdvertise(e.target.checked)}/> <Localized text={"غرفة مفتوحة"} /></label>
+ <button className="btn" onClick={()=>enter(true)}><Localized text={"إنشاء غرفة"} /></button>
+ <form onSubmit={e=>{e.preventDefault();enter(false);}}><LocalizedInput className="input" value={input} onChange={e=>setInput(e.target.value)} placeholder="رمز الغرفة" maxLength={6}/><button className="btn"><Localized text={"انضمام"} /></button></form>
+ <h3><Localized text={"الغرف المفتوحة"} /></h3>{rooms.length?rooms.map(r=><button className="btn ghost" key={r.code} onClick={()=>{setInput(r.code);setHost('');setRoom(r.code);setPublicRoom(false);setRound(null);roundRef.current=null;}}><Localized text={"غرفة"} /> {r.name} · {r.code}</button>):<p><Localized text={"لا توجد غرف معلنة حالياً."} /></p>}
  <p>{status}</p></section>;
- return <section className="arcade-panel"><div className="row between"><b>رمز الغرفة {room}</b><small>{status}</small></div>
- <p>اللاعبون {people.length} · {people.map(p=>p.name).join('، ')}</p>
+ return <section className="arcade-panel"><div className="row between"><b><Localized text={"رمز الغرفة"} /> {room}</b><small>{status}</small></div>
+ <p><Localized text={"اللاعبون"} /> {people.length} · {people.map(p=>p.name).join('، ')}</p>
 
- {host===id&&<button className="btn" disabled={people.length<2||people.length>8} onClick={start}>{round?'الجولة التالية':'بدء الجولة'}</button>}
- {round&&<><p>الجولة {round.number} · {Math.max(0,Math.ceil((round.ends-now)/1000))} ثانية · الرسام {people.find(p=>p.id===round.artist)?.name||'لاعب'}</p>
- {round.artist===id&&!round.winner&&<div>{word?<b>الكلمة {word}</b>:<button className="btn" onClick={chooseWord}>اختر كلمة للرسام</button>}</div>}</>}
+ {host===id&&<button className="btn" disabled={people.length<2||people.length>8} onClick={start}>{round?<Localized text={"الجولة التالية"} />:'بدء الجولة'}</button>}
+ {round&&<><p><Localized text={"الجولة"} /> {round.number} · {Math.max(0,Math.ceil((round.ends-now)/1000))} <Localized text={"ثانية · الرسام"} /> {people.find(p=>p.id===round.artist)?.name||'لاعب'}</p>
+ {round.artist===id&&!round.winner&&<div>{word?<b><Localized text={"الكلمة"} /> {word}</b>:<button className="btn" onClick={chooseWord}><Localized text={"اختر كلمة للرسام"} /></button>}</div>}</>}
  <canvas ref={canvas} width={600} height={360} className="arcade-canvas" onPointerDown={e=>stroke(e,true)} onPointerMove={e=>stroke(e,false)}
  onPointerUp={()=>{last.current=null;}} onPointerCancel={()=>{last.current=null;}}/>
  {round?.artist===id&&<div className="row"><input type="color" value={color} onChange={e=>{setColor(e.target.value);setErase(false);}}/>
  <input type="range" min={2} max={30} value={width} onChange={e=>setWidth(+e.target.value)}/>
  <button className="btn ghost" onClick={()=>setErase(!erase)}>{erase?'فرشاة':'ممحاة'}</button>
- <button className="btn ghost" onClick={()=>{resetCanvas();send('clear',{});}}>مسح</button></div>}
+ <button className="btn ghost" onClick={()=>{resetCanvas();send('clear',{});}}><Localized text={"مسح"} /></button></div>}
  <div className="arcade-chat">{chat.map((m,i)=><p key={i}><b>{m.name}</b> · {m.text}</p>)}</div>
- <form onSubmit={e=>{e.preventDefault();sendGuess();}}><input className="input" value={guess} onChange={e=>setGuess(e.target.value)} placeholder="اكتب تخمينك"/><button className="btn">إرسال</button></form>
+ <form onSubmit={e=>{e.preventDefault();sendGuess();}}><LocalizedInput className="input" value={guess} onChange={e=>setGuess(e.target.value)} placeholder="اكتب تخمينك"/><button className="btn"><Localized text={"إرسال"} /></button></form>
  <p>{people.map(p=>p.name+' '+(scores[p.id]||0)).join(' · ')}</p>
- <button className="btn ghost" onClick={()=>{setRoom('');setHost('');setPublicRoom(false);setWord('');wordRef.current='';}}>مغادرة</button>
- <small>النتائج داخل الغرفة فقط. عند مغادرة منشئ الغرفة أنشئ غرفة جديدة.</small>
+ <button className="btn ghost" onClick={()=>{setRoom('');setHost('');setPublicRoom(false);setWord('');wordRef.current='';}}><Localized text={"مغادرة"} /></button>
+ <small><Localized text={"النتائج داخل الغرفة فقط. عند مغادرة منشئ الغرفة أنشئ غرفة جديدة."} /></small>
  </section>;
 }

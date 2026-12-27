@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState } from 'react';
 import { AnimeQuiz } from './AnimeQuiz';
 import { LiveDraw } from './LiveDraw';
@@ -21,11 +23,11 @@ function Rps(){
   const next=[...wins];if(winner>=0)next[winner]++;
   setWins(next);setResult(choices[first]+' مقابل '+choices[n]+' · '+(winner<0?'تعادل':winner===0?'فاز اللاعب الأول':'فاز اللاعب الثاني'));setTurn(2);
  }
- return <section className="arcade-panel"><h2>حجر ورقة مقص</h2><p>مرر الجهاز للاعب التالي دون إظهار الاختيار.</p>
- <p>الأول {wins[0]} · الثاني {wins[1]}</p>
- {wins.some(w=>w>=2)?<><h3>فاز اللاعب {wins[0]>=2?'الأول':'الثاني'} بالمواجهة</h3><button className="btn" onClick={()=>{setWins([0,0]);setTurn(0);setResult('');}}>إعادة اللعب</button></>:
- turn===2?<><p role="status">{result}</p><button className="btn" onClick={()=>{setTurn(0);setResult('');}}>الجولة التالية</button></>:
- <><b>دور اللاعب {turn===0?'الأول':'الثاني'}</b><div className="row">{choices.map((v,i)=><button className="btn" key={v} onClick={()=>pick(i)}>{v}</button>)}</div></>}
+ return <section className="arcade-panel"><h2><Localized text={"حجر ورقة مقص"} /></h2><p><Localized text={"مرر الجهاز للاعب التالي دون إظهار الاختيار."} /></p>
+ <p><Localized text={"الأول"} /> {wins[0]} <Localized text={"· الثاني"} /> {wins[1]}</p>
+ {wins.some(w=>w>=2)?<><h3>فاز اللاعب {wins[0]>=2?<Localized text={"الأول"} />:'الثاني'} بالمواجهة</h3><button className="btn" onClick={()=>{setWins([0,0]);setTurn(0);setResult('');}}><Localized text={"إعادة اللعب"} /></button></>:
+ turn===2?<><p role="status">{result}</p><button className="btn" onClick={()=>{setTurn(0);setResult('');}}><Localized text={"الجولة التالية"} /></button></>:
+ <><b><Localized text={"دور اللاعب"} /> {turn===0?<Localized text={"الأول"} />:'الثاني'}</b><div className="row">{choices.map((v,i)=><button className="btn" key={v} onClick={()=>pick(i)}>{v}</button>)}</div></>}
  </section>;
 }
 const words=['قمر','قطة','كتاب','شجرة','سيارة','بحر','ساعة','منزل','نجمة','قلم','جبل','زهرة'];
@@ -44,17 +46,17 @@ function Draw(){
   ctx.globalCompositeOperation=erase?'destination-out':'source-over';
   if(begin){ctx.beginPath();ctx.moveTo(x,y);}else{ctx.lineTo(x,y);ctx.stroke();}
  }
- return <section className="arcade-panel"><h2>ارسم وخمّن</h2><p>الجولة {round+1} · يرسم لاعب ويخمن الآخر.</p>
+ return <section className="arcade-panel"><h2><Localized text={"ارسم وخمّن"} /></h2><p><Localized text={"الجولة"} /> {round+1} <Localized text={"· يرسم لاعب ويخمن الآخر."} /></p>
  <button className="btn ghost" onClick={()=>setShow(!show)}>{show?'إخفاء الكلمة':'إظهار الكلمة للرسام'}</button>
  {show&&<b>{word}</b>}
  <canvas ref={canvas} width={600} height={360} className="arcade-canvas" onPointerDown={e=>{drawing.current=true;e.currentTarget.setPointerCapture(e.pointerId);move(e,true);}}
  onPointerMove={e=>move(e)} onPointerUp={()=>{drawing.current=false;}} onPointerCancel={()=>{drawing.current=false;}}/>
- <div className="row"><input type="color" value={color} onChange={e=>{setColor(e.target.value);setErase(false);}} aria-label="لون الفرشاة"/>
- <input type="range" min={2} max={30} value={size} onChange={e=>setSize(+e.target.value)} aria-label="حجم الفرشاة"/>
+ <div className="row"><LocalizedInput type="color" value={color} onChange={e=>{setColor(e.target.value);setErase(false);}} aria-label="لون الفرشاة"/>
+ <LocalizedInput type="range" min={2} max={30} value={size} onChange={e=>setSize(+e.target.value)} aria-label="حجم الفرشاة"/>
  <button className="btn ghost" onClick={()=>setErase(!erase)}>{erase?'الفرشاة':'الممحاة'}</button>
- <button className="btn ghost" onClick={clear}>مسح</button></div>
- <form onSubmit={e=>{e.preventDefault();setStatus(answer.trim()===word?'تخمين صحيح!':'حاول مجدداً');}}><input className="input" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="التخمين"/><button className="btn">تحقق</button></form>
- <p role="status">{status}</p><button className="btn" onClick={()=>{setRound(round+1);setShow(false);setAnswer('');setStatus('');clear();}}>جولة جديدة</button>
+ <button className="btn ghost" onClick={clear}><Localized text={"مسح"} /></button></div>
+ <form onSubmit={e=>{e.preventDefault();setStatus(answer.trim()===word?'تخمين صحيح!':'حاول مجدداً');}}><LocalizedInput className="input" value={answer} onChange={e=>setAnswer(e.target.value)} placeholder="التخمين"/><button className="btn"><Localized text={"تحقق"} /></button></form>
+ <p role="status">{status}</p><button className="btn" onClick={()=>{setRound(round+1);setShow(false);setAnswer('');setStatus('');clear();}}><Localized text={"جولة جديدة"} /></button>
  </section>;
 }
 function Mystery(){
@@ -72,20 +74,20 @@ function Mystery(){
   const max=Math.max(...tally),top=tally.map((x,i)=>x===max?i:-1).filter(x=>x>=0);
   setOutcome(top.length===1&&top[0]===killer?'فاز المحققون':'فاز القاتل');setPhase('end');
  }
- return <section className="arcade-panel"><h2>من القاتل؟</h2>
- {phase==='setup'?<><label>عدد اللاعبين <select className="input" value={count} onChange={e=>setCount(+e.target.value)}>{Array.from({length:8},(_,i)=><option key={i}>{i+3}</option>)}</select></label><button className="btn" onClick={start}>ابدأ</button></>:
- phase==='roles'?<><b>مرر الجهاز للاعب {player+1}</b><button className="btn ghost" onClick={()=>setReveal(!reveal)}>{reveal?'إخفاء الدور':'اكشف دوري'}</button>
- {reveal&&<><h3>{player===killer?'القاتل':'محقق'}</h3><button className="btn" onClick={()=>{setReveal(false);if(player+1<count)setPlayer(player+1);else{setPhase('talk');setPlayer(0);}}}>إخفاء والمتابعة</button></>}</>:
- phase==='talk'?<><h3>وقت النقاش {seconds} ثانية</h3><p>ناقشوا هوية القاتل ثم مرروا الجهاز للتصويت.</p><button className="btn" onClick={()=>{setPhase('vote');setPlayer(0);}}>بدء التصويت</button></>:
- phase==='vote'?<><h3>تصويت اللاعب {player+1}</h3><p>اختر مشتبهاً به.</p><div className="row">{Array.from({length:count},(_,i)=><button key={i} className="btn ghost" disabled={i===player} onClick={()=>vote(i)}>اللاعب {i+1}</button>)}</div></>:
- <><h3>{outcome}</h3><p>القاتل كان اللاعب {killer+1}</p><button className="btn" onClick={start}>إعادة اللعب</button></>}
+ return <section className="arcade-panel"><h2><Localized text={"من القاتل؟"} /></h2>
+ {phase==='setup'?<><label><Localized text={"عدد اللاعبين"} /> <select className="input" value={count} onChange={e=>setCount(+e.target.value)}>{Array.from({length:8},(_,i)=><option key={i}>{i+3}</option>)}</select></label><button className="btn" onClick={start}><Localized text={"ابدأ"} /></button></>:
+ phase==='roles'?<><b><Localized text={"مرر الجهاز للاعب"} /> {player+1}</b><button className="btn ghost" onClick={()=>setReveal(!reveal)}>{reveal?'إخفاء الدور':'اكشف دوري'}</button>
+ {reveal&&<><h3>{player===killer?'القاتل':'محقق'}</h3><button className="btn" onClick={()=>{setReveal(false);if(player+1<count)setPlayer(player+1);else{setPhase('talk');setPlayer(0);}}}><Localized text={"إخفاء والمتابعة"} /></button></>}</>:
+ phase==='talk'?<><h3><Localized text={"وقت النقاش"} /> {seconds} <Localized text={"ثانية"} /></h3><p><Localized text={"ناقشوا هوية القاتل ثم مرروا الجهاز للتصويت."} /></p><button className="btn" onClick={()=>{setPhase('vote');setPlayer(0);}}><Localized text={"بدء التصويت"} /></button></>:
+ phase==='vote'?<><h3><Localized text={"تصويت اللاعب"} /> {player+1}</h3><p><Localized text={"اختر مشتبهاً به."} /></p><div className="row">{Array.from({length:count},(_,i)=><button key={i} className="btn ghost" disabled={i===player} onClick={()=>vote(i)}><Localized text={"اللاعب"} /> {i+1}</button>)}</div></>:
+ <><h3>{outcome}</h3><p><Localized text={"القاتل كان اللاعب"} /> {killer+1}</p><button className="btn" onClick={start}><Localized text={"إعادة اللعب"} /></button></>}
  </section>;
 }
 export function Arcade(){
  const [game,setGame]=useState<Game|null>(null);
- return <main className="arcade-page" dir="rtl"><header><small>ZAIN ARCADE</small><h1>قسم الترفيه</h1><p>ألعاب المجتمع والتخمين والمواجهات</p></header>
- {game?<><button className="btn ghost" onClick={()=>setGame(null)}>العودة للألعاب</button>
+ return <main className="arcade-page"><header><small>ZAIN ARCADE</small><h1><Localized text={"قسم الترفيه"} /></h1><p><Localized text={"ألعاب المجتمع والتخمين والمواجهات"} /></p></header>
+ {game?<><button className="btn ghost" onClick={()=>setGame(null)}><Localized text={"العودة للألعاب"} /></button>
  {game==='anime'?<AnimeQuiz/>:game==='rps'?<LiveRps/>:game==='draw'?<LiveDraw/>:<Mystery/>}</>:
- <div className="arcade-cards">{games.map(g=><button key={g.id} className="arcade-panel" onClick={()=>setGame(g.id)}><span>{g.icon}</span><b>{g.name}</b><small>{g.desc}</small></button>)}</div>}
- <small>النتائج داخل اللعبة ولا يتم صرف نقاط الموقع.</small></main>;
+ <div className="arcade-cards">{games.map(g=><button key={g.id} className="arcade-panel" onClick={()=>setGame(g.id)}><span>{g.icon}</span><b><Localized text={g.name}/></b><small><Localized text={g.desc}/></small></button>)}</div>}
+ <small><Localized text={"النتائج داخل اللعبة ولا يتم صرف نقاط الموقع."} /></small></main>;
 }

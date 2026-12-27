@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { FRAMES, fmtDate, rpc } from '@/lib/util';
@@ -55,18 +57,18 @@ export default function StorePage() {
   }
   const owned = new Set(mine.filter((m) => m.status !== 'cancelled').map((m) => `${m.kind}:${m.grant_value}`));
 
-  if(stickerSection)return <div className="stack"><div className="row between"><h1>الملصقات</h1>
-    <Link className="btn sm ghost" href="/store" onClick={()=>setStickerSection(false)}>العودة للمتجر</Link></div><StickerMarket/></div>;
+  if(stickerSection)return <div className="stack"><div className="row between"><h1><Localized text={"الملصقات"} /></h1>
+    <Link className="btn sm ghost" href="/store" onClick={()=>setStickerSection(false)}><Localized text={"العودة للمتجر"} /></Link></div><StickerMarket/></div>;
 
   return (
     <>
-      <div className="page-heading row between"><div><h1>متجر النقاط</h1><p className="muted">تصفح المظاهر والمكافآت وافتح المنتج لمعرفة تفاصيله.</p></div><div className="row">{premium && <span className="premium-mark">خصم 15%</span>}{me && <span className="badge"><span className="xp">رصيدك ⭐ {me.xp_balance}</span></span>}</div></div>
+      <div className="page-heading row between"><div><h1><Localized text={"متجر النقاط"} /></h1><p className="muted"><Localized text={"تصفح المظاهر والمكافآت وافتح المنتج لمعرفة تفاصيله."} /></p></div><div className="row">{premium && <span className="premium-mark"><Localized text={"خصم 15%"} /></span>}{me && <span className="badge"><span className="xp">رصيدك ⭐ {me.xp_balance}</span></span>}</div></div>
       <ShopExpLimits/>
       <CosmeticMarket mode="store" />
       <StickerMarket />
       {!products ? <Skeletons /> : products.length === 0 ? <Empty icon="🛒" title="المتجر فارغ حالياً" hint="ستُضاف المكافآت قريباً" /> : (
-        <section className="stack"><h2>منتجات المتجر</h2>
-          <input className="input" type="search" aria-label="البحث في المنتجات" placeholder="ابحث عن منتج" value={query} onChange={e => setQuery(e.target.value)} />
+        <section className="stack"><h2><Localized text={"منتجات المتجر"} /></h2>
+          <LocalizedInput className="input" type="search" aria-label="البحث في المنتجات" placeholder="ابحث عن منتج" value={query} onChange={e => setQuery(e.target.value)} />
           <div className="market-grid">
           {products.filter(p => (p.name+' '+(p.description || '')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).map((p) => {
             const have = (p.kind === 'title' || p.kind === 'frame') && owned.has(`${p.kind}:${p.grant_value}`);
@@ -78,40 +80,40 @@ export default function StorePage() {
                 {p.image_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img className="cover" src={p.image_url} alt={p.name} loading="lazy" /> : <div className="cover" style={{ display: 'grid', placeItems: 'center', fontSize: '2.6rem' }}>🎁</div>}
                 <h3>{p.name}</h3>
                 {p.kind === 'exp' && <span className="badge blue">⚡ +{p.grant_value} EXP</span>}
-                {p.kind === 'frame' && p.grant_value && <div className="row"><Avatar name={me?.username} url={me?.avatar_url} frame={p.grant_value} size={40} /><span className="muted">معاينة الإطار</span></div>}
+                {p.kind === 'frame' && p.grant_value && <div className="row"><Avatar name={me?.username} url={me?.avatar_url} frame={p.grant_value} size={40} /><span className="muted"><Localized text={"معاينة الإطار"} /></span></div>}
                 <div className="row between"><span className="xp">{premium && price!==p.price && <del className="muted">{p.price} </del>}{price} ⭐</span>{(have || out || poor) && <span className="badge">{have ? 'تملكه' : out ? 'نفدت' : 'الرصيد لا يكفي'}</span>}</div>
               </button>
             );
           })}
-        </div>{query && !products.some(p => (p.name+' '+(p.description || '')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) && <p className="muted">لا توجد منتجات مطابقة.</p>}</section>
+        </div>{query && !products.some(p => (p.name+' '+(p.description || '')).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())) && <p className="muted"><Localized text={"لا توجد منتجات مطابقة."} /></p>}</section>
       )}
-      <section className="stack"><h2>مشترياتي</h2>
-        {mine.length === 0 ? <p className="muted">لم تشترِ شيئاً بعد.</p> : mine.map((m) => (
+      <section className="stack"><h2><Localized text={"مشترياتي"} /></h2>
+        {mine.length === 0 ? <p className="muted"><Localized text={"لم تشترِ شيئاً بعد."} /></p> : mine.map((m) => (
           <div key={m.id} className="list-row">
-            <div className="grow"><b>{m.product_name}</b><br /><span className="muted">{fmtDate(m.created_at)} · {m.price} ⭐</span>{m.admin_note && <p className="muted">ملاحظة الإدارة: {m.admin_note}</p>}</div>
-            <span className={`badge ${m.status === 'fulfilled' ? 'ok' : m.status === 'cancelled' ? 'bad' : 'warn'}`}>{m.status === 'fulfilled' ? 'تم التسليم' : m.status === 'cancelled' ? 'ملغاة' : 'قيد التنفيذ'}</span>
+            <div className="grow"><b>{m.product_name}</b><br /><span className="muted">{fmtDate(m.created_at)} · {m.price} ⭐</span>{m.admin_note && <p className="muted"><Localized text={"ملاحظة الإدارة:"} /> {m.admin_note}</p>}</div>
+            <span className={`badge ${m.status === 'fulfilled' ? 'ok' : m.status === 'cancelled' ? 'bad' : 'warn'}`}>{m.status === 'fulfilled' ? <Localized text={"تم التسليم"} /> : m.status === 'cancelled' ? 'ملغاة' : 'قيد التنفيذ'}</span>
             {(m.kind === 'title' || m.kind === 'frame') && m.status !== 'cancelled' && m.grant_value && (
               (m.kind === 'title' ? me?.equipped_title : me?.equipped_frame) === m.grant_value
-                ? <button className="btn sm ghost" onClick={() => equip(m.kind as any, null)}>إلغاء التفعيل</button>
-                : <button className="btn sm" onClick={() => equip(m.kind as any, m.grant_value)}>تفعيل {m.kind === 'frame' ? `(${FRAMES[m.grant_value] || ''})` : ''}</button>)}
+                ? <button className="btn sm ghost" onClick={() => equip(m.kind as any, null)}><Localized text={"إلغاء التفعيل"} /></button>
+                : <button className="btn sm" onClick={() => equip(m.kind as any, m.grant_value)}><Localized text={"تفعيل"} /> {m.kind === 'frame' ? `(${FRAMES[m.grant_value] || ''})` : ''}</button>)}
           </div>))}
       </section>
       {detail && <Modal title={detail.name} onClose={() => setDetail(null)}>
         {detail.image_url && /* eslint-disable-next-line @next/next/no-img-element */ <img className="market-detail-image" src={detail.image_url} alt={detail.name} />}
         <p className="muted">{detail.description || 'لا يوجد وصف إضافي.'}</p>
-        <div className="row">{premium && <span className="premium-mark">خصم 15%</span>}<span className="xp">
+        <div className="row">{premium && <span className="premium-mark"><Localized text={"خصم 15%"} /></span>}<span className="xp">
           {premium && <del className="muted">{detail.price} </del>}{discounted(detail.price,premium)} ⭐</span></div>
         {detail.kind==='exp' && <ShopExpLimits amount={Number(detail.grant_value)||1}/>}
         {detail.terms && <p className="muted">{detail.terms}</p>}
         <button className="btn" disabled={!me || me.xp_balance < discounted(detail.price,premium) || (detail.stock !== null && detail.stock <= 0) ||
           ((detail.kind === 'title' || detail.kind === 'frame') && owned.has(`${detail.kind}:${detail.grant_value}`))}
-          onClick={() => { setConfirm(detail); setDetail(null); }}>متابعة الشراء</button>
+          onClick={() => { setConfirm(detail); setDetail(null); }}><Localized text={"متابعة الشراء"} /></button>
       </Modal>}
       {confirm && (
         <Modal title="تأكيد الشراء" onClose={() => setConfirm(null)}>
           <p>سيتم خصم <b className="xp">{discounted(confirm.price,premium)} ⭐</b> من رصيدك مقابل «{confirm.name}».</p>
-          {confirm.terms && <div className="card"><b>شروط الاستخدام</b><p className="muted">{confirm.terms}</p></div>}
-          <button className="btn ok" disabled={busy} onClick={buy}>{busy ? 'جارٍ الشراء…' : 'تأكيد الشراء'}</button>
+          {confirm.terms && <div className="card"><b><Localized text={"شروط الاستخدام"} /></b><p className="muted">{confirm.terms}</p></div>}
+          <button className="btn ok" disabled={busy} onClick={buy}>{busy ? 'جارٍ الشراء…' : <Localized text={"تأكيد الشراء"} />}</button>
         </Modal>
       )}
     </>

@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { fmtDate, rpc, uploadTo } from '@/lib/util';
@@ -48,33 +50,33 @@ export default function Page() {
 
   return (
     <>
-      <div className="row between"><h1>🧠 التحديات والمسابقات</h1><button className="btn" onClick={() => setF({ ...blank, options: [...blank.options], active_date: today(), xp: String(settings?.xp.daily_challenge ?? 10) })}>+ تحدٍ جديد</button></div>
+      <div className="row between"><h1><Localized text={"🧠 التحديات والمسابقات"} /></h1><button className="btn" onClick={() => setF({ ...blank, options: [...blank.options], active_date: today(), xp: String(settings?.xp.daily_challenge ?? 10) })}><Localized text={"+ تحدٍ جديد"} /></button></div>
       {!list ? <Skeletons /> : (
-        <div className="table-wrap"><table><thead><tr><th>السؤال</th><th>الفئة</th><th>النقاط</th><th>الموعد</th><th>المحاولات</th><th /></tr></thead>
-          <tbody>{list.map((c) => (<tr key={c.id}><td style={{ whiteSpace: 'normal', minWidth: 220 }}><b>{c.question}</b><br /><span className="muted">{KINDS[c.kind]} · الصحيحة: {c.options[c.challenge_answers?.correct_index ?? 0]}</span></td>
+        <div className="table-wrap"><table><thead><tr><th><Localized text={"السؤال"} /></th><th><Localized text={"الفئة"} /></th><th><Localized text={"النقاط"} /></th><th><Localized text={"الموعد"} /></th><th><Localized text={"المحاولات"} /></th><th /></tr></thead>
+          <tbody>{list.map((c) => (<tr key={c.id}><td style={{ whiteSpace: 'normal', minWidth: 220 }}><b>{c.question}</b><br /><span className="muted">{KINDS[c.kind]} <Localized text={"· الصحيحة:"} /> {c.options[c.challenge_answers?.correct_index ?? 0]}</span></td>
             <td>{c.category === 'daily' ? 'يومي' : 'خاص'}</td><td>{c.xp}</td><td>{c.active_date || (c.ends_at ? fmtDate(c.ends_at) : '—')}</td><td>{c.challenge_attempts?.[0]?.count ?? 0}</td>
-            <td className="row" style={{ flexWrap: 'nowrap' }}><button className="btn sm" onClick={() => openWinners(c)}>الفائزون</button><button className="btn sm ghost" onClick={() => toggle(c)}>{c.active ? 'إيقاف' : 'تفعيل'}</button><button className="btn sm danger" onClick={() => del(c)}>حذف</button></td></tr>))}</tbody></table></div>)}
+            <td className="row" style={{ flexWrap: 'nowrap' }}><button className="btn sm" onClick={() => openWinners(c)}><Localized text={"الفائزون"} /></button><button className="btn sm ghost" onClick={() => toggle(c)}>{c.active ? <Localized text={"إيقاف"} /> : <Localized text={"تفعيل"} />}</button><button className="btn sm danger" onClick={() => del(c)}><Localized text={"حذف"} /></button></td></tr>))}</tbody></table></div>)}
       {f && (
         <Modal title="تحدٍ جديد" onClose={() => setF(null)}>
           <form className="stack" onSubmit={save}>
-            <div className="row"><label className="f grow"><span>الفئة</span><select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value, xp: String(settings?.xp[e.target.value === 'daily' ? 'daily_challenge' : 'special_challenge'] ?? f.xp) })}><option value="daily">تحدي اليوم</option><option value="special">تحدٍ خاص / مسابقة</option></select></label>
-              <label className="f grow"><span>النوع</span><select className="input" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label></div>
-            <label className="f"><span>السؤال</span><textarea className="input" required rows={2} value={f.question} onChange={(e) => setF({ ...f, question: e.target.value })} /></label>
-            <label className="f"><span>صورة/صوت (اختياري)</span><input className="input" dir="ltr" value={f.media_url} onChange={(e) => setF({ ...f, media_url: e.target.value })} placeholder="رابط mp3 أو صورة" /><input type="file" accept="image/*" onChange={(e) => media(e.target.files?.[0])} /></label>
-            <div className="stack"><span className="muted">الخيارات (اختر الصحيح):</span>
+            <div className="row"><label className="f grow"><span><Localized text={"الفئة"} /></span><select className="input" value={f.category} onChange={(e) => setF({ ...f, category: e.target.value, xp: String(settings?.xp[e.target.value === 'daily' ? 'daily_challenge' : 'special_challenge'] ?? f.xp) })}><option value="daily"><Localized text={"تحدي اليوم"} /></option><option value="special"><Localized text={"تحدٍ خاص / مسابقة"} /></option></select></label>
+              <label className="f grow"><span><Localized text={"النوع"} /></span><select className="input" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{Object.entries(KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label></div>
+            <label className="f"><span><Localized text={"السؤال"} /></span><textarea className="input" required rows={2} value={f.question} onChange={(e) => setF({ ...f, question: e.target.value })} /></label>
+            <label className="f"><span><Localized text={"صورة/صوت (اختياري)"} /></span><LocalizedInput className="input" dir="ltr" value={f.media_url} onChange={(e) => setF({ ...f, media_url: e.target.value })} placeholder="رابط mp3 أو صورة" /><input type="file" accept="image/*" onChange={(e) => media(e.target.files?.[0])} /></label>
+            <div className="stack"><span className="muted"><Localized text={"الخيارات (اختر الصحيح):"} /></span>
               {f.options.map((o, i) => <div key={i} className="row"><input type="radio" name="correct" checked={f.correct === i} onChange={() => setF({ ...f, correct: i })} /><input className="input grow" value={o} placeholder={`الخيار ${i + 1}`} onChange={(e) => { const n = [...f.options]; n[i] = e.target.value; setF({ ...f, options: n }); }} /></div>)}
-              {f.options.length < 6 && <button type="button" className="btn sm ghost" onClick={() => setF({ ...f, options: [...f.options, ''] })}>+ خيار</button>}</div>
-            <label className="f"><span>شرح الإجابة (يظهر بعد المحاولة)</span><input className="input" value={f.explanation} onChange={(e) => setF({ ...f, explanation: e.target.value })} /></label>
-            <div className="row"><label className="f grow"><span>النقاط</span><input className="input" type="number" min={0} value={f.xp} onChange={(e) => setF({ ...f, xp: e.target.value })} /></label>
-              {f.category === 'daily' ? <label className="f grow"><span>تاريخ النشر</span><input className="input" type="date" value={f.active_date} onChange={(e) => setF({ ...f, active_date: e.target.value })} /></label>
-                : <label className="f grow"><span>ينتهي في</span><input className="input" type="datetime-local" value={f.ends_at} onChange={(e) => setF({ ...f, ends_at: e.target.value })} /></label>}</div>
-            <button className="btn">نشر</button>
+              {f.options.length < 6 && <button type="button" className="btn sm ghost" onClick={() => setF({ ...f, options: [...f.options, ''] })}><Localized text={"+ خيار"} /></button>}</div>
+            <label className="f"><span><Localized text={"شرح الإجابة (يظهر بعد المحاولة)"} /></span><input className="input" value={f.explanation} onChange={(e) => setF({ ...f, explanation: e.target.value })} /></label>
+            <div className="row"><label className="f grow"><span><Localized text={"النقاط"} /></span><input className="input" type="number" min={0} value={f.xp} onChange={(e) => setF({ ...f, xp: e.target.value })} /></label>
+              {f.category === 'daily' ? <label className="f grow"><span><Localized text={"تاريخ النشر"} /></span><input className="input" type="date" value={f.active_date} onChange={(e) => setF({ ...f, active_date: e.target.value })} /></label>
+                : <label className="f grow"><span><Localized text={"ينتهي في"} /></span><input className="input" type="datetime-local" value={f.ends_at} onChange={(e) => setF({ ...f, ends_at: e.target.value })} /></label>}</div>
+            <button className="btn"><Localized text={"نشر"} /></button>
           </form>
         </Modal>)}
       {winners && (
         <Modal title="المجيبون الصحيحون" onClose={() => setWinners(null)}>
           <p className="muted">اضغط «إعلان فائز» لمنح جائزة المسابقة ({settings?.xp.contest_win} نقطة). تُمنح مرة واحدة لكل مستخدم.</p>
-          {winners.rows.length === 0 ? <p className="muted">لا إجابات صحيحة بعد.</p> : winners.rows.map((r) => <div key={r.user_id} className="row between"><span>{r.profiles?.username}</span><button className="btn sm ok" onClick={() => award(r.user_id)}>إعلان فائز 🏆</button></div>)}
+          {winners.rows.length === 0 ? <p className="muted"><Localized text={"لا إجابات صحيحة بعد."} /></p> : winners.rows.map((r) => <div key={r.user_id} className="row between"><span>{r.profiles?.username}</span><button className="btn sm ok" onClick={() => award(r.user_id)}><Localized text={"إعلان فائز 🏆"} /></button></div>)}
         </Modal>)}
     </>
   );

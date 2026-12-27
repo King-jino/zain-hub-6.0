@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { rpc } from '@/lib/util';
@@ -19,5 +20,5 @@ export function DirectChatPrivacy() {
     const v=e.target.checked; setBusy(true);
     try { await rpc('set_direct_preference',{p_allowed:v}); setAllowed(v); toast.ok('تم حفظ خصوصية المحادثات'); }
     catch(err:any) { toast.err(err.message); } finally { setBusy(false); }
-  }} /> السماح بالمحادثات الخاصة <small className="muted">تستطيع الإدارة التواصل معك</small></label>;
+  }} /> <Localized text={"السماح بالمحادثات الخاصة"} /> <small className="muted"><Localized text={"تستطيع الإدارة التواصل معك"} /></small></label>;
 }

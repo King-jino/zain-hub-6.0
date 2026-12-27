@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { rpc } from '@/lib/util';
 import { useToast } from './Toast';
@@ -30,22 +32,22 @@ export function GuideTourAdmin(){
    toast.ok('تمت إضافة الجولة لـ '+n+' عضو');setConfirm(false);setSelected({});await loadStats();
   }catch(e:any){toast.err(e.message||'تعذر تشغيل الجولة');}finally{setBusy(false);}
  }
- return <section className="card stack" dir="rtl"><h2>تشغيل الجولة التعليمية</h2>
+ return <section className="card stack"><h2><Localized text={"تشغيل الجولة التعليمية"} /></h2>
   <p className="muted">تظهر الجولة مرة واحدة لكل عضو عند دخوله أو أثناء اتصاله. الأعضاء الذين بدأت لديهم الجولة سابقاً لا تعاد دعوتهم.</p>
-  {stats&&<p>بانتظار العرض {stats.pending} · بدأت {stats.started} · اكتملت {stats.completed}</p>}
-  <label className="f"><span>المستهدفون</span><select className="input" value={mode} disabled={busy} onChange={e=>{setMode(e.target.value as 'selected'|'all');setConfirm(false);}}>
-   <option value="selected">أعضاء محددون</option><option value="all">جميع الأعضاء</option></select></label>
+  {stats&&<p><Localized text={"بانتظار العرض"} /> {stats.pending} <Localized text={"· بدأت"} /> {stats.started} <Localized text={"· اكتملت"} /> {stats.completed}</p>}
+  <label className="f"><span><Localized text={"المستهدفون"} /></span><select className="input" value={mode} disabled={busy} onChange={e=>{setMode(e.target.value as 'selected'|'all');setConfirm(false);}}>
+   <option value="selected"><Localized text={"أعضاء محددون"} /></option><option value="all"><Localized text={"جميع الأعضاء"} /></option></select></label>
   {mode==='selected'&&<>
-   <input className="input" placeholder="ابحث باسم العضو أو البريد" value={query} onChange={e=>setQuery(e.target.value)}/>
-   {searching&&<small>جارٍ البحث…</small>}
+   <LocalizedInput className="input" placeholder="ابحث باسم العضو أو البريد" value={query} onChange={e=>setQuery(e.target.value)}/>
+   {searching&&<small><Localized text={"جارٍ البحث…"} /></small>}
    <div className="stack" style={{maxHeight:240,overflowY:'auto'}}>{members.map(m=><label className="row" key={m.id}>
     <input type="checkbox" checked={!!selected[m.id]} onChange={()=>toggle(m)}/> {m.display_name||m.username} · {m.username}</label>)}</div>
-   <small>المحددون {ids.length}</small>
+   <small><Localized text={"المحددون"} /> {ids.length}</small>
    <div className="row">{Object.values(selected).map(m=><button className="btn sm ghost" key={m.id} onClick={()=>toggle(m)}>{m.display_name||m.username} ✕</button>)}</div>
   </>}
-  {!confirm?<button className="btn" disabled={busy||(mode==='selected'&&!ids.length)} onClick={()=>setConfirm(true)}>تشغيل الجولة</button>:
+  {!confirm?<button className="btn" disabled={busy||(mode==='selected'&&!ids.length)} onClick={()=>setConfirm(true)}><Localized text={"تشغيل الجولة"} /></button>:
    <div className="stack"><p>{mode==='all'?'تشغيل الجولة لجميع الأعضاء الحاليين؟':'تشغيل الجولة للأعضاء المحددين؟'}</p>
-    <div className="row"><button className="btn" disabled={busy} onClick={()=>void launch()}>تأكيد التشغيل</button>
-    <button className="btn ghost" disabled={busy} onClick={()=>setConfirm(false)}>إلغاء</button></div></div>}
+    <div className="row"><button className="btn" disabled={busy} onClick={()=>void launch()}><Localized text={"تأكيد التشغيل"} /></button>
+    <button className="btn ghost" disabled={busy} onClick={()=>setConfirm(false)}><Localized text={"إلغاء"} /></button></div></div>}
  </section>;
 }

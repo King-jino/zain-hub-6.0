@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { rpc } from '@/lib/util';
@@ -14,8 +15,8 @@ export function CinemaLiveBadge({lobby=false}:{lobby?:boolean}) {
     void check();const timer=setInterval(()=>void check(),4000);
     return ()=>{active=false;clearInterval(timer);};
   },[me?.id]);
-  if(!live)return lobby?<Link className="btn ghost" href="/cinema">🎬 السينيما</Link>:null;
+  if(!live)return lobby?<Link className="btn ghost" href="/cinema"><Localized text={"🎬 السينيما"} /></Link>:null;
   return <Link href="/cinema" className={'cinema-live-bubble '+(lobby?'in-lobby':'on-home')}>
-    <span className="cinema-live-dot" aria-hidden/> <span>السينيما مباشر</span><span aria-hidden>‹</span>
+    <span className="cinema-live-dot" aria-hidden/> <span><Localized text={"السينيما مباشر"} /></span><span aria-hidden>‹</span>
   </Link>;
 }

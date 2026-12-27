@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { openStudioMicrophone, studioRecorder } from '@/lib/recording';
@@ -56,7 +57,7 @@ export function RichEditor({ value, onChange, label, onInsertAudio }: { value: s
   return <div className="stack"><b>{label}</b><div className="row">
     {([['عريض','**','**'],['مائل','_','_'],['تسطير','__','__'],['عنوان','\n# ','\n'],['قائمة','\n- ','\n']] as const)
       .map(([name,a,b]) => <button key={name} type="button" className="btn sm ghost" onClick={() => wrap(a,b)}>{name}</button>)}
-      {onInsertAudio && <label className="btn sm ghost">إدراج فويس عند المؤشر
+      {onInsertAudio && <label className="btn sm ghost"><Localized text={"إدراج فويس عند المؤشر"} />
         <input hidden type="file" accept="audio/*" disabled={inserting} onChange={async e=>{
           const f=e.target.files?.[0];e.target.value='';if(!f)return;
           await insertFile(f);
@@ -64,7 +65,7 @@ export function RichEditor({ value, onChange, label, onInsertAudio }: { value: s
       {onInsertAudio && <button type="button" className="btn sm ghost" disabled={inserting} onClick={()=>void record()}>
         {recording?'إيقاف وإدراج التسجيل':'🎙 تسجيل فويس'}</button>}
     </div><textarea ref={ref} className="input" rows={6} value={value} onChange={e => onChange(e.target.value)} />
-    <details><summary>معاينة التنسيق</summary><RichText value={value} /></details>
+    <details><summary><Localized text={"معاينة التنسيق"} /></summary><RichText value={value} /></details>
   </div>;
 }
 
@@ -95,7 +96,7 @@ function LessonAttachment({ item: a }: { item: Attachment }) {
     return () => { active = false; };
   }, [a.path]);
   return <div className="stack"><small className="muted">{a.label}</small>
-    {error ? <p>تعذر تحميل الملف</p> : !url ? <p>جارٍ تحميل الملف…</p> :
+    {error ? <p><Localized text={"تعذر تحميل الملف"} /></p> : !url ? <p><Localized text={"جارٍ تحميل الملف…"} /></p> :
       a.type === 'audio' ? <audio controls src={url} style={{ width:'100%' }} /> :
       // eslint-disable-next-line @next/next/no-img-element
       <img src={url} alt={a.label || 'صورة الدرس'} style={{ maxWidth:'100%', maxHeight:420, objectFit:'contain', borderRadius:12 }} />}

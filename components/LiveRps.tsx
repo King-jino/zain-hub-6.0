@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { useMe } from './Me';
@@ -62,18 +64,18 @@ export function LiveRps(){
   readyRef.current=[];setReady([]);setReveals({});
  }
  function create(){const c=Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('');setRoom(c);}
- if(!me)return <p>سجل الدخول للعب.</p>;
- if(!room)return <section className="arcade-panel"><h2>حجر ورقة مقص عبر الإنترنت</h2>
- <button className="btn" onClick={create}>إنشاء مواجهة</button>
+ if(!me)return <p><Localized text={"سجل الدخول للعب."} /></p>;
+ if(!room)return <section className="arcade-panel"><h2><Localized text={"حجر ورقة مقص عبر الإنترنت"} /></h2>
+ <button className="btn" onClick={create}><Localized text={"إنشاء مواجهة"} /></button>
  <form onSubmit={e=>{e.preventDefault();if(/^[A-Z2-9]{6}$/.test(entry.trim().toUpperCase()))setRoom(entry.trim().toUpperCase());}}>
- <input className="input" value={entry} maxLength={6} onChange={e=>setEntry(e.target.value)} placeholder="رمز المواجهة"/><button className="btn">انضمام</button></form></section>;
- return <section className="arcade-panel"><b>رمز المواجهة {room}</b><small>{status}</small>
- <p>{pair.map(p=>p.name+' '+(wins[p.id]||0)).join(' · ')}</p><p>الجولة {round} · جاهزون {ready.length}</p>
- {pair.length<2?<p>بانتظار اللاعب الثاني. أرسل له الرمز.</p>:
- Object.values(wins).some(n=>n>=2)?<><h3>انتهت المواجهة</h3><button className="btn" onClick={()=>{setRoom('');setWins({});setPlayers([]);setRound(1);roundRef.current=1;scored.current=0;setChoice(null);pick.current=null;setReveals({});setReady([]);readyRef.current=[];}}>مواجهة جديدة</button></>:
+ <LocalizedInput className="input" value={entry} maxLength={6} onChange={e=>setEntry(e.target.value)} placeholder="رمز المواجهة"/><button className="btn"><Localized text={"انضمام"} /></button></form></section>;
+ return <section className="arcade-panel"><b><Localized text={"رمز المواجهة"} /> {room}</b><small>{status}</small>
+ <p>{pair.map(p=>p.name+' '+(wins[p.id]||0)).join(' · ')}</p><p><Localized text={"الجولة"} /> {round} <Localized text={"· جاهزون"} /> {ready.length}</p>
+ {pair.length<2?<p><Localized text={"بانتظار اللاعب الثاني. أرسل له الرمز."} /></p>:
+ Object.values(wins).some(n=>n>=2)?<><h3><Localized text={"انتهت المواجهة"} /></h3><button className="btn" onClick={()=>{setRoom('');setWins({});setPlayers([]);setRound(1);roundRef.current=1;scored.current=0;setChoice(null);pick.current=null;setReveals({});setReady([]);readyRef.current=[];}}><Localized text={"مواجهة جديدة"} /></button></>:
  shown?<><p>{pair.map(p=>p.name+' · '+options[reveals[p.id]]).join(' مقابل ')}</p><b>{winner?('فاز '+pair.find(p=>p.id===winner)?.name):'تعادل'}</b>
- <button className="btn" onClick={next}>الجولة التالية</button></>:
+ <button className="btn" onClick={next}><Localized text={"الجولة التالية"} /></button></>:
  <div className="row">{options.map((o,i)=><button className="btn" key={o} disabled={choice!==null} onClick={()=>choose(i)}>{o}</button>)}</div>}
- <button className="btn ghost" onClick={()=>{setRoom('');setPlayers([]);setWins({});setRound(1);roundRef.current=1;scored.current=0;setChoice(null);pick.current=null;setReveals({});setReady([]);readyRef.current=[];}}>مغادرة</button>
+ <button className="btn ghost" onClick={()=>{setRoom('');setPlayers([]);setWins({});setRound(1);roundRef.current=1;scored.current=0;setChoice(null);pick.current=null;setReveals({});setReady([]);readyRef.current=[];}}><Localized text={"مغادرة"} /></button>
  </section>;
 }

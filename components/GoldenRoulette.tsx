@@ -1,4 +1,5 @@
 'use client';
+import { useI18n } from '@/lib/i18n';
 import { useState } from 'react';
 import { rpc } from '@/lib/util';
 import { Modal } from './Ui';
@@ -7,6 +8,7 @@ const points=[500,1000,2500,5000,8000,12000,16000,20000];
 const exp=[1000,1500,2000,3000,4500,6000,8000,10000];
 export function GoldenRoulette({days,onClose,onWon}:{days:number;onClose:()=>void;onWon:()=>void}){
  const toast=useToast();
+ const {lang,t}=useI18n();
  const [busy,setBusy]=useState(false),[rotation,setRotation]=useState(0),[result,setResult]=useState<{points:number;exp:number}|null>(null);
  async function spin(){
   if(busy||result)return;setBusy(true);
@@ -17,8 +19,8 @@ export function GoldenRoulette({days,onClose,onWon}:{days:number;onClose:()=>voi
    setTimeout(()=>{setResult(r);setBusy(false);onWon();},5100);
   }catch(e:any){toast.err(e.message);setBusy(false);}
  }
- return <Modal title="الروليت الذهبية" onClose={()=>{if(!busy)onClose();}}>
-  <p>جوائز أسطورية من 500 نقطة و1000 خبرة إلى 20000 نقطة و10000 خبرة.</p>
+ return <Modal title={t("الروليت الذهبية")} onClose={()=>{if(!busy)onClose();}}>
+  <p>{lang==='en'?'Legendary rewards range from 500 points and 1,000 EXP to 20,000 points and 10,000 EXP.':'جوائز أسطورية من 500 نقطة و1000 خبرة إلى 20000 نقطة و10000 خبرة.'}</p>
   <div className="gold-wheel-wrap"><span className="gold-pointer">▼</span>
    <svg viewBox="0 0 300 300" className="gold-wheel" style={{transform:'rotate('+rotation+'deg)'}}>
     {points.map((p,i)=>{const a=(i*45-90)*Math.PI/180,b=((i+1)*45-90)*Math.PI/180;
@@ -30,7 +32,7 @@ export function GoldenRoulette({days,onClose,onWon}:{days:number;onClose:()=>voi
     <circle cx="150" cy="150" r="23" fill="#68410d" stroke="#ffe3a0" strokeWidth="4"/>
    </svg>
   </div>
-  <button className="btn" disabled={days<7||busy||!!result} onClick={()=>void spin()}>{busy?'تدور العجلة…':'لف الروليت الذهبية'}</button>
-  {result&&<p role="status">✦ مبروك! {result.points} نقطة و{result.exp} خبرة</p>}
+  <button className="btn" disabled={days<7||busy||!!result} onClick={()=>void spin()}>{busy?(lang==='en'?'Spinning…':'تدور العجلة…'):t('لف الروليت الذهبية')}</button>
+  {result&&<p role="status">{lang==='en'?`✦ Congratulations! ${result.points} points and ${result.exp} EXP`:`✦ مبروك! ${result.points} نقطة و${result.exp} خبرة`}</p>}
  </Modal>;
 }

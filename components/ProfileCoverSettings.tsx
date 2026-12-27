@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
@@ -39,13 +40,13 @@ export function ProfileCoverSettings({userId,initialPath,initialBlur,onSaved}:{
     } catch(e:any){toast.err(e.message||'تعذر حفظ الخلفية');} finally{setBusy(false);}
   }
   return <div className="stack cover-settings">
-    <div className="cover-preview">{url?<img src={url} alt="معاينة الخلفية" style={{filter:'blur('+blur+'px)'}}/>:<span>الخلفية الافتراضية</span>}</div>
-    <label className="btn ghost">اختيار صورة من المعرض<input hidden type="file" accept="image/jpeg,image/png,image/webp"
+    <div className="cover-preview">{url?<img src={url} alt="معاينة الخلفية" style={{filter:'blur('+blur+'px)'}}/>:<span><Localized text={"الخلفية الافتراضية"} /></span>}</div>
+    <label className="btn ghost"><Localized text={"اختيار صورة من المعرض"} /><input hidden type="file" accept="image/jpeg,image/png,image/webp"
       onChange={e=>{choose(e.target.files?.[0]);e.target.value='';}}/></label>
     <label className="f"><span>ضبابية الخلفية · {blur} px</span><input type="range" min={0} max={24} step={1} value={blur}
       onChange={e=>setBlur(Number(e.target.value))}/></label>
-    <div className="row"><button className="btn" disabled={busy} onClick={()=>void save()}>حفظ الخلفية</button>
-      <button className="btn ghost" disabled={busy} onClick={()=>{setFile(null);setPath(null);setBlur(0);}}>استعادة الافتراضي</button></div>
-    <small className="muted">اضغط حفظ لتطبيق التغييرات على ملفك.</small>
+    <div className="row"><button className="btn" disabled={busy} onClick={()=>void save()}><Localized text={"حفظ الخلفية"} /></button>
+      <button className="btn ghost" disabled={busy} onClick={()=>{setFile(null);setPath(null);setBlur(0);}}><Localized text={"استعادة الافتراضي"} /></button></div>
+    <small className="muted"><Localized text={"اضغط حفظ لتطبيق التغييرات على ملفك."} /></small>
   </div>;
 }

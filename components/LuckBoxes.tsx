@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
@@ -17,12 +18,12 @@ export function LuckBoxes(){
    setTimeout(()=>{setResult(r);setBusy(false);void refresh();},1200);
   }catch(e:any){setBusy(false);toast.err(e.message);}
  }
- return <section className="arcade-panel"><h2>🎁 صناديق الحظ</h2>
+ return <section className="arcade-panel"><h2><Localized text={"🎁 صناديق الحظ"} /></h2>
  <div className={'luck-box-art '+(busy?'opening':'')} aria-hidden>🎁</div>
- <p>افتح صندوقاً واحصل على جائزة من الجوائز التي تحددها الإدارة. تظهر التكلفة قبل الفتح.</p>
- {config&&<p className="badge">التكلفة {config.cost} ⭐ · الحد اليومي {config.daily}</p>}
- {config&&<details><summary>الجوائز المحتملة</summary>{config.prizes.map((p,i)=><p key={i}>{p.label} · وزن {p.weight}</p>)}</details>}
- <button className="btn" disabled={busy||!me||!config||me.xp_balance<config.cost} onClick={()=>void open()}>{busy?'جارٍ فتح الصندوق…':'فتح صندوق'}</button>
- {result&&<p role="status">🎉 {result.label} · {result.xp} نقطة · المتبقي اليوم {result.left}</p>}
+ <p><Localized text={"افتح صندوقاً واحصل على جائزة من الجوائز التي تحددها الإدارة. تظهر التكلفة قبل الفتح."} /></p>
+ {config&&<p className="badge"><Localized text={"التكلفة"} /> {config.cost} <Localized text={"⭐ · الحد اليومي"} /> {config.daily}</p>}
+ {config&&<details><summary><Localized text={"الجوائز المحتملة"} /></summary>{config.prizes.map((p,i)=><p key={i}>{p.label} <Localized text={"· وزن"} /> {p.weight}</p>)}</details>}
+ <button className="btn" disabled={busy||!me||!config||me.xp_balance<config.cost} onClick={()=>void open()}>{busy?'جارٍ فتح الصندوق…':<Localized text={"فتح صندوق"} />}</button>
+ {result&&<p role="status">🎉 {result.label} · {result.xp} <Localized text={"نقطة · المتبقي اليوم"} /> {result.left}</p>}
  </section>;
 }

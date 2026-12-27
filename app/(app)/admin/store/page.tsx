@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { FRAMES, fmtDate, uploadTo } from '@/lib/util';
@@ -52,34 +54,34 @@ export default function Page() {
 
   return (
     <>
-      <div className="row between"><h1>🛍️ إدارة المتجر</h1><button className="btn" onClick={() => setF({ ...blank })}>+ منتج جديد</button></div>
+      <div className="row between"><h1><Localized text={"🛍️ إدارة المتجر"} /></h1><button className="btn" onClick={() => setF({ ...blank })}><Localized text={"+ منتج جديد"} /></button></div>
       <CosmeticMarket mode="admin" />
       {!items ? <Skeletons /> : (
-        <div className="table-wrap"><table><thead><tr><th>المنتج</th><th>النوع</th><th>السعر</th><th>الكمية</th><th>الحالة</th><th /></tr></thead>
+        <div className="table-wrap"><table><thead><tr><th><Localized text={"المنتج"} /></th><th><Localized text={"النوع"} /></th><th><Localized text={"السعر"} /></th><th><Localized text={"الكمية"} /></th><th><Localized text={"الحالة"} /></th><th /></tr></thead>
           <tbody>{items.map((p) => (<tr key={p.id}><td><b>{p.name}</b></td><td>{p.kind === 'item' ? 'مكافأة' : p.kind === 'exp' ? `+${p.grant_value} EXP` : p.kind === 'title' ? `لقب: ${p.grant_value}` : `إطار: ${FRAMES[p.grant_value] || p.grant_value}`}</td><td>{p.price}</td><td>{p.stock ?? '∞'}</td>
             <td><span className={`badge ${p.active ? 'ok' : 'warn'}`}>{p.active ? 'مفعّل' : 'معطّل'}</span></td>
-            <td className="row" style={{ flexWrap: 'nowrap' }}><button className="btn sm ghost" onClick={() => setF({ ...blank, ...p, price: String(p.price), stock: p.stock ?? '', per_user_limit: p.per_user_limit ?? '', description: p.description || '', image_url: p.image_url || '', terms: p.terms || '', grant_value: p.grant_value || '' })}>تعديل</button>
-              <button className="btn sm ghost" onClick={() => toggle(p)}>{p.active ? 'تعطيل' : 'تفعيل'}</button><button className="btn sm danger" onClick={() => del(p)}>حذف</button></td></tr>))}</tbody></table></div>)}
-      <h2>طلبات الشراء</h2>
-      <div className="table-wrap"><table><thead><tr><th>المستخدم</th><th>المنتج</th><th>السعر</th><th>التاريخ</th><th>الحالة</th><th /></tr></thead>
-        <tbody>{orders.map((o) => (<tr key={o.id}><td>{o.profiles?.username}</td><td>{o.product_name}</td><td>{o.price}</td><td>{fmtDate(o.created_at)}</td><td>{o.status === 'pending' ? 'قيد التنفيذ' : o.status === 'fulfilled' ? 'تم التسليم' : 'ملغاة'}</td>
-          <td className="row" style={{ flexWrap: 'nowrap' }}>{o.status === 'pending' && <><button className="btn sm ok" onClick={() => order(o, 'fulfilled')}>تم التسليم</button><button className="btn sm danger" onClick={() => order(o, 'cancelled')}>إلغاء</button></>}</td></tr>))}</tbody></table></div>
+            <td className="row" style={{ flexWrap: 'nowrap' }}><button className="btn sm ghost" onClick={() => setF({ ...blank, ...p, price: String(p.price), stock: p.stock ?? '', per_user_limit: p.per_user_limit ?? '', description: p.description || '', image_url: p.image_url || '', terms: p.terms || '', grant_value: p.grant_value || '' })}><Localized text={"تعديل"} /></button>
+              <button className="btn sm ghost" onClick={() => toggle(p)}>{p.active ? 'تعطيل' : <Localized text={"تفعيل"} />}</button><button className="btn sm danger" onClick={() => del(p)}><Localized text={"حذف"} /></button></td></tr>))}</tbody></table></div>)}
+      <h2><Localized text={"طلبات الشراء"} /></h2>
+      <div className="table-wrap"><table><thead><tr><th><Localized text={"المستخدم"} /></th><th><Localized text={"المنتج"} /></th><th><Localized text={"السعر"} /></th><th><Localized text={"التاريخ"} /></th><th><Localized text={"الحالة"} /></th><th /></tr></thead>
+        <tbody>{orders.map((o) => (<tr key={o.id}><td>{o.profiles?.username}</td><td>{o.product_name}</td><td>{o.price}</td><td>{fmtDate(o.created_at)}</td><td>{o.status === 'pending' ? 'قيد التنفيذ' : o.status === 'fulfilled' ? <Localized text={"تم التسليم"} /> : 'ملغاة'}</td>
+          <td className="row" style={{ flexWrap: 'nowrap' }}>{o.status === 'pending' && <><button className="btn sm ok" onClick={() => order(o, 'fulfilled')}><Localized text={"تم التسليم"} /></button><button className="btn sm danger" onClick={() => order(o, 'cancelled')}><Localized text={"إلغاء"} /></button></>}</td></tr>))}</tbody></table></div>
       {f && (
         <Modal title={f.id ? 'تعديل منتج' : 'منتج جديد'} onClose={() => setF(null)}>
           <form className="stack" onSubmit={save}>
-            <label className="f"><span>الاسم</span><input className="input" required value={f.name} onChange={set('name')} /></label>
-            <label className="f"><span>الوصف</span><textarea className="input" rows={2} value={f.description} onChange={set('description')} /></label>
-            <label className="f"><span>الصورة</span><input className="input" dir="ltr" value={f.image_url} onChange={set('image_url')} placeholder="رابط أو ارفع ملفاً" /><input type="file" accept="image/*" onChange={(e) => img(e.target.files?.[0])} /></label>
-            <div className="row"><label className="f grow"><span>السعر بالنقاط</span><input className="input" type="number" min={0} required value={f.price} onChange={set('price')} /></label>
-              <label className="f grow"><span>الكمية (فارغ = غير محدود)</span><input className="input" type="number" min={0} value={f.stock} onChange={set('stock')} /></label></div>
-            <div className="row"><label className="f grow"><span>النوع</span><select className="input" value={f.kind} onChange={set('kind')}><option value="item">مكافأة تُسلَّم يدوياً</option><option value="title">لقب</option><option value="frame">إطار صورة</option><option value="exp">حزمة EXP</option></select></label>
-              <label className="f grow"><span>حد الشراء لكل مستخدم</span><input className="input" type="number" min={1} value={f.per_user_limit} onChange={set('per_user_limit')} /></label></div>
-            {f.kind === 'exp' && <label className="f"><span>مقدار EXP</span><input className="input" type="number" min={1} value={f.grant_value} onChange={set('grant_value')} /></label>}
-            {f.kind === 'title' && <label className="f"><span>نص اللقب</span><input className="input" value={f.grant_value} onChange={set('grant_value')} /></label>}
-            {f.kind === 'frame' && <label className="f"><span>الإطار</span><select className="input" value={f.grant_value} onChange={set('grant_value')}><option value="">اختر</option>{Object.entries(FRAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>}
-            <label className="f"><span>شروط الاستخدام</span><textarea className="input" rows={2} value={f.terms} onChange={set('terms')} /></label>
-            <label className="row"><input type="checkbox" checked={f.active} onChange={set('active')} /> مفعّل في المتجر</label>
-            <button className="btn">حفظ</button>
+            <label className="f"><span><Localized text={"الاسم"} /></span><input className="input" required value={f.name} onChange={set('name')} /></label>
+            <label className="f"><span><Localized text={"الوصف"} /></span><textarea className="input" rows={2} value={f.description} onChange={set('description')} /></label>
+            <label className="f"><span><Localized text={"الصورة"} /></span><LocalizedInput className="input" dir="ltr" value={f.image_url} onChange={set('image_url')} placeholder="رابط أو ارفع ملفاً" /><input type="file" accept="image/*" onChange={(e) => img(e.target.files?.[0])} /></label>
+            <div className="row"><label className="f grow"><span><Localized text={"السعر بالنقاط"} /></span><input className="input" type="number" min={0} required value={f.price} onChange={set('price')} /></label>
+              <label className="f grow"><span><Localized text={"الكمية (فارغ = غير محدود)"} /></span><input className="input" type="number" min={0} value={f.stock} onChange={set('stock')} /></label></div>
+            <div className="row"><label className="f grow"><span><Localized text={"النوع"} /></span><select className="input" value={f.kind} onChange={set('kind')}><option value="item"><Localized text={"مكافأة تُسلَّم يدوياً"} /></option><option value="title"><Localized text={"لقب"} /></option><option value="frame"><Localized text={"إطار صورة"} /></option><option value="exp"><Localized text={"حزمة EXP"} /></option></select></label>
+              <label className="f grow"><span><Localized text={"حد الشراء لكل مستخدم"} /></span><input className="input" type="number" min={1} value={f.per_user_limit} onChange={set('per_user_limit')} /></label></div>
+            {f.kind === 'exp' && <label className="f"><span><Localized text={"مقدار EXP"} /></span><input className="input" type="number" min={1} value={f.grant_value} onChange={set('grant_value')} /></label>}
+            {f.kind === 'title' && <label className="f"><span><Localized text={"نص اللقب"} /></span><input className="input" value={f.grant_value} onChange={set('grant_value')} /></label>}
+            {f.kind === 'frame' && <label className="f"><span><Localized text={"الإطار"} /></span><select className="input" value={f.grant_value} onChange={set('grant_value')}><option value=""><Localized text={"اختر"} /></option>{Object.entries(FRAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>}
+            <label className="f"><span><Localized text={"شروط الاستخدام"} /></span><textarea className="input" rows={2} value={f.terms} onChange={set('terms')} /></label>
+            <label className="row"><input type="checkbox" checked={f.active} onChange={set('active')} /> <Localized text={"مفعّل في المتجر"} /></label>
+            <button className="btn"><Localized text={"حفظ"} /></button>
           </form>
         </Modal>)}
     </>

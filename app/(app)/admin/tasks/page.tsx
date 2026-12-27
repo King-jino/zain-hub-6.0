@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { useToast } from '@/components/Toast';
@@ -18,18 +19,18 @@ export default function Page() {
     if(error) return toast.err(error.message);
     toast.ok('تم حفظ المهمة'); setF(blank); void load();
   }
-  return <div className="stack"><h1>إدارة مهام الموقع</h1><section className="card stack">
-    <h2>{rows.some(r=>r.code===f.code)?'تعديل مهمة':'مهمة جديدة'}</h2>
-    <label className="f"><span>الرمز الفريد بأحرف إنجليزية</span><input className="input" dir="ltr" value={f.code} onChange={e=>setF({...f,code:e.target.value})} /></label>
-    <label className="f"><span>العنوان</span><input className="input" value={f.title} onChange={e=>setF({...f,title:e.target.value})} /></label>
-    <label className="f"><span>الوصف</span><textarea className="input" value={f.description} onChange={e=>setF({...f,description:e.target.value})} /></label>
-    <label className="f"><span>النشاط</span><select className="input" value={f.metric} onChange={e=>setF({...f,metric:e.target.value})}>
+  return <div className="stack"><h1><Localized text={"إدارة مهام الموقع"} /></h1><section className="card stack">
+    <h2>{rows.some(r=>r.code===f.code)?'تعديل مهمة':<Localized text={"مهمة جديدة"} />}</h2>
+    <label className="f"><span><Localized text={"الرمز الفريد بأحرف إنجليزية"} /></span><input className="input" dir="ltr" value={f.code} onChange={e=>setF({...f,code:e.target.value})} /></label>
+    <label className="f"><span><Localized text={"العنوان"} /></span><input className="input" value={f.title} onChange={e=>setF({...f,title:e.target.value})} /></label>
+    <label className="f"><span><Localized text={"الوصف"} /></span><textarea className="input" value={f.description} onChange={e=>setF({...f,description:e.target.value})} /></label>
+    <label className="f"><span><Localized text={"النشاط"} /></span><select className="input" value={f.metric} onChange={e=>setF({...f,metric:e.target.value})}>
       {Object.entries(metrics).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label>
-    {(['target','points','exp'] as const).map(k=><label className="f" key={k}><span>{k==='target'?'الهدف':k==='points'?'النقاط':'الخبرة'}</span>
+    {(['target','points','exp'] as const).map(k=><label className="f" key={k}><span>{k==='target'?'الهدف':k==='points'?<Localized text={"النقاط"} />:'الخبرة'}</span>
       <input className="input" type="number" min={k==='target'?1:0} max={k==='target'?100000:10000} value={f[k]}
         onChange={e=>setF({...f,[k]:Math.max(k==='target'?1:0,Math.min(k==='target'?100000:10000,Math.floor(Number(e.target.value)||0)))})} /></label>)}
-    <label><input type="checkbox" checked={f.active} onChange={e=>setF({...f,active:e.target.checked})} /> مفعلة</label>
-    <button className="btn" onClick={save}>حفظ</button><button className="btn ghost" onClick={()=>setF(blank)}>مهمة جديدة</button>
-  </section>{rows.map(r=><div className="list-row" key={r.code}><span className="grow">{r.title} · {r.active?'مفعلة':'موقفة'}</span>
-    <button className="btn sm ghost" onClick={()=>setF(r)}>تعديل</button></div>)}</div>;
+    <label><input type="checkbox" checked={f.active} onChange={e=>setF({...f,active:e.target.checked})} /> <Localized text={"مفعلة"} /></label>
+    <button className="btn" onClick={save}><Localized text={"حفظ"} /></button><button className="btn ghost" onClick={()=>setF(blank)}><Localized text={"مهمة جديدة"} /></button>
+  </section>{rows.map(r=><div className="list-row" key={r.code}><span className="grow">{r.title} · {r.active?<Localized text={"مفعلة"} />:'موقفة'}</span>
+    <button className="btn sm ghost" onClick={()=>setF(r)}><Localized text={"تعديل"} /></button></div>)}</div>;
 }

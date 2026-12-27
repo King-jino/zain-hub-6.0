@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { useToast } from './Toast';
@@ -25,13 +26,13 @@ export function LevelAudioAdmin(){
    await save(path);setUrl(supabase().storage.from('ui-sounds').getPublicUrl(path).data.publicUrl);toast.ok('تم حفظ صوت التهنئة');
   }catch(e:any){toast.err(e.message);}finally{setBusy(false);}
  }
- return <section className="card stack"><h2>أصوات ترقية المستوى</h2>
-  <p className="muted">اختر صوتاً عاماً أو صوتاً خاصاً بفئة مستويات. يعمل الصوت العام عند غياب صوت الفئة.</p>
+ return <section className="card stack"><h2><Localized text={"أصوات ترقية المستوى"} /></h2>
+  <p className="muted"><Localized text={"اختر صوتاً عاماً أو صوتاً خاصاً بفئة مستويات. يعمل الصوت العام عند غياب صوت الفئة."} /></p>
   <select className="input" value={tier} disabled={busy} onChange={e=>setTier(e.target.value)}>
-   <option value="">الصوت العام</option>{Array.from({length:20},(_,i)=><option key={i} value={String(i)}>المستويات {i*5+1} إلى {i*5+5}</option>)}</select>
+   <option value=""><Localized text={"الصوت العام"} /></option>{Array.from({length:20},(_,i)=><option key={i} value={String(i)}><Localized text={"المستويات"} /> {i*5+1} <Localized text={"إلى"} /> {i*5+5}</option>)}</select>
   {url&&<audio controls src={url}/>}
-  <label className="btn">رفع أو استبدال الصوت<input className="guide-file-input" type="file" accept="audio/*" disabled={busy}
+  <label className="btn"><Localized text={"رفع أو استبدال الصوت"} /><input className="guide-file-input" type="file" accept="audio/*" disabled={busy}
    onChange={e=>{void upload(e.target.files?.[0]);e.target.value='';}}/></label>
-  <button className="btn ghost" disabled={busy||!url} onClick={async()=>{setBusy(true);try{await save('');setUrl('');toast.ok('أزيل الصوت');}catch(e:any){toast.err(e.message);}finally{setBusy(false);}}}>إزالة الصوت</button>
+  <button className="btn ghost" disabled={busy||!url} onClick={async()=>{setBusy(true);try{await save('');setUrl('');toast.ok('أزيل الصوت');}catch(e:any){toast.err(e.message);}finally{setBusy(false);}}}><Localized text={"إزالة الصوت"} /></button>
  </section>;
 }

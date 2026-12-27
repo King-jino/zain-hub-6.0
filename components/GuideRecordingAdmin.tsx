@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { guideRecordings } from '@/lib/guide-recordings';
 import { supabase } from '@/lib/supabase/client';
@@ -31,17 +32,17 @@ export function GuideRecordingAdmin(){
    await save(path);setUrl(supabase().storage.from('ui-sounds').getPublicUrl(path).data.publicUrl);toast.ok('تم حفظ الصوت');
   }catch(e:any){toast.err(e.message||'تعذر رفع الصوت');}finally{setBusy(false);}
  }
- return <section className="card stack"><h2>تسجيلات المرشد · 29 نصاً</h2>
-  <p className="muted">اختر النص واقرأه أو ارفع تسجيله. لكل نص ملف مستقل حتى 10 ميغابايت.</p>
-  <label className="f"><span>النص</span><select className="input" value={id} disabled={busy} onChange={e=>setId(e.target.value)}>
+ return <section className="card stack"><h2><Localized text={"تسجيلات المرشد · 29 نصاً"} /></h2>
+  <p className="muted"><Localized text={"اختر النص واقرأه أو ارفع تسجيله. لكل نص ملف مستقل حتى 10 ميغابايت."} /></p>
+  <label className="f"><span><Localized text={"النص"} /></span><select className="input" value={id} disabled={busy} onChange={e=>setId(e.target.value)}>
    {guideRecordings.map((r,i)=><option key={r.id} value={r.id}>{String(i+1).padStart(2,'0')} · {r.title}</option>)}
   </select></label>
   <p className="card" dir="rtl">{recording.text}</p>
-  {url?<audio controls src={url}/>:<small className="muted">لا يوجد تسجيل لهذا النص حتى الآن.</small>}
-  <label className="btn">رفع أو استبدال التسجيل<input className="guide-file-input" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm,.aac" disabled={busy}
+  {url?<audio controls src={url}/>:<small className="muted"><Localized text={"لا يوجد تسجيل لهذا النص حتى الآن."} /></small>}
+  <label className="btn"><Localized text={"رفع أو استبدال التسجيل"} /><input className="guide-file-input" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.webm,.aac" disabled={busy}
    onChange={e=>{void upload(e.target.files?.[0]);e.target.value='';}}/></label>
   <button className="btn ghost" disabled={busy||!url} onClick={async()=>{setBusy(true);
    try{await save('');setUrl('');toast.ok('أزيل التسجيل');}catch(e:any){toast.err(e.message);}finally{setBusy(false);}
-  }}>إزالة التسجيل</button>
+  }}><Localized text={"إزالة التسجيل"} /></button>
  </section>;
 }

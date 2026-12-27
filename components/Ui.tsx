@@ -1,14 +1,17 @@
 'use client';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { STATUS_LABELS } from '@/lib/util';
+import { useI18n } from '@/lib/i18n';
 
 export function Empty({ icon = '✨', title, hint }: { icon?: string; title: string; hint?: string }) {
-  return <div className="empty"><span className="big">{icon}</span><b>{title}</b>{hint && <p className="muted" style={{ marginTop: 4 }}>{hint}</p>}</div>;
+  const {t}=useI18n();
+  return <div className="empty"><span className="big">{icon}</span><b>{t(title)}</b>{hint && <p className="muted" style={{ marginTop: 4 }}>{t(hint)}</p>}</div>;
 }
 export function Skeletons({ n = 3 }: { n?: number }) {
   return <div className="grid">{Array.from({ length: n }).map((_, i) => <div key={i} className="skel" />)}</div>;
 }
 export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const {t}=useI18n();
   const dialog = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   const titleId = useId();
@@ -34,16 +37,17 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
   return (
     <div className="modal-bg" onClick={onClose}>
       <div ref={dialog} className="modal stack" role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} onClick={(e) => e.stopPropagation()}>
-        <div className="row between"><h2 id={titleId}>{title}</h2><button className="iconbtn" onClick={onClose} aria-label="إغلاق">✕</button></div>
+        <div className="row between"><h2 id={titleId}>{t(title)}</h2><button className="iconbtn" onClick={onClose} aria-label={t("إغلاق")}>✕</button></div>
         {children}
       </div>
     </div>
   );
 }
 export function StatusBadge({ status, method }: { status: string; method?: string | null }) {
+  const {t}=useI18n();
   const cls = status === 'completed' || status === 'verified' ? 'ok' : status === 'pending' ? 'warn' : status === 'rejected' ? 'bad' : status === 'in_progress' ? 'blue' : '';
   const label = status === 'completed' ? (method === 'auto' ? 'تم التحقق ✓ مكتملة' : 'مكتملة ✓') : STATUS_LABELS[status] || status;
-  return <span className={`badge ${cls}`}>{label}</span>;
+  return <span className={`badge ${cls}`}>{t(label)}</span>;
 }
 export function Progress({ pct }: { pct: number }) {
   return <div className="bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}><i style={{ width: `${pct}%` }} /></div>;

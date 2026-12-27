@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState } from 'react';
 import { Modal } from './Ui';
 import { useToast } from './Toast';
@@ -48,16 +50,16 @@ export function ChatNoteEditor({userId,initial,onClose,onSaved}:{userId:string;i
   }
   return <Modal title="تخصيص النوت" onClose={onClose}>
     <div className="note-preview"><span className={'cc-note-bubble note-color-'+color+' note-shape-'+shape}>{body||'بماذا تفكر؟'}</span></div>
-    <textarea className="input" maxLength={80} value={body} placeholder="بماذا تفكر؟" onChange={e => setBody(e.target.value)} />
+    <LocalizedTextarea className="input" maxLength={80} value={body} placeholder="بماذا تفكر؟" onChange={e => setBody(e.target.value)} />
     <div className="cg-colors">{NOTE_COLORS.map(c => <button key={c} className={'note-color-'+c+(color===c?' selected':'')} aria-label={c} aria-pressed={color===c} onClick={() => setColor(c)} />)}</div>
     <div className="row">{[['bubble','فقاعة'],['pill','كبسولة'],['card','بطاقة']].map(([v,l])=>
       <button key={v} className={'btn sm '+(shape===v?'':'ghost')} aria-pressed={shape===v} onClick={()=>setShape(v)}>{l}</button>)}</div>
-    <label className="f"><span>مدة ظهور النوت</span><select className="input" value={hours} onChange={e=>setHours(Number(e.target.value))}>
-      {[1,6,12,24].map(h=><option key={h} value={h}>{h} ساعة</option>)}</select></label>
+    <label className="f"><span><Localized text={"مدة ظهور النوت"} /></span><select className="input" value={hours} onChange={e=>setHours(Number(e.target.value))}>
+      {[1,6,12,24].map(h=><option key={h} value={h}>{h} <Localized text={"ساعة"} /></option>)}</select></label>
     <div className="row">{['👋','🎧','✨','📚','🎬'].map(emoji=><button className="btn sm ghost" key={emoji} disabled={body.length>=78} onClick={()=>setBody(v=>(v+' '+emoji).trim().slice(0,80))}>{emoji}</button>)}</div>
-    {(url || existing) && <div className="row"><audio controls src={url || existing || ''} /><button className="btn sm ghost" onClick={() => { setClip(null); setExisting(null); }}>حذف الصوت</button></div>}
+    {(url || existing) && <div className="row"><audio controls src={url || existing || ''} /><button className="btn sm ghost" onClick={() => { setClip(null); setExisting(null); }}><Localized text={"حذف الصوت"} /></button></div>}
     <button className="btn ghost" disabled={busy} onClick={record}>{recording?'■ إيقاف '+seconds+'ث':'🎙 تسجيل نوت صوتية حتى 30 ثانية'}</button>
-    <button className="btn" disabled={busy || recording || (!body.trim() && !clip && !existing)} onClick={() => save()}>نشر</button>
-    <button className="btn ghost" disabled={busy || recording} onClick={() => save(true)}>حذف النوت</button>
+    <button className="btn" disabled={busy || recording || (!body.trim() && !clip && !existing)} onClick={() => save()}><Localized text={"نشر"} /></button>
+    <button className="btn ghost" disabled={busy || recording} onClick={() => save(true)}><Localized text={"حذف النوت"} /></button>
   </Modal>;
 }

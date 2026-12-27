@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
@@ -45,19 +46,19 @@ export function RareStyles({ userId, level, equipped, admin = false, onEquipped 
     finally { setBusy(false); }
   }
   return <div className="stack">
-    <h3>{admin ? 'منح التخصيصات النادرة' : 'التخصيصات النادرة'}</h3>
-    {error ? <p className="muted">تعذر تحميل التخصيصات.</p> : !styles ? <p className="muted">جارٍ التحميل…</p> : <>
-      {!admin && <p className="muted">تُفتح التخصيصات عند بلوغ المستوى المطلوب ومنحها من الإدارة.</p>}
+    <h3>{admin ? 'منح التخصيصات النادرة' : <Localized text={"التخصيصات النادرة"} />}</h3>
+    {error ? <p className="muted"><Localized text={"تعذر تحميل التخصيصات."} /></p> : !styles ? <p className="muted"><Localized text={"جارٍ التحميل…"} /></p> : <>
+      {!admin && <p className="muted"><Localized text={"تُفتح التخصيصات عند بلوغ المستوى المطلوب ومنحها من الإدارة."} /></p>}
       {styles.map(s => {
         const granted = grants.includes(s.code), eligible = level >= s.min_level;
         return <div key={s.code} className={`rare-option rare-${s.code}`}>
-          <div className="grow"><b>✦ {s.name}</b><p className="muted">{s.description} · المستوى {s.min_level}</p>
+          <div className="grow"><b>✦ {s.name}</b><p className="muted">{s.description} <Localized text={"· المستوى"} /> {s.min_level}</p>
             <small>{granted ? 'ممنوح' : eligible ? 'بانتظار منح الإدارة' : '🔒 المستوى غير مكتمل'}</small></div>
           {admin ? <button className="btn sm ghost" disabled={busy || (!granted && !eligible)} onClick={() => change(s.code, !granted)}>{granted ? 'سحب' : 'منح'}</button> :
             <button className="btn sm ghost" disabled={busy || !granted || !eligible || equipped === s.code} onClick={() => change(s.code)}>{equipped === s.code ? 'مستخدم' : 'استخدام'}</button>}
         </div>;
       })}
-      {!admin && equipped && <button className="btn sm ghost" disabled={busy} onClick={() => change(null)}>إزالة التخصيص النادر</button>}
+      {!admin && equipped && <button className="btn sm ghost" disabled={busy} onClick={() => change(null)}><Localized text={"إزالة التخصيص النادر"} /></button>}
     </>}
   </div>;
 }

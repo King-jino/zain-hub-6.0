@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { fmtDate, rpc } from '@/lib/util';
@@ -65,7 +66,7 @@ export function WheelGame() {
   const left = Math.max(0, w.max_per_day + (premium?1:0) - (used || 0));
   return (
     <>
-      <div><h1>🎡 عجلة الحظ</h1><p className="muted">{w.free_per_day+(premium?1:0)} محاولة مجانية يومياً، وبعدها بـ {w.cost} نقطة للمحاولة (حتى {w.max_per_day+(premium?1:0)} يومياً).</p>
+      <div><h1><Localized text={"🎡 عجلة الحظ"} /></h1><p className="muted">{w.free_per_day+(premium?1:0)} محاولة مجانية يومياً، وبعدها بـ {w.cost} نقطة للمحاولة (حتى {w.max_per_day+(premium?1:0)} يومياً).</p>
         {premium && <span className="badge">✨ الحظ الذهبي · وزن فرص الجوائز الموجبة أعلى بـ 50% وجوائز النقاط مضاعفة</span>}</div>
       <div className="card stack center">
         <div className={'wheel-box '+(spinning?'wheel-spinning':'')}>
@@ -83,8 +84,8 @@ export function WheelGame() {
         </button>
         {result && <h2>{result.xp > 0 ? `🎉 ربحت ${result.label}` : '😅 لا شيء هذه المرة'}</h2>}
       </div>
-      <section className="stack"><h2>آخر محاولاتك</h2>
-        {history.length === 0 ? <p className="muted">لم تلعب بعد.</p> : history.slice(0, 10).map((h) => (
+      <section className="stack"><h2><Localized text={"آخر محاولاتك"} /></h2>
+        {history.length === 0 ? <p className="muted"><Localized text={"لم تلعب بعد."} /></p> : history.slice(0, 10).map((h) => (
           <div key={h.id} className="list-row"><span className="grow">{h.prize_label}</span>{h.cost > 0 && <span className="badge">-{h.cost}</span>}<span className="muted">{fmtDate(h.created_at)}</span></div>))}
       </section>
     </>

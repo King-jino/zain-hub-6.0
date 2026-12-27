@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { rpc } from '@/lib/util';
@@ -32,7 +33,7 @@ function Entry({ room, status, done }: {room:Room; status?:Submission; done:()=>
   }
   return <div className="stack">
     {status?.feedback && <p className="muted">{status.feedback}</p>}
-    {status?.status==='pending' ? <p>بانتظار المراجعة</p> : status?.status==='accepted' ? <p>✅ دبلجتك مقبولة</p> : <>
+    {status?.status==='pending' ? <p><Localized text={"بانتظار المراجعة"} /></p> : status?.status==='accepted' ? <p>✅ دبلجتك مقبولة</p> : <>
       <DubRoom clip={room} take={url} offset={offset} onOffset={setOffset} onTake={pick} />
       <button className="btn" disabled={!file || busy} onClick={send}>{busy?'جارٍ الإرسال…':'إرسال الدبلجة'}</button>
     </>}
@@ -49,9 +50,9 @@ export default function Page() {
     setRooms(r.data || []); setSubs(s.data || []);
   }, []);
   useEffect(() => { void load(); }, [load]);
-  return <div className="stack"><h1>🎙️ غرفة الدبلجة</h1><p className="muted">اختر مقطعاً وسجّل صوتك مع الموسيقى. تُمنح الجائزة بعد قبول الإدارة.</p>
+  return <div className="stack"><h1><Localized text={"🎙️ غرفة الدبلجة"} /></h1><p className="muted"><Localized text={"اختر مقطعاً وسجّل صوتك مع الموسيقى. تُمنح الجائزة بعد قبول الإدارة."} /></p>
     {error && <p role="alert">{error}</p>}
-    {rooms?.length===0 && <p>لا توجد مقاطع متاحة حالياً.</p>}
+    {rooms?.length===0 && <p><Localized text={"لا توجد مقاطع متاحة حالياً."} /></p>}
     {rooms?.map(r => <section key={r.id} className="card stack"><button className="btn ghost" onClick={() => setSelected(selected===r.id?'':r.id)}>
       {r.title} · ⭐ {r.points} · EXP {r.exp}</button>
       {selected===r.id && <Entry room={r} status={subs.find(s=>s.room_id===r.id)} done={load} />}

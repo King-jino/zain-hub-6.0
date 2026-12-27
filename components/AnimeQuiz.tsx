@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { useMe } from './Me';
 
@@ -49,17 +51,17 @@ export function AnimeQuiz(){
  }else setFeedback('حاول مرة أخرى');
  }
  function next(){if(index+1>=order.length){setIndex(order.length);setFeedback('اكتملت الجولة');}else{setIndex(index+1);setFeedback('');}setHint(0);setAnswer('');setCorrect(false);}
- return <main dir="rtl" className="arcade-page">
- <header><small>ZAIN ARCADE</small><h1>قسم الترفيه</h1><p>من هذه الشخصية؟ تحدي تخمين شخصيات الأنمي</p></header>
+ return <main className="arcade-page">
+ <header><small>ZAIN ARCADE</small><h1><Localized text={"قسم الترفيه"} /></h1><p><Localized text={"من هذه الشخصية؟ تحدي تخمين شخصيات الأنمي"} /></p></header>
  <section className="arcade-panel">
- <div className="arcade-stats"><span>النتيجة {score}</span><span>أفضل نتيجة محلية {best}</span></div>
- <label>الصعوبة <select className="input" value={difficulty} onChange={e=>start(e.target.value)}>{['الكل','سهل','متوسط','صعب'].map(d=><option key={d}>{d}</option>)}</select></label>
- {c?<><Silhouette shape={c.shape}/><p>السؤال {index+1} من {order.length} · {c.difficulty}</p>
- <form onSubmit={e=>{e.preventDefault();check();}}><input className="input" placeholder="اسم الشخصية" value={answer} disabled={correct} onChange={e=>setAnswer(e.target.value)}/>
- <button className="btn" disabled={correct||!answer.trim()}>تحقق</button></form>
- <button className="btn ghost" disabled={hint>=c.hints.length||correct} onClick={()=>setHint(h=>h+1)}>إظهار تلميح</button>
+ <div className="arcade-stats"><span><Localized text={"النتيجة"} /> {score}</span><span><Localized text={"أفضل نتيجة محلية"} /> {best}</span></div>
+ <label><Localized text={"الصعوبة"} /> <select className="input" value={difficulty} onChange={e=>start(e.target.value)}>{['الكل','سهل','متوسط','صعب'].map(d=><option key={d}>{d}</option>)}</select></label>
+ {c?<><Silhouette shape={c.shape}/><p><Localized text={"السؤال"} /> {index+1} من {order.length} · {c.difficulty}</p>
+ <form onSubmit={e=>{e.preventDefault();check();}}><LocalizedInput className="input" placeholder="اسم الشخصية" value={answer} disabled={correct} onChange={e=>setAnswer(e.target.value)}/>
+ <button className="btn" disabled={correct||!answer.trim()}><Localized text={"تحقق"} /></button></form>
+ <button className="btn ghost" disabled={hint>=c.hints.length||correct} onClick={()=>setHint(h=>h+1)}><Localized text={"إظهار تلميح"} /></button>
  {c.hints.slice(0,hint).map(h=><p key={h}>💡 {h}</p>)}
- <p role="status">{feedback}</p>{correct&&<button className="btn" onClick={next}>التالي</button>}</>:<><p>اكتملت الجولة · {score}</p><button className="btn" onClick={()=>start(difficulty)}>إعادة اللعب</button></>}
- </section><small>النتيجة محفوظة على هذا الجهاز. هذه النسخة لا تمنح نقاط رصيد الموقع.</small>
+ <p role="status">{feedback}</p>{correct&&<button className="btn" onClick={next}><Localized text={"التالي"} /></button>}</>:<><p><Localized text={"اكتملت الجولة ·"} /> {score}</p><button className="btn" onClick={()=>start(difficulty)}><Localized text={"إعادة اللعب"} /></button></>}
+ </section><small><Localized text={"النتيجة محفوظة على هذا الجهاز. هذه النسخة لا تمنح نقاط رصيد الموقع."} /></small>
  </main>;
 }

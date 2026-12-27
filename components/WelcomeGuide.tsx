@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
@@ -101,15 +103,15 @@ export function WelcomeGuide(){
  if(!me||!enabled)return null;
  return <>
  {welcome&&<div className="guide-welcome" role="status">👋 {audioKey==='guide_audio_tour_done'?'أحسنت! انتهت الجولة':'مرحباً بعودتك، '+(me.display_name||me.username)+'!'}
-  {audioBlocked&&url&&<button onClick={play}>تشغيل الصوت</button>}
-  <button onClick={()=>setWelcome(false)} aria-label="إغلاق">✕</button></div>}
+  {audioBlocked&&url&&<button onClick={play}><Localized text={"تشغيل الصوت"} /></button>}
+  <LocalizedButton onClick={()=>setWelcome(false)} aria-label="إغلاق">✕</LocalizedButton></div>}
  {step!==null&&<div className="guide-tour-overlay"><section ref={card} className="guide-tour-card" role="dialog" aria-modal="true" aria-label="جولة المرشد">
-  <div className="guide-tour-face"><span className="guide-mark"><b>Z</b><small>المرشد</small></span></div>
+  <div className="guide-tour-face"><span className="guide-mark"><b>Z</b><small><Localized text={"المرشد"} /></small></span></div>
   <small>مرشد ZAIN7 · {step+1} / {steps.length}</small>
-  {step===0&&<h2>أهلاً بك في ZAIN7 HUB!</h2>}
+  {step===0&&<h2><Localized text={"أهلاً بك في ZAIN7 HUB!"} /></h2>}
   <h3>{steps[step].title}</h3><p>{steps[step].text}</p>
   <button className="btn" onClick={advance}>{steps[step].title} ‹</button>
-  {audioBlocked&&url&&<button className="btn ghost" onClick={play}>تشغيل صوت الترحيب</button>}
+  {audioBlocked&&url&&<button className="btn ghost" onClick={play}><Localized text={"تشغيل صوت الترحيب"} /></button>}
  </section></div>}
  </>;
 }

@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useState } from 'react';
 import { fmtNum, rpc } from '@/lib/util';
 import { useChatPremium } from './ChatBubbleShop';
@@ -14,11 +15,11 @@ export function Earnings() {
   const [error,setError] = useState('');
   const load = useCallback(() => { setError(''); rpc<Row[]>('earning_status_v46').then(setRows).catch(e => setError(e.message)); }, []);
   useEffect(() => { load(); window.addEventListener('focus',load); return () => window.removeEventListener('focus',load); }, [load]);
-  return <section className="card stack"><div className="row between"><h2>⭐ جمع النقاط والخبرة</h2>
-    <button className="btn sm ghost" onClick={load}>تحديث</button></div>
+  return <section className="card stack"><div className="row between"><h2><Localized text={"⭐ جمع النقاط والخبرة"} /></h2>
+    <button className="btn sm ghost" onClick={load}><Localized text={"تحديث"} /></button></div>
     <p className="muted">تابع ما جمعته من كل نشاط والحد المتبقي. تتجدد الحدود اليومية حسب توقيت الموقع، وحد شراء الخبرة خلال آخر 7 أيام.</p>
     <ShopExpLimits/>
-    {error ? <p role="alert">{error}</p> : !rows ? <p>جارٍ التحميل…</p> :
+    {error ? <p role="alert">{error}</p> : !rows ? <p><Localized text={"جارٍ التحميل…"} /></p> :
       (['points','exp','exp_week'] as const).map(unit => <div key={unit} className="stack">
         <h3>{unit === 'points' ? 'النقاط اليوم' : unit === 'exp' ? 'الخبرة اليوم' : 'الخبرة الأسبوعية'}</h3>
         {rows.filter(r => r.unit === unit && !['task_comment','task_like','task_repost','task_share'].includes(r.kind)).map(r => <div key={r.kind} className="list-row">
@@ -30,7 +31,7 @@ export function Earnings() {
             {r.cap !== null && <div className="bar"><i style={{width: `${r.cap > 0 ? Math.min(100,r.used/r.cap*100) : 100}%`}} /></div>}
           </div><span className="muted" dir="ltr">{fmtNum(r.used)} / {r.base_cap != null && <del>{fmtNum(r.base_cap)} </del>}{r.cap === null ? '∞' : fmtNum(r.cap)}</span>
           {premium && r.base_cap != null && <span className="premium-mark" dir="ltr">×2</span>}
-          {r.cap !== null && <small className={r.used >= r.cap ? 'badge warn' : 'badge'}>{r.used >= r.cap ? 'بلغت الحد' : 'متاح'}</small>}
+          {r.cap !== null && <small className={r.used >= r.cap ? 'badge warn' : 'badge'}>{r.used >= r.cap ? 'بلغت الحد' : <Localized text={"متاح"} />}</small>}
         </div>)}
       </div>)}
   </section>;

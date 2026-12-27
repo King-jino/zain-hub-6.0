@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase/client';
@@ -243,51 +245,51 @@ export function Cinema({onSessionChange}:{onSessionChange?:(active:boolean)=>voi
     try {await rpc('send_message',{p_room:ROOM,p_body:text.trim(),p_image:null,p_reply:null});setText('');}
     catch(e:any){toast.err(e.message);}
   }
-  if(!me)return <p>سجّل الدخول لفتح السينيما.</p>;
+  if(!me)return <p><Localized text={"سجّل الدخول لفتح السينيما."} /></p>;
   return <div className="cinema-page cinema-v91 stack">
-    <div className="cinema-heading"><span className="eyebrow">ZAIN7 CINEMA</span><div className="row between"><h1>🎬 السينيما</h1><button className="btn ghost" onClick={()=>setViewerOpen(true)}>المشاهدون · {viewers.length}</button></div></div>
+    <div className="cinema-heading"><span className="eyebrow">ZAIN7 CINEMA</span><div className="row between"><h1><Localized text={"🎬 السينيما"} /></h1><button className="btn ghost" onClick={()=>setViewerOpen(true)}>المشاهدون · {viewers.length}</button></div></div>
     <div ref={screen} className={'cinema-screen '+(theater?'cinema-theater':'')}>
-      {session&&!watching?<div className="cinema-empty">أوقفت المشاهدة <button className="btn" onClick={()=>void resumeWatching()}>العودة للمشاهدة</button></div> :
+      {session&&!watching?<div className="cinema-empty"><Localized text={"أوقفت المشاهدة"} /> <button className="btn" onClick={()=>void resumeWatching()}><Localized text={"العودة للمشاهدة"} /></button></div> :
        session?.source==='youtube' && session.video_id ? <CinemaYoutube key={session.session_id} videoId={session.video_id} timeline={session} host={host}
         onControl={(playing,pos)=>void publish(playing,pos)} onEnd={()=>{if(host)void stop();}}/> :
         ((host && session?.source==='device') || (!session && mode==='device' && localUrl)) ? <video ref={video} src={localUrl} controls={!session} playsInline onEnded={()=>void stop()} /> :
-        session?.source==='device' ? <><video ref={remote} autoPlay playsInline controls /><small>إذا لم يبدأ الصوت اضغط تشغيل.</small></> :
-        <div className="cinema-empty">لا يوجد بث نشط حالياً</div>}
+        session?.source==='device' ? <><video ref={remote} autoPlay playsInline controls /><small><Localized text={"إذا لم يبدأ الصوت اضغط تشغيل."} /></small></> :
+        <div className="cinema-empty"><Localized text={"لا يوجد بث نشط حالياً"} /></div>}
       {(session || localUrl) && <button className="cinema-fullscreen" onClick={()=>void fullscreen()} aria-label={theater?'خروج من الشاشة الكاملة':'شاشة كاملة'}>
         {theater?'✕ خروج':'⛶ شاشة كاملة'}</button>}
-      {session&&watching&&!host&&<button className="cinema-stop-view" onClick={()=>void stopWatching()} aria-label="إيقاف المشاهدة">×</button>}
+      {session&&watching&&!host&&<LocalizedButton className="cinema-stop-view" onClick={()=>void stopWatching()} aria-label="إيقاف المشاهدة">×</LocalizedButton>}
     </div>
-    {session&&watching&&<section className="cinema-rewards"><div><small>رصيدك الحالي</small><b>⭐ {me.xp_balance}</b></div>
-      <div><small>خبرتك الحالية</small><b>✦ {me.exp}</b></div><div><small>مكافأة متوقعة</small><b>+{estimatePoints} نقطة · +{estimateExp} خبرة</b></div>
-      <div><small>مدة المشاهدة</small><b dir="ltr">{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</b></div>
-      <small>التقدير قبل التسوية وقد يتغير حسب الحدود وإعدادات الإدارة.</small></section>}
+    {session&&watching&&<section className="cinema-rewards"><div><small><Localized text={"رصيدك الحالي"} /></small><b>⭐ {me.xp_balance}</b></div>
+      <div><small><Localized text={"خبرتك الحالية"} /></small><b>✦ {me.exp}</b></div><div><small><Localized text={"مكافأة متوقعة"} /></small><b>+{estimatePoints} نقطة · +{estimateExp} <Localized text={"خبرة"} /></b></div>
+      <div><small><Localized text={"مدة المشاهدة"} /></small><b dir="ltr">{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</b></div>
+      <small><Localized text={"التقدير قبل التسوية وقد يتغير حسب الحدود وإعدادات الإدارة."} /></small></section>}
     {host && session && <div className="row">{session.source==='device' && <button className="btn ghost" onClick={()=>void control(!session.playing)}>{session.playing?'إيقاف مؤقت':'متابعة'}</button>}
-      <button className="btn danger" onClick={()=>void stop()}>إنهاء البث وعرض المكافأة</button></div>}
-    {!session && me.level<15 && <p className="muted">يمكنك المشاهدة الآن. بدء البث متاح من المستوى 15.</p>}
-    {!session && me.level>=15 && <section className="card stack"><h2>بدء بث</h2>
-      <div className="row"><button className={'btn '+(mode==='youtube'?'':'ghost')} onClick={()=>setMode('youtube')}>يوتيوب</button>
-        <button className={'btn '+(mode==='device'?'':'ghost')} onClick={()=>setMode('device')}>فيديو أو موسيقى من الجهاز</button></div>
-      {mode==='youtube'?<input className="input" placeholder="رابط يوتيوب" value={link} onChange={e=>setLink(e.target.value)}/>:
+      <button className="btn danger" onClick={()=>void stop()}><Localized text={"إنهاء البث وعرض المكافأة"} /></button></div>}
+    {!session && me.level<15 && <p className="muted"><Localized text={"يمكنك المشاهدة الآن. بدء البث متاح من المستوى 15."} /></p>}
+    {!session && me.level>=15 && <section className="card stack"><h2><Localized text={"بدء بث"} /></h2>
+      <div className="row"><button className={'btn '+(mode==='youtube'?'':'ghost')} onClick={()=>setMode('youtube')}><Localized text={"يوتيوب"} /></button>
+        <button className={'btn '+(mode==='device'?'':'ghost')} onClick={()=>setMode('device')}><Localized text={"فيديو أو موسيقى من الجهاز"} /></button></div>
+      {mode==='youtube'?<LocalizedInput className="input" placeholder="رابط يوتيوب" value={link} onChange={e=>setLink(e.target.value)}/>:
         <><input type="file" accept="video/*,audio/*" onChange={e=>setFile(e.target.files?.[0]||null)}/>
-          {localUrl && <small className="muted">الملف جاهز للعرض أعلاه.</small>}</>}
-      <button className="btn" disabled={busy} onClick={()=>void start()}>بدء البث</button>
-      <small className="muted">بث الجهاز يعتمد على دعم المتصفح واتصال المشاركين. استخدم مواد تملك حق عرضها.</small>
+          {localUrl && <small className="muted"><Localized text={"الملف جاهز للعرض أعلاه."} /></small>}</>}
+      <button className="btn" disabled={busy} onClick={()=>void start()}><Localized text={"بدء البث"} /></button>
+      <small className="muted"><Localized text={"بث الجهاز يعتمد على دعم المتصفح واتصال المشاركين. استخدم مواد تملك حق عرضها."} /></small>
     </section>}
-    <section className="card stack"><h2>محادثة السينيما</h2><div className="cinema-messages">
+    <section className="card stack"><h2><Localized text={"محادثة السينيما"} /></h2><div className="cinema-messages">
       {messages.map(m=><div key={m.id}><b>{names[m.user_id] || 'عضو'} </b><span>{renderBody(m.body)}</span></div>)}</div>
       {mentionQuery!==undefined && <div className="cinema-tag-suggestions">
         {host && <button type="button" onClick={()=>insertMention('الكل')}>@الكل</button>}
         {suggestions.map(s=><button type="button" key={s.username} onClick={()=>insertMention(s.username)}>{s.display_name||s.username} @{s.username}</button>)}
       </div>}
-      <form className="row" onSubmit={e=>{e.preventDefault();void send();}}><input className="input grow" maxLength={500} value={text} onChange={e=>setText(e.target.value)} placeholder="اكتب رسالة"/>
-        <button className="btn" disabled={!text.trim()}>إرسال</button></form></section>
+      <form className="row" onSubmit={e=>{e.preventDefault();void send();}}><LocalizedInput className="input grow" maxLength={500} value={text} onChange={e=>setText(e.target.value)} placeholder="اكتب رسالة"/>
+        <button className="btn" disabled={!text.trim()}><Localized text={"إرسال"} /></button></form></section>
     {viewerOpen && <Modal title="مشاهدو السينيما" onClose={()=>setViewerOpen(false)}>
-      {viewers.length?viewers.map(v=><p key={v.id}>{v.name}</p>):<p>لا يوجد مشاهدون حالياً.</p>}</Modal>}
+      {viewers.length?viewers.map(v=><p key={v.id}>{v.name}</p>):<p><Localized text={"لا يوجد مشاهدون حالياً."} /></p>}</Modal>}
     {result && <Modal title="ملخص مكافأة البث" onClose={()=>{void rpc('cinema_ack',{p_run:result.run_id});setResult(null);}}>
-      <p>مدة نشاطك {Math.floor(result.seconds/60)} دقيقة و{result.seconds%60} ثانية</p>
-      <p>المشاهدون {result.viewers} · مجموع دقائق المشاهدة {result.audience_minutes}</p>
-      <div className="row"><span className="badge">⭐ +{result.points} نقطة</span><span className="badge blue">+{result.exp} EXP</span></div>
-      <button className="btn" onClick={async()=>{await rpc('cinema_ack',{p_run:result.run_id});setResult(null);await refresh();}}>تم</button>
+      <p><Localized text={"مدة نشاطك"} /> {Math.floor(result.seconds/60)} دقيقة و{result.seconds%60} <Localized text={"ثانية"} /></p>
+      <p><Localized text={"المشاهدون"} /> {result.viewers} <Localized text={"· مجموع دقائق المشاهدة"} /> {result.audience_minutes}</p>
+      <div className="row"><span className="badge">⭐ +{result.points} <Localized text={"نقطة"} /></span><span className="badge blue">+{result.exp} EXP</span></div>
+      <button className="btn" onClick={async()=>{await rpc('cinema_ack',{p_run:result.run_id});setResult(null);await refresh();}}><Localized text={"تم"} /></button>
     </Modal>}
   </div>;
 }

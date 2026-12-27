@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useMe } from './Me';
@@ -12,5 +13,5 @@ export function ArcadeHub(){
  function select(t:Tab){setTab(t);window.history.replaceState(null,'','/arcade?tab='+t);}
  return <div className="stack"><div className="leader-tabs">{([['games','الألعاب'],['wheel','عجلة الحظ'],['boxes','صناديق الحظ']] as const).map(([t,label])=>
  <button className={tab===t?'selected':''} key={t} onClick={()=>select(t)}>{label}</button>)}</div>
- {tab==='games'?(me&&me.level>=25||me?.role==='admin'?<Games/>:<div className="card">🔒 الألعاب الجماعية تفتح عند المستوى 25.</div>):tab==='wheel'?<Wheel/>:<Boxes/>}</div>;
+ {tab==='games'?(me&&me.level>=25||me?.role==='admin'?<Games/>:<div className="card"><Localized text={"🔒 الألعاب الجماعية تفتح عند المستوى 25."} /></div>):tab==='wheel'?<Wheel/>:<Boxes/>}</div>;
 }

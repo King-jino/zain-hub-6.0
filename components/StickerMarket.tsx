@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { rpc } from '@/lib/util';
 import { useMe } from './Me';
@@ -36,29 +38,29 @@ export function StickerMarket() {
     try {await rpc('buy_sticker_pack',{p_id:buy.id,p_price:buy.price});setBuy(null);await Promise.all([load(),refresh()]);toast.ok('تم شراء الملصقات');}
     catch(e:any){toast.err(e.message);}finally{setBusy(false);}
   }
-  return <section id="sticker-market" className="card stack sticker-market"><div className="row between"><h2>متجر الملصقات</h2>
-    {premium && <button className="btn ghost" onClick={()=>setSelling(true)}>عرض للبيع</button>}</div>
-    {intent==='sell' && !premium && <p className="muted">بيع الملصقات متاح لأصحاب العضوية المميزة.</p>}
+  return <section id="sticker-market" className="card stack sticker-market"><div className="row between"><h2><Localized text={"متجر الملصقات"} /></h2>
+    {premium && <button className="btn ghost" onClick={()=>setSelling(true)}><Localized text={"عرض للبيع"} /></button>}</div>
+    {intent==='sell' && !premium && <p className="muted"><Localized text={"بيع الملصقات متاح لأصحاب العضوية المميزة."} /></p>}
     <div className="sticker-pack-tabs">{([['all','الكل'],['single','ملصقات فردية'],['pack','حزم']] as const).map(([v,l])=>
       <button key={v} className={filter===v?'active':''} onClick={()=>setFilter(v)}>{l}</button>)}</div>
-    {!list.length && <p className="muted">لا توجد حزم معروضة بعد. أنشئ ملصقاً من الشات أولاً.</p>}
+    {!list.length && <p className="muted"><Localized text={"لا توجد حزم معروضة بعد. أنشئ ملصقاً من الشات أولاً."} /></p>}
     <div className="sticker-market-grid">{list.filter(l=>filter==='all'||(filter==='single'?l.items.length===1:l.items.length>1)).map(l=><button className="sticker-listing" key={l.id} onClick={()=>setBuy(l)}>
       <div className="sticker-thumbs">{l.items.slice(0,5).map(s=><StickerArt key={s.id} sticker={s}/>)}</div>
-      <b>{l.title}</b><small>من {l.seller} · {l.price} ⭐</small><small>النسخ المتبقية {l.remaining} / {l.stock_total}</small></button>)}</div>
+      <b>{l.title}</b><small>من {l.seller} · {l.price} ⭐</small><small><Localized text={"النسخ المتبقية"} /> {l.remaining} / {l.stock_total}</small></button>)}</div>
     {selling && <Modal title="بيع ملصق أو حزمة" onClose={()=>setSelling(false)}>
-      <p className="muted">اختر ملصقاً واحداً أو حزمة من 5 إلى 15. الملصق المعروض لا يمكن عرضه مجدداً.</p>
-      <input className="input" placeholder="اسم العرض" maxLength={60} value={title} onChange={e=>setTitle(e.target.value)}/>
-      <input className="input" type="number" min={1} max={1000000} placeholder="السعر بالنقاط" value={price} onChange={e=>setPrice(e.target.value)}/>
-      <label className="f"><span>عدد النسخ · 1 إلى 99</span><input className="input" type="number" min={1} max={99} value={stock} onChange={e=>setStock(e.target.value)}/></label>
+      <p className="muted"><Localized text={"اختر ملصقاً واحداً أو حزمة من 5 إلى 15. الملصق المعروض لا يمكن عرضه مجدداً."} /></p>
+      <LocalizedInput className="input" placeholder="اسم العرض" maxLength={60} value={title} onChange={e=>setTitle(e.target.value)}/>
+      <LocalizedInput className="input" type="number" min={1} max={1000000} placeholder="السعر بالنقاط" value={price} onChange={e=>setPrice(e.target.value)}/>
+      <label className="f"><span><Localized text={"عدد النسخ · 1 إلى 99"} /></span><input className="input" type="number" min={1} max={99} value={stock} onChange={e=>setStock(e.target.value)}/></label>
       <div className="cc-sticker-grid">{own.map(s=><button key={s.id} className={selected.includes(s.id)?'selected':''}
         onClick={()=>setSelected(a=>a.includes(s.id)?a.filter(x=>x!==s.id):[...a,s.id].slice(0,15))}><StickerArt sticker={s}/><small>{s.label}</small></button>)}</div>
-      <button className="btn" disabled={busy || !title.trim() || !(selected.length===1 || selected.length>=5)} onClick={()=>void publish()}>نشر · {selected.length} محدد</button>
+      <button className="btn" disabled={busy || !title.trim() || !(selected.length===1 || selected.length>=5)} onClick={()=>void publish()}>نشر · {selected.length} <Localized text={"محدد"} /></button>
     </Modal>}
     {buy && <Modal title={buy.title} onClose={()=>setBuy(null)}>
       <div className="sticker-thumbs">{buy.items.map(s=><StickerArt key={s.id} sticker={s}/>)}</div>
-      <p>السعر {buy.price} نقطة · البائع {buy.seller} · المتبقي {buy.remaining}</p>
+      <p><Localized text={"السعر"} /> {buy.price} <Localized text={"نقطة · البائع"} /> {buy.seller} <Localized text={"· المتبقي"} /> {buy.remaining}</p>
       <button className="btn" disabled={busy || !buy.remaining || buy.bought || buy.seller_id===me?.id || (me?.xp_balance||0)<buy.price} onClick={()=>void purchase()}>
-        {buy.bought?'تم الشراء':!buy.remaining?'نفدت النسخ':buy.seller_id===me?.id?'عرضك':'تأكيد الشراء'}</button>
+        {buy.bought?'تم الشراء':!buy.remaining?'نفدت النسخ':buy.seller_id===me?.id?'عرضك':<Localized text={"تأكيد الشراء"} />}</button>
     </Modal>}
   </section>;
 }

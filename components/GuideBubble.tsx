@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
@@ -10,6 +12,7 @@ import { unlocks } from '@/lib/guide-unlocks';
 import { GuideChat } from './GuideChat';
 import { getGuideContent, guideAudioKey } from '@/lib/guide-content';
 import { useToast } from './Toast';
+import { useI18n } from '@/lib/i18n';
 const tips:Record<string,string>={
  '/chat':'اختر غرفة من قائمة المحادثات، واضغط مطولاً على الرسالة لعرض خيارات الرد والتفاعل. يمكنك أيضاً فتح بروفايل العضو للتواصل معه.',
  '/academy':'ابدأ بأول درس متاح واقرأ محتواه، ثم افتح واجبه وأرسل إجابتك. بعد قبول الواجب يفتح الدرس التالي في المسار.',
@@ -28,6 +31,7 @@ const tips:Record<string,string>={
  '/arcade':'اختر اللعبة ثم أنشئ غرفة أو انضم برمزها إذا كانت تدعم اللعب عبر الإنترنت.'
 };
 export function GuideBubble(){
+ const {lang,t}=useI18n();
  const {me,settings}=useMe(),path=usePathname(),toast=useToast();
  const enabled=(settings as unknown as Record<string,unknown>|null)?.guide_enabled!==false;
  const [open,setOpen]=useState(false),[message,setMessage]=useState(''),[sound,setSound]=useState(true);
@@ -81,25 +85,25 @@ export function GuideBubble(){
    const k='guide-seen-'+me.id,seen=JSON.parse(localStorage.getItem(k)||'[]') as string[];
    const available=Object.values(unlocks).filter(v=>v.level<=me.level&&!seen.includes(v.title));
    if(available.length){const titles=available.map(v=>v.title);localStorage.setItem(k,JSON.stringify([...seen,...titles]));
-    setCustomTip('');setMessage('الأقسام المتاحة الآن: '+titles.join('، ')+'. اضغط فقاعة المرشد لأي شرح.');setOpen(true);}
+    setCustomTip('');setMessage(lang==='en'?'Available sections: '+titles.map(t).join(', ')+'. Tap the guide for help.':'الأقسام المتاحة الآن: '+titles.join('، ')+'. اضغط فقاعة المرشد لأي شرح.');setOpen(true);}
   }catch{}
- },[me?.id,me?.level,enabled,tourActive]);
+ },[me?.id,me?.level,enabled,tourActive,lang]);
  useEffect(()=>{if(!me?.id||!enabled||tourActive||!info||me.level<info.level)return;let live=true;try{const k='guide-visited-'+me.id;const seen=JSON.parse(localStorage.getItem(k)||'[]') as string[];if(!seen.includes(path)){localStorage.setItem(k,JSON.stringify([...seen,path]));if(!chat){
-  setMessage(info.title+' · '+info.help);setCustomTip(tips[path]||'');setOpen(true);
-  void getGuideContent(path).then(c=>{if(live){setMessage(info.title+' · '+c.explain);setCustomTip(c.examples);}}).catch(()=>{});
- }}}catch{}return ()=>{live=false;};},[path,me?.id,me?.level,chat,enabled,tourActive]);
+  setMessage(t(info.title)+' · '+(lang==='en'?'Loading explanation…':info.help));setCustomTip(lang==='en'?'':tips[path]||'');setOpen(true);
+  void getGuideContent(path,lang).then(c=>{if(live){setMessage(t(info.title)+' · '+c.explain);setCustomTip(c.examples);}}).catch(()=>{});
+ }}}catch{}return ()=>{live=false;};},[path,me?.id,me?.level,chat,enabled,tourActive,lang]);
  useEffect(()=>()=>{player.current?.pause();if(clickTimer.current)clearTimeout(clickTimer.current);},[]);
  if(!me||!enabled||tourActive)return null;
  return <>
- <button className="guide-bubble" style={floating.style} {...floating.handlers} aria-label="محادثة المرشد، اضغط مرتين للتعريف" title="ضغطة للمحادثة، ضغطتان للتعريف" onClick={e=>guideClick(e.detail)}>
- <span className="guide-mark"><b>Z</b><small>المرشد</small></span></button>
+ <LocalizedButton className="guide-bubble" style={floating.style} {...floating.handlers} aria-label="محادثة المرشد، اضغط مرتين للتعريف" title="ضغطة للمحادثة، ضغطتان للتعريف" onClick={e=>guideClick(e.detail)}>
+ <span className="guide-mark"><b>Z</b><small><Localized text={"المرشد"} /></small></span></LocalizedButton>
  {chat&&<GuideChat key={chat} initialIntro={chat==='intro'} level={me.level} isAdmin={me.role==='admin'}
   onClose={()=>{setChat(null);playbackRequest.current++;player.current?.pause();}} onSpeak={section=>void speakFor(section)} sound={sound} onSound={changeSound}/>}
  {open&&<Modal title="المرشد التعليمي" onClose={()=>{setOpen(false);player.current?.pause();}}>
  <p>{message}</p>{info && message.startsWith(info.title) && customTip&& <p className="muted">{customTip}</p>}{!info && <p className="muted">من قائمة الأقسام يمكنك الوصول إلى الدردشة والأكاديمية والمتجر. الأقسام المقفلة تفتح مع تقدم مستواك، واضغط عليّ في أي وقت لإعادة الشرح.</p>}<label className="row"><input type="checkbox" checked={sound} onChange={e=>{
   changeSound(e.target.checked);
- }}/> صوت المرشد</label>
- {sound&&<button className="btn ghost" onClick={()=>void speakFor(path)}>تشغيل الشرح الصوتي</button>}
+ }}/> <Localized text={"صوت المرشد"} /></label>
+ {sound&&<button className="btn ghost" onClick={()=>void speakFor(path)}><Localized text={"تشغيل الشرح الصوتي"} /></button>}
  </Modal>}
  </>;
 }

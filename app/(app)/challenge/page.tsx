@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { fmtDate, rpc } from '@/lib/util';
@@ -62,13 +63,13 @@ export default function ChallengePage() {
 
   return (
     <>
-      <div><h1>🧠 تحدي اليوم</h1><p className="muted">خمسة أسئلة، والأسرع والأدق يتصدر</p></div>
+      <div><h1><Localized text={"🧠 تحدي اليوم"} /></h1><p className="muted"><Localized text={"خمسة أسئلة، والأسرع والأدق يتصدر"} /></p></div>
       <DailyRun onDone={refresh} />
       {daily && <Challenge key={daily.id} ch={{ ...daily, options: daily.options }} onAnswered={refresh}
           initial={daily.attempt ? { chosen: daily.attempt.chosen, correct: daily.attempt.correct, xp: daily.attempt.xp, correct_index: daily.correct_index, explanation: daily.explanation } : null} />}
-      <h2>🎯 تحديات خاصة ومسابقات</h2>
+      <h2><Localized text={"🎯 تحديات خاصة ومسابقات"} /></h2>
       {!specials ? <Skeletons n={1} /> : specials.length === 0 ? <Empty icon="🎪" title="لا توجد تحديات خاصة حالياً" /> : specials.map((s) => (
-        <div key={s.ch.id}>{s.ch.ends_at && <p className="muted">تنتهي في {fmtDate(s.ch.ends_at)}</p>}<Challenge ch={s.ch} initial={s.res} onAnswered={() => { refresh(); }} /></div>
+        <div key={s.ch.id}>{s.ch.ends_at && <p className="muted"><Localized text={"تنتهي في"} /> {fmtDate(s.ch.ends_at)}</p>}<Challenge ch={s.ch} initial={s.res} onAnswered={() => { refresh(); }} /></div>
       ))}
     </>
   );

@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
@@ -37,10 +38,10 @@ export default function Page(){
   await supabase().from('notifications').update({read:true}).eq('user_id',me.id).eq('read',false);
   window.dispatchEvent(new Event('notifications-read'));await load();
  }
- return <><div className="page-heading row between"><div><h1>الإشعارات</h1><p className="muted">تُعلّم الإشعارات المعروضة كمقروءة عند مغادرة الصفحة.</p></div>
- <button className="btn sm ghost" onClick={()=>void readAll()}>تعليم الكل كمقروء</button></div>
+ return <><div className="page-heading row between"><div><h1><Localized text={"الإشعارات"} /></h1><p className="muted"><Localized text={"تُعلّم الإشعارات المعروضة كمقروءة عند مغادرة الصفحة."} /></p></div>
+ <button className="btn sm ghost" onClick={()=>void readAll()}><Localized text={"تعليم الكل كمقروء"} /></button></div>
  <PushButton/>
- <div className="leader-tabs">{(['general','academy'] as const).map(t=><button key={t} className={tab===t?'selected':''} onClick={()=>setTab(t)}>{t==='general'?'العامة':'الأكاديمية'} {items?.filter(n=>!n.read && academic(n)===(t==='academy')).length||''}</button>)}</div>
+ <div className="leader-tabs">{(['general','academy'] as const).map(t=><button key={t} className={tab===t?'selected':''} onClick={()=>setTab(t)}>{t==='general'?'العامة':<Localized text={"الأكاديمية"} />} {items?.filter(n=>!n.read && academic(n)===(t==='academy')).length||''}</button>)}</div>
  {!items?<Skeletons/>:!visible?.length?<Empty icon="🔕" title="لا توجد إشعارات"/>:visible.map(n=>
  <Link key={n.id} href={n.link||'/'} className="list-row" style={{opacity:n.read?.65:1,borderColor:n.read?undefined:'var(--primary)'}}>
  <span>{icons[n.kind]||'🔔'}</span><div className="grow"><b>{n.title}</b><p className="muted">{n.body}</p></div><small>{fmtDate(n.created_at)}</small></Link>)}

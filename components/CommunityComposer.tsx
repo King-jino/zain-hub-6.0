@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState } from 'react';
 import { openStudioMicrophone, studioRecorder } from '@/lib/recording';
 import { nativeVoice } from '@/lib/native-recording';
@@ -145,23 +147,23 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
     } catch (e: any) { error(e.message); } finally { setCreating(false); }
   }
   return <div className="cc-compose">
-    {reply && <div className="cc-reply-bar"><span>↪ {reply}</span><button type="button" onClick={clearReply} aria-label="إلغاء الرد">✕</button></div>}
+    {reply && <div className="cc-reply-bar"><span>↪ {reply}</span><LocalizedButton type="button" onClick={clearReply} aria-label="إلغاء الرد">✕</LocalizedButton></div>}
     {mention!=='__closed' && (people.length > 0 || canMentionAll) && <div className="cc-suggestions">
       {canMentionAll && (!mention || 'الكل'.startsWith(mention) || 'all'.startsWith(mention.toLowerCase())) &&
-        <button type="button" onClick={() => choose({id:'all',username:'الكل',display_name:'جميع أعضاء الغرفة'})}>@الكل <small>جميع أعضاء الغرفة</small></button>}
+        <button type="button" onClick={() => choose({id:'all',username:'الكل',display_name:'جميع أعضاء الغرفة'})}>@الكل <small><Localized text={"جميع أعضاء الغرفة"} /></small></button>}
       {people.map(p => <button type="button" key={p.id} onClick={() => choose(p)}>@{p.username} <small>{p.display_name}</small></button>)}</div>}
     {recording && <div className="cc-recording"><span>● جارٍ التسجيل {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2,'0')}</span>
-      <button type="button" onClick={() => { cancelled.current = true; rec.current?.stop(); }}>إلغاء</button><button type="button" onClick={startVoice}>إيقاف</button></div>}
-    {clip && clipUrl && <div className="cc-clip"><audio controls src={clipUrl} /><button type="button" disabled={busy} onClick={() => setClip(null)}>حذف</button>
-      <button type="button" className="btn sm" disabled={busy} onClick={async () => { try { await voice(clip); setClip(null); } catch {} }}>إرسال الصوت</button></div>}
+      <button type="button" onClick={() => { cancelled.current = true; rec.current?.stop(); }}><Localized text={"إلغاء"} /></button><button type="button" onClick={startVoice}><Localized text={"إيقاف"} /></button></div>}
+    {clip && clipUrl && <div className="cc-clip"><audio controls src={clipUrl} /><button type="button" disabled={busy} onClick={() => setClip(null)}><Localized text={"حذف"} /></button>
+      <button type="button" className="btn sm" disabled={busy} onClick={async () => { try { await voice(clip); setClip(null); } catch {} }}><Localized text={"إرسال الصوت"} /></button></div>}
     {panel && <div className="cc-sticker-panel">
-      <div className="row between"><b>{panel === 'create' ? 'صنع ملصق' : panel==='tools'?'إرفاق':'الملصقات'}</b><button type="button" className="iconbtn" onClick={() => setPanel(null)}>✕</button></div>
+      <div className="row between"><b>{panel === 'create' ? 'صنع ملصق' : panel==='tools'?'إرفاق':<Localized text={"الملصقات"} />}</b><button type="button" className="iconbtn" onClick={() => setPanel(null)}>✕</button></div>
       {panel==='tools' ? <div className="cc-lobby-actions">
         <label className="btn ghost">▧ صورة<input type="file" hidden accept="image/png,image/jpeg,image/webp,image/gif" onChange={e => { const f=e.target.files?.[0]; if(f) { setPanel(null); setImageViews(0); setPendingImage(f); } e.target.value=''; }} /></label>
         <button type="button" className="btn ghost" onClick={() => void loadStickers()}>☺ ملصق</button>
       </div> : panel === 'stickers' ? <StickerPackPanel busy={busy} onCreate={()=>setPanel('create')}
         send={async id=>{await sticker(id);setPanel(null);}}/> :
-        <div className="stack"><input className="input" placeholder="اسم الملصق" maxLength={40} value={label} onChange={e => setLabel(e.target.value)} />
+        <div className="stack"><LocalizedInput className="input" placeholder="اسم الملصق" maxLength={40} value={label} onChange={e => setLabel(e.target.value)} />
           <div className="sticker-shapes">{([['square','□ مربع'],['rectangle','▭ مستطيل'],['circle','○ دائري']] as const).map(([v,l])=>
             <button type="button" key={v} className={'btn sm '+(shape===v?'':'ghost')} onClick={()=>setShape(v)}>{l}</button>)}</div>
           <input type="file" accept="image/png,image/webp,image/jpeg" onChange={e => {
@@ -172,31 +174,31 @@ export function CommunityComposer({ userId, text, setText, busy, reply, clearRep
             className={'cc-crop-preview sticker-crop-'+shape} />
             {([['zoom','تكبير',1,3,.1],['x','أفقي',-1,1,.05],['y','عمودي',-1,1,.05]] as const).map(([key,caption,min,max,step]) =>
               <label key={key} className="row">{caption}<input type="range" min={min} max={max} step={step} value={crop[key]} onChange={e => setCrop({...crop,[key]:Number(e.target.value)})} /></label>)}
-            <input className="input" placeholder="عبارة على الملصق (اختياري)" maxLength={24} value={crop.text} onChange={e => setCrop({...crop,text:e.target.value})} /></>}
-          {premium && <><label className="row"><input type="checkbox" checked={sellNow} onChange={e=>setSellNow(e.target.checked)}/> عرضه للبيع بعد الإنشاء</label>
-            {sellNow && <><input className="input" type="number" min={1} max={1000000} placeholder="سعر الملصق بالنقاط" value={price} onChange={e=>setPrice(e.target.value)}/>
-              <label className="f"><span>عدد النسخ للبيع · 1 إلى 99</span><input className="input" type="number" min={1} max={99} value={stock} onChange={e=>setStock(e.target.value)}/></label></>}</>}
+            <LocalizedInput className="input" placeholder="عبارة على الملصق (اختياري)" maxLength={24} value={crop.text} onChange={e => setCrop({...crop,text:e.target.value})} /></>}
+          {premium && <><label className="row"><input type="checkbox" checked={sellNow} onChange={e=>setSellNow(e.target.checked)}/> <Localized text={"عرضه للبيع بعد الإنشاء"} /></label>
+            {sellNow && <><LocalizedInput className="input" type="number" min={1} max={1000000} placeholder="سعر الملصق بالنقاط" value={price} onChange={e=>setPrice(e.target.value)}/>
+              <label className="f"><span><Localized text={"عدد النسخ للبيع · 1 إلى 99"} /></span><input className="input" type="number" min={1} max={99} value={stock} onChange={e=>setStock(e.target.value)}/></label></>}</>}
           <button type="button" className="btn" disabled={creating || !picture || !label.trim()} onClick={createSticker}>{sellNow?'إنشاء وعرض للبيع':'حفظ الملصق'}</button></div>}
     </div>}
     {pendingImage && <div className="cc-clip stack"><b>{pendingImage.name}</b>
-      <label className="f"><span>عدد مرات المشاهدة لكل عضو</span><select className="input" value={imageViews} onChange={e=>setImageViews(Number(e.target.value))}>
-        <option value={0}>دائمة</option><option value={1}>مرة واحدة</option><option value={2}>مرتان</option></select></label>
-      <div className="row"><button type="button" className="btn" disabled={busy} onClick={async()=>{try {await image(pendingImage,imageViews);setPendingImage(null);}catch{}}}>إرسال الصورة</button>
-        <button type="button" className="btn ghost" onClick={()=>setPendingImage(null)}>إلغاء</button></div></div>}
+      <label className="f"><span><Localized text={"عدد مرات المشاهدة لكل عضو"} /></span><select className="input" value={imageViews} onChange={e=>setImageViews(Number(e.target.value))}>
+        <option value={0}><Localized text={"دائمة"} /></option><option value={1}><Localized text={"مرة واحدة"} /></option><option value={2}><Localized text={"مرتان"} /></option></select></label>
+      <div className="row"><button type="button" className="btn" disabled={busy} onClick={async()=>{try {await image(pendingImage,imageViews);setPendingImage(null);}catch{}}}><Localized text={"إرسال الصورة"} /></button>
+        <button type="button" className="btn ghost" onClick={()=>setPendingImage(null)}><Localized text={"إلغاء"} /></button></div></div>}
     <form className="cc-compose-form" dir="ltr" onSubmit={e => { e.preventDefault(); setMention('__closed'); send(); }}>
       <label className="cc-tool cc-camera" title="التقاط صورة" aria-label="التقاط صورة"><Icon name="camera" /><input className="cc-file-input" type="file" accept="image/*" capture="environment" onChange={e => { const f=e.target.files?.[0]; if(f) {setImageViews(0);setPendingImage(f);} e.target.value=''; }} /></label>
-      <textarea ref={field} dir="auto" rows={1} maxLength={500} value={text} placeholder="اكتب رسالة…" onChange={e => {
+      <LocalizedTextarea ref={field} dir="auto" rows={1} maxLength={500} value={text} placeholder="اكتب رسالة…" onChange={e => {
         change(e.target.value,e.target.selectionStart); e.target.style.height='auto'; e.target.style.height=Math.min(e.target.scrollHeight,120)+'px';
       }} onClick={e => change(text,e.currentTarget.selectionStart)} onKeyDown={e => {
         if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
           e.preventDefault(); if(people.length) choose(people[0]); else { send(); e.currentTarget.style.height='auto'; }
         }
       }} />
-      {text.trim() ? <button className="cc-send" disabled={busy} aria-label="إرسال"><Icon name="send" /></button> : <>
-       <button type="button" className="cc-tool" aria-label="تسجيل صوتي" title="تسجيل صوتي" disabled={busy || !!clip} onClick={startVoice}><Icon name="mic" /></button>
+      {text.trim() ? <LocalizedButton className="cc-send" disabled={busy} aria-label="إرسال"><Icon name="send" /></LocalizedButton> : <>
+       <LocalizedButton type="button" className="cc-tool" aria-label="تسجيل صوتي" title="تسجيل صوتي" disabled={busy || !!clip} onClick={startVoice}><Icon name="mic" /></LocalizedButton>
        <label className="cc-tool cc-gallery" title="صورة من المعرض" aria-label="صورة من المعرض"><Icon name="image"/><input className="cc-file-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={e=>{const f=e.target.files?.[0];if(f){setPanel(null);setImageViews(0);setPendingImage(f);}e.target.value='';}}/></label>
-       <button type="button" className="cc-tool" aria-label="الملصقات" title="الملصقات" disabled={busy} onClick={() => panel === 'stickers' ? setPanel(null) : void loadStickers()}><Icon name="sticker" /></button>
-       <button type="button" className="cc-tool" aria-label="المزيد" title="المزيد" onClick={() => setPanel(panel==='tools'?null:'tools')}><Icon name="plus" /></button>
+       <LocalizedButton type="button" className="cc-tool" aria-label="الملصقات" title="الملصقات" disabled={busy} onClick={() => panel === 'stickers' ? setPanel(null) : void loadStickers()}><Icon name="sticker" /></LocalizedButton>
+       <LocalizedButton type="button" className="cc-tool" aria-label="المزيد" title="المزيد" onClick={() => setPanel(panel==='tools'?null:'tools')}><Icon name="plus" /></LocalizedButton>
       </>}
     </form>
   </div>;

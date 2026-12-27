@@ -1,4 +1,5 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
 import { useEffect, useState } from 'react';
 
 export function InstallApp() {
@@ -28,7 +29,7 @@ export function InstallApp() {
       <img src="/icons/icon-192.png" alt="" width={40} height={40} />
       <span className="grow">{prompt ? 'ثبّت تطبيق ZAIN HUB على جهازك' : 'للتثبيت: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»'}</span>
       {prompt && <button className="btn sm" onClick={install}>تثبيت</button>}
-      <button className="btn sm ghost" onClick={close} aria-label="إغلاق">✕</button>
+      <LocalizedButton className="btn sm ghost" onClick={close} aria-label="إغلاق">✕</LocalizedButton>
     </div>
   );
 }

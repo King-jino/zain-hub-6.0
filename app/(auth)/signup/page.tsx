@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
@@ -28,15 +29,15 @@ export default function Page() {
     if (error) return toast.err(/registered/i.test(error.message) ? 'هذا البريد مسجل مسبقاً' : /Database error/i.test(error.message) ? 'تعذر إنشاء الحساب، جرّب اسماً مستعاراً آخر' : error.message);
     if (data.session) { router.replace('/'); router.refresh(); } else setSent(true);
   }
-  if (sent) return <div className="card stack center"><h2>📧 تحقق من بريدك</h2><p className="muted">أرسلنا رابط تفعيل إلى {f.email}. بعد التفعيل سجّل الدخول.</p><Link className="btn" href="/login">العودة لتسجيل الدخول</Link></div>;
+  if (sent) return <div className="card stack center"><h2><Localized text={"📧 تحقق من بريدك"} /></h2><p className="muted"><Localized text={"أرسلنا رابط تفعيل إلى"} /> {f.email}. بعد التفعيل سجّل الدخول.</p><Link className="btn" href="/login"><Localized text={"العودة لتسجيل الدخول"} /></Link></div>;
   return (
     <form className="card stack" onSubmit={submit}>
-      <div className="center"><div className="logo" style={{ fontSize: '1.6rem' }}>انضم إلى ZAIN7 HUB</div><p className="muted">احصل على نقاطك الأولى عند أول دخول</p></div>
-      <label className="f"><span>الاسم المستعار (فريد)</span><input className="input" required minLength={3} maxLength={20} value={f.username} onChange={set('username')} /></label>
-      <label className="f"><span>البريد الإلكتروني</span><input className="input" type="email" required value={f.email} onChange={set('email')} dir="ltr" /></label>
-      <label className="f"><span>كلمة المرور (8 أحرف على الأقل)</span><input className="input" type="password" required minLength={8} value={f.password} onChange={set('password')} dir="ltr" autoComplete="new-password" /></label>
+      <div className="center"><div className="logo" style={{ fontSize: '1.6rem' }}><Localized text={"انضم إلى ZAIN7 HUB"} /></div><p className="muted"><Localized text={"احصل على نقاطك الأولى عند أول دخول"} /></p></div>
+      <label className="f"><span><Localized text={"الاسم المستعار (فريد)"} /></span><input className="input" required minLength={3} maxLength={20} value={f.username} onChange={set('username')} /></label>
+      <label className="f"><span><Localized text={"البريد الإلكتروني"} /></span><input className="input" type="email" required value={f.email} onChange={set('email')} dir="ltr" /></label>
+      <label className="f"><span><Localized text={"كلمة المرور (8 أحرف على الأقل)"} /></span><input className="input" type="password" required minLength={8} value={f.password} onChange={set('password')} dir="ltr" autoComplete="new-password" /></label>
       <button className="btn block" disabled={busy}>{busy ? 'جارٍ الإنشاء…' : 'إنشاء الحساب'}</button>
-      <p className="muted center">لدي حساب؟ <Link href="/login" style={{ color: 'var(--primary)' }}>سجّل الدخول</Link></p>
+      <p className="muted center"><Localized text={"لدي حساب؟"} /> <Link href="/login" style={{ color: 'var(--primary)' }}><Localized text={"سجّل الدخول"} /></Link></p>
     </form>
   );
 }

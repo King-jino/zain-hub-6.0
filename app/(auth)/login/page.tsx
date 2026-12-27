@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import Link from 'next/link';
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -25,10 +26,10 @@ function Form() {
   return (
     <form className="card stack" onSubmit={submit}>
       <div className="center"><div className="logo" style={{ fontSize: '1.9rem' }}>ZAIN7 HUB</div><p className="muted">مجتمع متابعي @zain7_va</p></div>
-      <label className="f"><span>البريد الإلكتروني</span><input className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} dir="ltr" /></label>
-      <label className="f"><span>كلمة المرور</span><input className="input" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} dir="ltr" /></label>
-      <button className="btn block" disabled={busy}>{busy ? 'جارٍ الدخول…' : 'تسجيل الدخول'}</button>
-      <div className="row between"><Link href="/forgot" className="muted">نسيت كلمة المرور؟</Link><Link href="/signup" className="muted">إنشاء حساب جديد</Link></div>
+      <label className="f"><span><Localized text={"البريد الإلكتروني"} /></span><input className="input" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} dir="ltr" /></label>
+      <label className="f"><span><Localized text={"كلمة المرور"} /></span><input className="input" type="password" required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} dir="ltr" /></label>
+      <button className="btn block" disabled={busy}>{busy ? 'جارٍ الدخول…' : <Localized text={"تسجيل الدخول"} />}</button>
+      <div className="row between"><Link href="/forgot" className="muted"><Localized text={"نسيت كلمة المرور؟"} /></Link><Link href="/signup" className="muted"><Localized text={"إنشاء حساب جديد"} /></Link></div>
     </form>
   );
 }

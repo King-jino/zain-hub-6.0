@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { rpc } from '@/lib/util';
@@ -36,33 +38,33 @@ export function StickerPackPanel({send,busy,onCreate}:{send:(id:string)=>Promise
   }
   return <div className="sticker-picker">
     <div className="sticker-picker-actions">
-      <Link href="/store?section=stickers&mode=buy" className="btn sm ghost">شراء ملصقات</Link>
-      <Link href="/store?section=stickers&mode=sell" className="btn sm ghost">بيع ملصقات</Link>
-      <button className="btn sm ghost" onClick={onCreate}>＋ صنع ملصق</button>
+      <Link href="/store?section=stickers&mode=buy" className="btn sm ghost"><Localized text={"شراء ملصقات"} /></Link>
+      <Link href="/store?section=stickers&mode=sell" className="btn sm ghost"><Localized text={"بيع ملصقات"} /></Link>
+      <button className="btn sm ghost" onClick={onCreate}><Localized text={"＋ صنع ملصق"} /></button>
     </div>
     <div className="sticker-pack-tabs" role="tablist" aria-label="حزم الملصقات">
       {packs.map(p=><button key={p.id} role="tab" aria-selected={active===p.id} className={active===p.id?'active':''}
         onClick={()=>setActive(p.id)}>{p.name} <small>{p.items.length}</small></button>)}
     </div>
     <div className="sticker-picker-grid">
-      {loading?<p className="muted">جارٍ التحميل…</p>:failed?<button className="btn sm ghost" onClick={()=>void load()}>إعادة المحاولة</button>:
+      {loading?<p className="muted"><Localized text={"جارٍ التحميل…"} /></p>:failed?<button className="btn sm ghost" onClick={()=>void load()}><Localized text={"إعادة المحاولة"} /></button>:
         current?.items.length?current.items.map(s=><button key={s.id} title={s.locked?'اشترِ الملصق لاستخدامه':s.label}
           aria-label={s.locked?'ملصق مقفل '+s.label:'إرسال '+s.label} disabled={busy || s.locked}
           className={s.locked?'sticker-locked':''} onClick={()=>void send(s.id).catch(()=>{})}>
-          <StickerArt sticker={s}/>{s.locked && <span className="sticker-lock" aria-hidden>🔒</span>}</button>):<p className="muted">لا توجد ملصقات في هذه الحزمة.</p>}
+          <StickerArt sticker={s}/>{s.locked && <span className="sticker-lock" aria-hidden>🔒</span>}</button>):<p className="muted"><Localized text={"لا توجد ملصقات في هذه الحزمة."} /></p>}
     </div>
     <div className="sticker-picker-actions">
-      <button className="btn sm ghost" onClick={()=>edit()}>تنظيم حزمة شخصية</button>
-      {current?.id.startsWith('personal:') && <button className="btn sm ghost" onClick={()=>edit(current)}>تعديل الحزمة</button>}
+      <button className="btn sm ghost" onClick={()=>edit()}><Localized text={"تنظيم حزمة شخصية"} /></button>
+      {current?.id.startsWith('personal:') && <button className="btn sm ghost" onClick={()=>edit(current)}><Localized text={"تعديل الحزمة"} /></button>}
     </div>
     {editing && <Modal title="حزمة شخصية" onClose={()=>setEditing(false)}>
-      <input className="input" placeholder="اسم الحزمة" maxLength={40} value={name} onChange={e=>setName(e.target.value)}/>
-      <p className="muted">اختر حتى 30 ملصقاً من ملصقاتك المتاحة.</p>
+      <LocalizedInput className="input" placeholder="اسم الحزمة" maxLength={40} value={name} onChange={e=>setName(e.target.value)}/>
+      <p className="muted"><Localized text={"اختر حتى 30 ملصقاً من ملصقاتك المتاحة."} /></p>
       <div className="sticker-picker-grid selectable">{all.map(s=><button key={s.id} title={s.label} aria-label={s.label}
         className={selected.includes(s.id)?'selected':''} onClick={()=>setSelected(a=>a.includes(s.id)?a.filter(x=>x!==s.id):[...a,s.id].slice(0,30))}>
         <StickerArt sticker={s}/></button>)}</div>
       <div className="row"><button className="btn" disabled={saving || !name.trim() || !selected.length} onClick={()=>void save()}>حفظ · {selected.length}</button>
-        {id && <button className="btn danger" disabled={saving} onClick={()=>{if(window.confirm('حذف الحزمة الشخصية؟ تبقى الملصقات في حسابك.'))void remove();}}>حذف الحزمة</button>}</div>
+        {id && <button className="btn danger" disabled={saving} onClick={()=>{if(window.confirm('حذف الحزمة الشخصية؟ تبقى الملصقات في حسابك.'))void remove();}}><Localized text={"حذف الحزمة"} /></button>}</div>
     </Modal>}
   </div>;
 }

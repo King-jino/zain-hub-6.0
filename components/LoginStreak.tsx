@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { rpc } from '@/lib/util';
@@ -31,17 +33,17 @@ export function LoginStreak({menuOpen}:{menuOpen:boolean}){
   {target&&createPortal(<div className="streak-week">
    <button className="streak-week-main" onClick={()=>setDetails(true)}>
     <span className="streak-week-days">{['ح','ن','ث','ر','خ','ج','س'].map((_,i)=><span key={i} className={i<Math.min(state.days%7||7,7)&&state.days>0?'filled':''}><i>{i<Math.min(state.days%7||7,7)&&state.days>0?'✓':'○'}</i><small>{['ح','ن','ث','ر','خ','ج','س'][i]}</small></span>)}</span>
-    <span className="streak-week-caption">{state.broken?'⚠ السلسلة تحتاج إصلاحاً':available?'الروليت الذهبية متاحة':`باقي ${7-(state.days%7)} أيام للروليت`} <b>{state.days%7||Math.min(state.days,7)}/7</b></span>
+    <span className="streak-week-caption">{state.broken?'⚠ السلسلة تحتاج إصلاحاً':available?<Localized text={"الروليت الذهبية متاحة"} />:`باقي ${7-(state.days%7)} أيام للروليت`} <b>{state.days%7||Math.min(state.days,7)}/7</b></span>
    </button>
-   <button className="gold-unlock" disabled={!available} onClick={()=>{setDetails(false);setGold(true);}}>♛ الروليت الذهبية {available?'· افتح':'🔒'}</button>
+   <button className="gold-unlock" disabled={!available} onClick={()=>{setDetails(false);setGold(true);}}><Localized text={"♛ الروليت الذهبية"} /> {available?'· افتح':'🔒'}</button>
   </div>,target)}
-  {celebrate&&createPortal(<div className={'login-celebration '+tier} role="status"><b>✦ دخول يومي</b><strong>{state.days} يوم متتالٍ</strong><button onClick={()=>setCelebrate(false)} aria-label="إغلاق">✕</button></div>,document.body)}
+  {celebrate&&createPortal(<div className={'login-celebration '+tier} role="status"><b><Localized text={"✦ دخول يومي"} /></b><strong>{state.days} <Localized text={"يوم متتالٍ"} /></strong><LocalizedButton onClick={()=>setCelebrate(false)} aria-label="إغلاق">✕</LocalizedButton></div>,document.body)}
   {details&&createPortal(<div onTouchStart={e=>{const panel=(e.target as HTMLElement).closest('.modal');swipeStart.current=panel&&panel.scrollTop===0?e.touches[0].clientY:null;}}
     onTouchEnd={e=>{if(swipeStart.current!==null&&e.changedTouches[0].clientY-swipeStart.current>90)setDetails(false);swipeStart.current=null;}}>
     <Modal title="سلسلة الدخول والجوائز" onClose={()=>setDetails(false)}>
-   <p>سلسلتك الحالية {state.days} يوم.</p>
-   {state.broken>0&&<div className="streak-warning"><b>⚠ انقطعت سلسلة من {state.broken} يوم</b><button className="btn" disabled={busy} onClick={()=>void repair()}>إصلاح مقابل {state.cost} نقطة</button></div>}
-   {goals.map(n=><div className="list-row" key={n}><b>{n} يوم</b><span className="grow">{n*5} نقطة</span><small>{state.milestones.includes(n)?'✓ استلمت':'قيد التقدم'}</small></div>)}
+   <p><Localized text={"سلسلتك الحالية"} /> {state.days} <Localized text={"يوم."} /></p>
+   {state.broken>0&&<div className="streak-warning"><b>⚠ انقطعت سلسلة من {state.broken} <Localized text={"يوم"} /></b><button className="btn" disabled={busy} onClick={()=>void repair()}><Localized text={"إصلاح مقابل"} /> {state.cost} <Localized text={"نقطة"} /></button></div>}
+   {goals.map(n=><div className="list-row" key={n}><b>{n} <Localized text={"يوم"} /></b><span className="grow">{n*5} <Localized text={"نقطة"} /></span><small>{state.milestones.includes(n)?<Localized text={"✓ استلمت"} />:<Localized text={"قيد التقدم"} />}</small></div>)}
   </Modal></div>,document.body)}
   {gold&&createPortal(<GoldenRoulette days={state.days} onClose={()=>setGold(false)} onWon={loadGold}/>,document.body)}
  </>;

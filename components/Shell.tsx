@@ -1,4 +1,7 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
+import { useI18n } from '@/lib/i18n';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Fragment, useCallback, useEffect, useState, type ReactNode } from 'react';
@@ -56,6 +59,7 @@ const TABS = [
 const isActive = (path: string, href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
 
 export function Shell({ children }: { children: ReactNode }) {
+  const {t}=useI18n();
   const path = usePathname();
   const router = useRouter();
   const { me } = useMe();
@@ -122,7 +126,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const items = me?.role === 'admin' ? [...NAV, { href: '/admin', icon: '🛡️', label: 'الإدارة' }] : NAV;
   const tab = (t: (typeof TABS)[number]) => (
     <Link key={t.href} href={t.href} className={isActive(path, t.href) && !open ? 'active' : ''} onClick={() => setOpen(false)}>
-      <HubIcon name={t.icon} /><span>{t.label}</span>
+      <HubIcon name={t.icon} /><span><Localized text={t.label}/></span>
     </Link>
   );
   return (
@@ -131,7 +135,7 @@ export function Shell({ children }: { children: ReactNode }) {
       {me && <SiteActivity userId={me.id} />}
       <header className="topbar site-topbar">
         <div className="topbar-start">
-          <button className="topbar-action" onClick={()=>setOpen(true)} aria-label="كل الأقسام" aria-expanded={open}><HubIcon name="menu"/></button>
+          <LocalizedButton className="topbar-action" onClick={()=>setOpen(true)} aria-label="كل الأقسام" aria-expanded={open}><HubIcon name="menu"/></LocalizedButton>
           <OnlineMembers/>
           <LanguageSwitch/>
           <PageRefresh/>
@@ -146,10 +150,10 @@ export function Shell({ children }: { children: ReactNode }) {
         <Link href="/" className="side-brand" dir="ltr"><span className="hub-mark">Z</span> ZAIN7 HUB</Link>
         {items.map((n) => (
           <Link key={n.href} href={n.href} className={(n.href === '/' ? path === '/' : path.startsWith(n.href)) ? 'active' : ''}>
-            <span className="i">{me && unlocks[n.href] && me.level<unlocks[n.href].level && me.role!=='admin' ? '🔒' : <HubIcon name={({ '/':'home','/academy':'book','/chat':'chat','/store':'bag','/profile':'user','/leaderboard':'trophy','/tasks':'target' } as Record<string,string>)[n.href] || 'spark'} />}</span><span>{n.label}</span>
+            <span className="i">{me && unlocks[n.href] && me.level<unlocks[n.href].level && me.role!=='admin' ? '🔒' : <HubIcon name={({ '/':'home','/academy':'book','/chat':'chat','/store':'bag','/profile':'user','/leaderboard':'trophy','/tasks':'target' } as Record<string,string>)[n.href] || 'spark'} />}</span><span>{t(n.label)}</span>
           </Link>
         ))}
-        <Link href="/notifications"><span className="i"><HubIcon name="bell" /></span><span>الإشعارات {unread > 0 && `(${unread})`}</span></Link>
+        <Link href="/notifications"><span className="i"><HubIcon name="bell" /></span><span><Localized text={"الإشعارات"} /> {unread > 0 && `(${unread})`}</span></Link>
       </nav>
       <nav className="tabbar" aria-label="التنقل">
         {TABS.map(tab)}
@@ -158,34 +162,34 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="sheet-bg" onClick={() => setOpen(false)}>
           <div className="sheet community-menu" role="dialog" aria-label="كل الأقسام" onClick={(e) => e.stopPropagation()}
             style={me?.profile_cover_path?{'--menu-cover':`url("${coverUrl(me.profile_cover_path)}")`} as React.CSSProperties:undefined}>
-            <div className="row between"><h2>كل الأقسام</h2><button className="iconbtn" onClick={() => setOpen(false)} aria-label="إغلاق">✕</button></div>
-            {me&&<Link href="/profile" className="menu-profile-link" onClick={()=>setOpen(false)}><Avatar name={me.display_name||me.username} url={me.avatar_url} frame={me.equipped_frame} size={60}/><b>{me.display_name||me.username}</b><small>@{me.username} · ملفي الشخصي</small></Link>}
+            <div className="row between"><h2><Localized text={"كل الأقسام"} /></h2><LocalizedButton className="iconbtn" onClick={() => setOpen(false)} aria-label="إغلاق">✕</LocalizedButton></div>
+            {me&&<Link href="/profile" className="menu-profile-link" onClick={()=>setOpen(false)}><Avatar name={me.display_name||me.username} url={me.avatar_url} frame={me.equipped_frame} size={60}/><b>{me.display_name||me.username}</b><small>@{me.username} <Localized text={"· ملفي الشخصي"} /></small></Link>}
             <div id="menu-streak-slot" className="menu-streak-slot"/>
             <div className="tiles">
               {items.map((n) => (
-                <Link key={n.href} href={n.href} className={isActive(path, n.href) ? 'tile active' : 'tile'} onClick={() => setOpen(false)}><i>{me && unlocks[n.href] && me.level<unlocks[n.href].level && me.role!=='admin' ? '🔒' : n.icon}</i>{n.label}</Link>
+                <Link key={n.href} href={n.href} className={isActive(path, n.href) ? 'tile active' : 'tile'} onClick={() => setOpen(false)}><i>{me && unlocks[n.href] && me.level<unlocks[n.href].level && me.role!=='admin' ? '🔒' : n.icon}</i>{t(n.label)}</Link>
               ))}
-              <Link href="/notifications" className="tile" onClick={() => setOpen(false)}><i>🔔</i>الإشعارات {unread > 0 && `(${unread})`}</Link>
+              <Link href="/notifications" className="tile" onClick={() => setOpen(false)}><i>🔔</i><Localized text={"الإشعارات"} /> {unread > 0 && `(${unread})`}</Link>
             </div>
             <div className="sheet-version"><UpdateBadge/>{me&&<span className="xp">⭐ {me.xp_balance}</span>}</div>
             <div className="sheet-tools">
-              <label className="row"><input type="checkbox" checked={bannerEnabled} onChange={e=>{setBannerEnabled(e.target.checked);if(!e.target.checked)setBanner(null);try{localStorage.setItem('chat-banner',e.target.checked?'on':'off');}catch{}}}/> بانر الدردشة</label>
+              <label className="row"><input type="checkbox" checked={bannerEnabled} onChange={e=>{setBannerEnabled(e.target.checked);if(!e.target.checked)setBanner(null);try{localStorage.setItem('chat-banner',e.target.checked?'on':'off');}catch{}}}/> <Localized text={"بانر الدردشة"} /></label>
             </div>
             <div className="sheet-tools">
-              <button className="btn ghost" onClick={toggleTheme}>🌓 المظهر</button>
-              <span className="tool-view"><ViewToggle /> العرض</span>
-              <button className="btn ghost" onClick={logout}>خروج</button>
+              <button className="btn ghost" onClick={toggleTheme}><Localized text={"🌓 المظهر"} /></button>
+              <span className="tool-view"><ViewToggle /> <Localized text={"العرض"} /></span>
+              <button className="btn ghost" onClick={logout}><Localized text={"خروج"} /></button>
             </div>
             <div className="sheet-tools">
               <button className="btn ghost" onClick={()=>{setOpen(false);if(window.NativeHub?.openAppMenu)window.NativeHub.openAppMenu();else window.location.reload();}}>
-                {nativeMenu?'إعدادات التطبيق':'تحديث الصفحة'}
+                {nativeMenu?<Localized text={"إعدادات التطبيق"} />:<Localized text={"تحديث الصفحة"} />}
               </button>
             </div>
           </div>
         </div>
       )}
-      <main className="main"><CinemaDock allowed={!me || me.role==='admin' || me.level>=12} /><Fragment key={path}>{me && unlocks[path] && me.level<unlocks[path].level && me.role!=='admin' ? <section className="card stack"><h2>🔒 {unlocks[path].title}</h2><p>يفتح عند المستوى {unlocks[path].level}</p><Link href="/" className="btn">الرئيسية</Link></section> : children}</Fragment></main>
-      {banner&&<div className="chat-notice-banner" role="status"><Link href={banner.link} onClick={()=>setBanner(null)}><b>رسالة دردشة جديدة</b><span>{banner.body}</span></Link><button onClick={()=>setBanner(null)} aria-label="إغلاق">✕</button></div>}
+      <main className="main"><CinemaDock allowed={!me || me.role==='admin' || me.level>=12} /><Fragment key={path}>{me && unlocks[path] && me.level<unlocks[path].level && me.role!=='admin' ? <section className="card stack"><h2>🔒 {unlocks[path].title}</h2><p><Localized text={"يفتح عند المستوى"} /> {unlocks[path].level}</p><Link href="/" className="btn"><Localized text={"الرئيسية"} /></Link></section> : children}</Fragment></main>
+      {banner&&<div className="chat-notice-banner" role="status"><Link href={banner.link} onClick={()=>setBanner(null)}><b><Localized text={"رسالة دردشة جديدة"} /></b><span>{banner.body}</span></Link><LocalizedButton onClick={()=>setBanner(null)} aria-label="إغلاق">✕</LocalizedButton></div>}
       <LoginStreak menuOpen={open}/>
       <GuideBubble />
       <LevelCelebration />

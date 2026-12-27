@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { useMe } from '@/components/Me';
@@ -14,7 +15,7 @@ export default function Page() {
         setRewards(r.data || []); setClaimed((c.data || []).map((x:{days:number}) => x.days));
       });
   }, [me]);
-  return <div className="stack"><h1>🔥 جوائز سلسلة الدخول</h1><p>سلسلتك الحالية {me?.login_streak || 0} يوم. تُمنح كل جائزة مرة واحدة للحساب.</p>
-    {rewards.map(r => <div className="card row between" key={r.days}><b>{r.days} أيام متتالية</b>
+  return <div className="stack"><h1><Localized text={"🔥 جوائز سلسلة الدخول"} /></h1><p><Localized text={"سلسلتك الحالية"} /> {me?.login_streak || 0} <Localized text={"يوم. تُمنح كل جائزة مرة واحدة للحساب."} /></p>
+    {rewards.map(r => <div className="card row between" key={r.days}><b>{r.days} <Localized text={"أيام متتالية"} /></b>
       <span className="xp">⭐ {r.points} · EXP {r.exp}</span><span className="badge">{claimed.includes(r.days)?'استُلمت':'لم تُستلم بعد'}</span></div>)}</div>;
 }

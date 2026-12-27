@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { rpc } from '@/lib/util';
 import { useToast } from './Toast';
@@ -29,7 +30,7 @@ export function DailyRun({ onDone }: { onDone: () => void }) {
     const t = setInterval(() => setTime(Date.now() - from), 100);
     return () => clearInterval(t);
   }, [q, fb]);
-  if (!state) return <div className="card"><button className="btn ghost" disabled={busy} onClick={() => act(load)}>{busy ? 'جارٍ التحميل…' : 'إعادة المحاولة'}</button></div>;
+  if (!state) return <div className="card"><button className="btn ghost" disabled={busy} onClick={() => act(load)}>{busy ? <Localized text={"جارٍ التحميل…"} /> : <Localized text={"إعادة المحاولة"} />}</button></div>;
   const pick = (i: number) => act(async () => {
     const r = await rpc<Omit<Feedback, 'chosen'>>('answer_daily_run', { p_run: q!.run, p_index: q!.index, p_choice: i });
     setFb({ ...r, chosen: i });
@@ -38,7 +39,7 @@ export function DailyRun({ onDone }: { onDone: () => void }) {
   return <div className="stack">
     <div className="card stack">
       {q ? <>
-        <div className="row between"><span className="badge blue">السؤال {q.index + 1} / 5</span><b dir="ltr">⏱ {(time / 1000).toFixed(1)}</b></div>
+        <div className="row between"><span className="badge blue"><Localized text={"السؤال"} /> {q.index + 1} / 5</span><b dir="ltr">⏱ {(time / 1000).toFixed(1)}</b></div>
         <h2>{q.text}</h2>
         {q.options.map((o, i) => <button key={i} className={`opt ${fb ? (i === fb.correct_index ? 'good' : i === fb.chosen ? 'bad' : '') : ''}`} disabled={busy || !!fb} onClick={() => pick(i)}>{o}</button>)}
         {fb && <button className="btn" disabled={busy} onClick={() => act(load)}>{fb.done ? 'عرض النتيجة' : 'السؤال التالي ←'}</button>}
@@ -49,8 +50,8 @@ export function DailyRun({ onDone }: { onDone: () => void }) {
       </>}
     </div>
     {!q && <div className="card stack">
-      <h3>🏆 ترتيب اليوم</h3>
-      {state.ranking.length === 0 ? <p className="muted">كن أول من ينهي التحدي</p> : state.ranking.map(r =>
+      <h3><Localized text={"🏆 ترتيب اليوم"} /></h3>
+      {state.ranking.length === 0 ? <p className="muted"><Localized text={"كن أول من ينهي التحدي"} /></p> : state.ranking.map(r =>
         <div key={r.user_id} className="row between"><span>{r.rank}. {r.user_id === state.me ? <b>{r.username} (أنت)</b> : r.username}</span><span className="muted">{r.correct}/5 · {secs(r.ms)} · {r.score}</span></div>)}
     </div>}
   </div>;

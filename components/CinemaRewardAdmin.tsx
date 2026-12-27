@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { rpc } from '@/lib/util';
 import { useToast } from './Toast';
@@ -19,11 +20,11 @@ export function CinemaRewardAdmin() {
     try {await rpc('set_cinema_reward_settings',{p_config:config});toast.ok('تم حفظ مكافآت السينيما');}
     catch(e:any){toast.err(e.message);}finally{setBusy(false);}
   }
-  return <section className="card stack"><h2>مكافآت السينيما</h2>
-    <p className="muted">تُحسب الدقائق الكاملة عند انتهاء البث. الحدود لكل عضو في البث الواحد، قبل مضاعفة العضوية.</p>
+  return <section className="card stack"><h2><Localized text={"مكافآت السينيما"} /></h2>
+    <p className="muted"><Localized text={"تُحسب الدقائق الكاملة عند انتهاء البث. الحدود لكل عضو في البث الواحد، قبل مضاعفة العضوية."} /></p>
     {Object.entries(labels).map(([k,label])=><label className="f" key={k}><span>{label}</span>
       <input className="input" type="number" min={0} max={k.startsWith('max_')?100000:1000} step={1} value={config[k]??0}
         onChange={e=>setConfig({...config,[k]:Math.max(0,Math.floor(Number(e.target.value)||0))})}/></label>)}
-    <button className="btn" disabled={busy} onClick={()=>void save()}>حفظ مكافآت البث</button>
+    <button className="btn" disabled={busy} onClick={()=>void save()}><Localized text={"حفظ مكافآت البث"} /></button>
   </section>;
 }

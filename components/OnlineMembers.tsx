@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -91,18 +93,18 @@ export function OnlineMembers() {
   if (!userId) return null;
   return <div className="online-header-entry" ref={box}>
     {open && <section className="online-panel" aria-label="الأعضاء المتصلون الآن">
-      <div className="row between"><h2>الأعضاء المتصلون</h2><button className="iconbtn" onClick={() => setOpen(false)} aria-label="إغلاق">✕</button></div>
-      {status === 'connecting' ? <p className="muted">جارٍ الاتصال…</p> : status === 'error' ?
-        <div className="stack"><p className="muted">تعذر الاتصال بقائمة الأعضاء.</p><button className="btn sm ghost" onClick={() => setRetry(r => r + 1)}>إعادة المحاولة</button></div> :
-        members.length === 0 ? <p className="muted">لا يوجد أعضاء متصلون حالياً.</p> :
+      <div className="row between"><h2><Localized text={"الأعضاء المتصلون"} /></h2><LocalizedButton className="iconbtn" onClick={() => setOpen(false)} aria-label="إغلاق">✕</LocalizedButton></div>
+      {status === 'connecting' ? <p className="muted"><Localized text={"جارٍ الاتصال…"} /></p> : status === 'error' ?
+        <div className="stack"><p className="muted"><Localized text={"تعذر الاتصال بقائمة الأعضاء."} /></p><button className="btn sm ghost" onClick={() => setRetry(r => r + 1)}><Localized text={"إعادة المحاولة"} /></button></div> :
+        members.length === 0 ? <p className="muted"><Localized text={"لا يوجد أعضاء متصلون حالياً."} /></p> :
           <div className="online-list">{members.map(m => <Link key={m.id} href={m.id === userId ? '/profile' : `/u/${encodeURIComponent(m.username)}`} className="online-member" onClick={() => setOpen(false)}>
             <span className="online-avatar"><Avatar name={m.display_name || m.username} url={m.avatar_url} frame={m.equipped_frame} size={38} /><i /></span>
             <span className="grow"><b>{m.display_name || m.username}</b><br /><small className="muted">{activities[m.id] || 'متصل'}</small></span>
-            {m.id === userId && <span className="badge">أنت</span>}
+            {m.id === userId && <span className="badge"><Localized text={"أنت"} /></span>}
           </Link>)}</div>}
       <label className="row muted"><input type="checkbox" checked={share===true} onChange={e => {
         setShare(e.target.checked); try { localStorage.setItem('share-community-activity',e.target.checked?'on':'off'); } catch {}
-      }} /> مشاركة القسم الذي أتصفحه</label>
+      }} /> <Localized text={"مشاركة القسم الذي أتصفحه"} /></label>
     </section>}
     <button className="online-header-button" aria-label={status==='online'?'الأعضاء المتصلون الآن '+ids.length:'عرض الأعضاء المتصلين'} aria-expanded={open} onClick={()=>setOpen(v=>!v)}>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg>

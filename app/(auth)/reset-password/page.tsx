@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
@@ -29,10 +30,10 @@ export default function Page() {
   }
   return (
     <form className="card stack" onSubmit={submit}>
-      <h2>كلمة مرور جديدة</h2>
-      {!ready && <p className="muted">افتح هذه الصفحة من الرابط الذي وصلك عبر البريد.</p>}
-      <label className="f"><span>كلمة المرور الجديدة</span><input className="input" type="password" minLength={8} required value={pw} onChange={(e) => setPw(e.target.value)} dir="ltr" autoComplete="new-password" /></label>
-      <button className="btn block" disabled={busy || !ready}>حفظ</button>
+      <h2><Localized text={"كلمة مرور جديدة"} /></h2>
+      {!ready && <p className="muted"><Localized text={"افتح هذه الصفحة من الرابط الذي وصلك عبر البريد."} /></p>}
+      <label className="f"><span><Localized text={"كلمة المرور الجديدة"} /></span><input className="input" type="password" minLength={8} required value={pw} onChange={(e) => setPw(e.target.value)} dir="ltr" autoComplete="new-password" /></label>
+      <button className="btn block" disabled={busy || !ready}><Localized text={"حفظ"} /></button>
     </form>
   );
 }

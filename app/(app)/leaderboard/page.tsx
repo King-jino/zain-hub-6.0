@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { fmtNum, rpc } from '@/lib/util';
@@ -27,11 +28,11 @@ export default function Page() {
     academy:'الواجبات المقبولة أولاً، ثم الدروس المفتوحة عند التعادل.',rich:'حسب رصيد النقاط الحالي.',spender:'الإنفاق على المتجر والتبرعات والملصقات هذا الأسبوع.'};
   return <div className="leaderboard-page">
     <header className="leader-hero"><div className="leader-hero-icon" aria-hidden>🏆</div>
-      <div><h1>المتصدرون</h1><p>ترتيب المجتمع حسب النشاط والتعلم والرصيد</p></div></header>
+      <div><h1><Localized text={"المتصدرون"} /></h1><p><Localized text={"ترتيب المجتمع حسب النشاط والتعلم والرصيد"} /></p></div></header>
     <div className="leader-tabs" role="tablist" aria-label="التصنيف">{tabs.map(([k,label,icon])=>
       <button key={k} role="tab" aria-selected={kind===k} className={kind===k?'selected':''} onClick={()=>setKind(k)}>
         <span aria-hidden>{icon}</span><b>{label}</b></button>)}</div>
-    <p className="leader-note">{descriptions[kind]} أعضاء الإدارة خارج التصنيف.</p>
+    <p className="leader-note">{descriptions[kind]} <Localized text={"أعضاء الإدارة خارج التصنيف."} /></p>
     {error ? <p role="alert">{error}</p> : !rows ? <Skeletons /> : !rows.length ? <Empty title="لا توجد نتائج بعد" /> : <>
       <div className="leader-podium">{rows.slice(0,3).map((r,i)=>
         <Link key={r.user_id} href={`/u/${encodeURIComponent(r.username)}`} className={`leader-winner place-${i+1}`}>
@@ -39,14 +40,14 @@ export default function Page() {
           <span className="winner-avatar"><Avatar name={r.display_name||r.username} url={r.avatar_url} frame={r.equipped_frame} size={i===0?64:48} /></span>
           <b className="winner-name">{r.display_name||r.username}</b><LvBadge level={r.level} />
           <span className="winner-score"><strong>{score(r)[0]}</strong> {score(r)[1]}</span>
-          {kind==='academy' && <small>{fmtNum(Number(r.lessons_viewed))} درس مفتوح</small>}
+          {kind==='academy' && <small>{fmtNum(Number(r.lessons_viewed))} <Localized text={"درس مفتوح"} /></small>}
         </Link>)}</div>
-      {rows.length>3 && <section className="leader-list"><h2>بقية الترتيب</h2>{rows.slice(3).map(r=>
+      {rows.length>3 && <section className="leader-list"><h2><Localized text={"بقية الترتيب"} /></h2>{rows.slice(3).map(r=>
         <Link key={r.user_id} href={`/u/${encodeURIComponent(r.username)}`} className="leader-entry">
           <span className="leader-rank">{r.rank}</span><span className="leader-avatar"><Avatar name={r.display_name||r.username} url={r.avatar_url} frame={r.equipped_frame} size={40} /></span>
           <span className="leader-person"><b>{r.display_name||r.username}</b><LvBadge level={r.level} /></span>
           <span className="leader-score"><strong>{score(r)[0]}</strong><small>{score(r)[1]}</small>
-            {kind==='academy' && <small>{fmtNum(Number(r.lessons_viewed))} درس</small>}</span>
+            {kind==='academy' && <small>{fmtNum(Number(r.lessons_viewed))} <Localized text={"درس"} /></small>}</span>
         </Link>)}</section>}
     </>}
   </div>;

@@ -1,4 +1,5 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
 import { useEffect, useRef, useState } from 'react';
 import { openStudioMicrophone, studioRecorder } from '@/lib/recording';
 import { nativeVoice } from '@/lib/native-recording';
@@ -45,7 +46,7 @@ export function VoiceButton({ disabled, onDone, onError }: { disabled: boolean; 
 
   return (
     <>
-      {secs !== null && <button type="button" className="iconbtn" aria-label="إلغاء التسجيل" onClick={() => { cancelled.current = true; rec.current?.stop(); }}>✕</button>}
+      {secs !== null && <LocalizedButton type="button" className="iconbtn" aria-label="إلغاء التسجيل" onClick={() => { cancelled.current = true; rec.current?.stop(); }}>✕</LocalizedButton>}
       <button type="button" className="iconbtn" disabled={disabled && secs === null} onClick={toggle} aria-label={secs === null ? 'تسجيل صوتي' : 'إرسال التسجيل'}>
         {secs === null ? '🎤' : `⏹ ${secs}`}
       </button>

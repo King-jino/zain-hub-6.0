@@ -1,4 +1,5 @@
 'use client';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { enhanceRecording } from '@/lib/audio-enhance';
 
@@ -29,10 +30,10 @@ export function AudioEnhancer({ original, onSave, disabled }: { original: Blob; 
     {error && <p className="muted" role="alert">{error}</p>}
     {enhanced && <>
       <span className="muted">قبل</span><audio controls src={before || undefined} onPlay={e => e.currentTarget.parentElement?.querySelectorAll('audio').forEach(a => a !== e.currentTarget && a.pause())} />
-      <span className="muted">بعد</span><audio controls src={after || undefined} onPlay={e => e.currentTarget.parentElement?.querySelectorAll('audio').forEach(a => a !== e.currentTarget && a.pause())} />
+      <span className="muted"><Localized text={"بعد"} /></span><audio controls src={after || undefined} onPlay={e => e.currentTarget.parentElement?.querySelectorAll('audio').forEach(a => a !== e.currentTarget && a.pause())} />
       <div className="row">
         <button type="button" className="btn sm" disabled={disabled || saved} onClick={() => { onSave(enhanced); setSaved(true); }}>{saved ? '✓ تم اعتمادها' : '💾 حفظ النسخة النهائية'}</button>
-        <a className="btn sm ghost" href={after} download="zain-studio.wav">⬇ تنزيل</a>
+        <a className="btn sm ghost" href={after} download="zain-studio.wav"><Localized text={"⬇ تنزيل"} /></a>
       </div>
     </>}
   </div>;

@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { FRAMES, expNeeded, fmtNum, rpc, type Settings } from '@/lib/util';
@@ -51,15 +53,15 @@ export function LevelsAdmin() {
         </div>
       ))}
       <p className="muted">Level 10 يحتاج {fmtNum(expNeeded(s.level_curve, 10))} EXP، وLevel 100 يحتاج {fmtNum(expNeeded(s.level_curve, 100))}.</p>
-      <button className="btn" onClick={saveCfg}>حفظ إعدادات EXP</button>
-      <h3>ألقاب وجوائز الـ Levels</h3>
+      <button className="btn" onClick={saveCfg}><Localized text={"حفظ إعدادات EXP"} /></button>
+      <h3><Localized text={"ألقاب وجوائز الـ Levels"} /></h3>
       {rows.map((r) => <div key={r.level} className="list-row"><LvBadge level={r.level} /><span className="grow">{r.title || '—'} · {r.points} ⭐{r.frame ? ` · إطار ${FRAMES[r.frame]}` : ''}</span>
-        <button className="btn sm danger" onClick={async () => { const { error } = await supabase().from('level_rewards').delete().eq('level', r.level); if (error) toast.err(error.message); load(); }}>حذف</button></div>)}
+        <button className="btn sm danger" onClick={async () => { const { error } = await supabase().from('level_rewards').delete().eq('level', r.level); if (error) toast.err(error.message); load(); }}><Localized text={"حذف"} /></button></div>)}
       <input className="input" type="number" placeholder="Level (1-100)" value={f.level} onChange={(e) => setF({ ...f, level: e.target.value })} />
-      <input className="input" placeholder="اللقب" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
-      <input className="input" type="number" placeholder="الجائزة بالنقاط" value={f.points} onChange={(e) => setF({ ...f, points: e.target.value })} />
-      <select className="input" value={f.frame} onChange={(e) => setF({ ...f, frame: e.target.value })}><option value="">بدون إطار</option>{Object.entries(FRAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
-      <button className="btn ghost" onClick={add}>إضافة / تعديل</button>
+      <LocalizedInput className="input" placeholder="اللقب" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} />
+      <LocalizedInput className="input" type="number" placeholder="الجائزة بالنقاط" value={f.points} onChange={(e) => setF({ ...f, points: e.target.value })} />
+      <select className="input" value={f.frame} onChange={(e) => setF({ ...f, frame: e.target.value })}><option value=""><Localized text={"بدون إطار"} /></option>{Object.entries(FRAMES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+      <button className="btn ghost" onClick={add}><Localized text={"إضافة / تعديل"} /></button>
     </section>
   );
 }

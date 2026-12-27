@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { useToast } from './Toast';
@@ -18,14 +20,14 @@ export function LuckBoxAdmin(){
   const {error}=await supabase().from('settings').upsert({key:'luck_boxes',value:cfg,updated_at:new Date().toISOString()});
   error?toast.err(error.message):toast.ok('تم حفظ صناديق الحظ');
  }
- return <section className="card stack"><h2>إعدادات صناديق الحظ</h2>
- <label className="f">تكلفة الصندوق<input className="input" type="number" min={0} value={cfg.cost} onChange={e=>setCfg({...cfg,cost:+e.target.value})}/></label>
- <label className="f">الحد اليومي<input className="input" type="number" min={1} value={cfg.daily} onChange={e=>setCfg({...cfg,daily:+e.target.value})}/></label>
- {cfg.prizes.map((p,i)=><div key={i} className="row"><input className="input grow" value={p.label} onChange={e=>change(i,'label',e.target.value)} aria-label="اسم الجائزة"/>
- <input className="input" style={{width:75}} type="number" min={0} value={p.xp} onChange={e=>change(i,'xp',+e.target.value)} title="النقاط"/>
- <input className="input" style={{width:75}} type="number" min={0} value={p.weight} onChange={e=>change(i,'weight',+e.target.value)} title="الوزن"/>
- <button className="btn sm danger" onClick={()=>setCfg({...cfg,prizes:cfg.prizes.filter((_,j)=>j!==i)})}>حذف</button></div>)}
- <small>الأعمدة اسم الجائزة، النقاط، وزن الاحتمال.</small>
- <button className="btn ghost" onClick={()=>setCfg({...cfg,prizes:[...cfg.prizes,{label:'جائزة جديدة',xp:5,weight:10}]})}>إضافة جائزة</button>
- <button className="btn" onClick={()=>void save()}>حفظ الصناديق</button></section>;
+ return <section className="card stack"><h2><Localized text={"إعدادات صناديق الحظ"} /></h2>
+ <label className="f"><Localized text={"تكلفة الصندوق"} /><input className="input" type="number" min={0} value={cfg.cost} onChange={e=>setCfg({...cfg,cost:+e.target.value})}/></label>
+ <label className="f"><Localized text={"الحد اليومي"} /><input className="input" type="number" min={1} value={cfg.daily} onChange={e=>setCfg({...cfg,daily:+e.target.value})}/></label>
+ {cfg.prizes.map((p,i)=><div key={i} className="row"><LocalizedInput className="input grow" value={p.label} onChange={e=>change(i,'label',e.target.value)} aria-label="اسم الجائزة"/>
+ <LocalizedInput className="input" style={{width:75}} type="number" min={0} value={p.xp} onChange={e=>change(i,'xp',+e.target.value)} title="النقاط"/>
+ <LocalizedInput className="input" style={{width:75}} type="number" min={0} value={p.weight} onChange={e=>change(i,'weight',+e.target.value)} title="الوزن"/>
+ <button className="btn sm danger" onClick={()=>setCfg({...cfg,prizes:cfg.prizes.filter((_,j)=>j!==i)})}><Localized text={"حذف"} /></button></div>)}
+ <small><Localized text={"الأعمدة اسم الجائزة، النقاط، وزن الاحتمال."} /></small>
+ <button className="btn ghost" onClick={()=>setCfg({...cfg,prizes:[...cfg.prizes,{label:'جائزة جديدة',xp:5,weight:10}]})}><Localized text={"إضافة جائزة"} /></button>
+ <button className="btn" onClick={()=>void save()}><Localized text={"حفظ الصناديق"} /></button></section>;
 }

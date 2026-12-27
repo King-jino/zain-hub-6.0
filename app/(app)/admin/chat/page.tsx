@@ -1,4 +1,6 @@
 'use client';
+import { LocalizedInput, LocalizedTextarea, LocalizedButton } from '@/components/LocalizedControls';
+import { Localized } from '@/components/LanguageSwitch';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { fmtDate, rpc } from '@/lib/util';
@@ -38,32 +40,32 @@ export default function Page() {
 
   return (
     <>
-      <h1>💬 إدارة الشات</h1>
+      <h1><Localized text={"💬 إدارة الشات"} /></h1>
       <StickerAdmin />
       <ChatBubbleShop admin />
-      <section className="card stack"><h2>🚩 بلاغات بانتظار المراجعة</h2>
+      <section className="card stack"><h2><Localized text={"🚩 بلاغات بانتظار المراجعة"} /></h2>
         {reports.length === 0 ? <Empty icon="✅" title="لا توجد بلاغات" /> : reports.map((r) => (
           <div key={r.id} className="list-row" style={{ flexWrap: 'wrap' }}>
-            <div className="grow"><b>{r.reported_username || r.chat_messages?.profiles?.username || 'عضو'}</b>: {r.reported_body || (r.chat_messages?.deleted ? 'محذوفة' : r.chat_messages?.body) || '📎 مرفق'}<br /><span className="muted">بلاغ من {r.reporter?.username} · {r.reason || 'بدون سبب'} · {fmtDate(r.created_at)}</span>
-              {r.reported_url && <a className="btn sm ghost" href={r.reported_url} target="_blank" rel="noopener noreferrer">عرض المرفق المبلّغ عنه</a>}</div>
-            <div className="row">{r.chat_messages && !r.chat_messages.deleted && <button className="btn sm danger" onClick={() => delMsg(r.message_id)}>حذف الرسالة</button>}
-              {(r.reported_user || r.chat_messages?.user_id) && <button className="btn sm ghost" onClick={() => mute(r.reported_user || r.chat_messages.user_id, 60)}>كتم ساعة</button>}<button className="btn sm ghost" onClick={() => dismiss(r.id)}>إغلاق البلاغ</button></div></div>))}
+            <div className="grow"><b>{r.reported_username || r.chat_messages?.profiles?.username || 'عضو'}</b>: {r.reported_body || (r.chat_messages?.deleted ? 'محذوفة' : r.chat_messages?.body) || '📎 مرفق'}<br /><span className="muted"><Localized text={"بلاغ من"} /> {r.reporter?.username} · {r.reason || 'بدون سبب'} · {fmtDate(r.created_at)}</span>
+              {r.reported_url && <a className="btn sm ghost" href={r.reported_url} target="_blank" rel="noopener noreferrer"><Localized text={"عرض المرفق المبلّغ عنه"} /></a>}</div>
+            <div className="row">{r.chat_messages && !r.chat_messages.deleted && <button className="btn sm danger" onClick={() => delMsg(r.message_id)}><Localized text={"حذف الرسالة"} /></button>}
+              {(r.reported_user || r.chat_messages?.user_id) && <button className="btn sm ghost" onClick={() => mute(r.reported_user || r.chat_messages.user_id, 60)}><Localized text={"كتم ساعة"} /></button>}<button className="btn sm ghost" onClick={() => dismiss(r.id)}><Localized text={"إغلاق البلاغ"} /></button></div></div>))}
       </section>
 
-      <section className="card stack"><h2>🔇 المكتومون حالياً</h2>
-        {mutes.length === 0 ? <p className="muted">لا أحد.</p> : mutes.map((m) => <div key={m.user_id} className="row between"><span>{m.profiles?.username} — حتى {fmtDate(m.until)} {m.reason && `(${m.reason})`}</span><button className="btn sm ok" onClick={() => mute(m.user_id, 0)}>رفع الكتم</button></div>)}
+      <section className="card stack"><h2><Localized text={"🔇 المكتومون حالياً"} /></h2>
+        {mutes.length === 0 ? <p className="muted"><Localized text={"لا أحد."} /></p> : mutes.map((m) => <div key={m.user_id} className="row between"><span>{m.profiles?.username} — حتى {fmtDate(m.until)} {m.reason && `(${m.reason})`}</span><button className="btn sm ok" onClick={() => mute(m.user_id, 0)}><Localized text={"رفع الكتم"} /></button></div>)}
       </section>
 
-      <section className="card stack"><h2>الغرف</h2>
+      <section className="card stack"><h2><Localized text={"الغرف"} /></h2>
         {!rooms ? <Skeletons n={1} /> : rooms.map((r) => (
           <div key={r.id} className="row">
             <span style={{ fontSize: '1.4rem' }}>{r.icon}</span><b className="grow">{r.name}</b>
-            <label className="row muted">مهلة <input className="input" style={{ width: 70 }} type="number" min={0} max={600} defaultValue={r.slow_mode_seconds} onBlur={(e) => upd(r.id, { slow_mode_seconds: Math.min(600, Math.max(0, parseInt(e.target.value, 10) || 0)) })} />ث</label>
-            <button className={`btn sm ${r.active ? 'ghost' : 'ok'}`} onClick={() => upd(r.id, { active: !r.active })}>{r.active ? 'إخفاء' : 'إظهار'}</button></div>))}
-        <form className="row" onSubmit={add}><input className="input" style={{ width: 60 }} value={f.icon} onChange={(e) => setF({ ...f, icon: e.target.value })} aria-label="الأيقونة" />
-          <input className="input grow" required minLength={2} maxLength={40} placeholder="اسم الغرفة" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-          <input className="input grow" placeholder="وصف (اختياري)" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
-          <button className="btn sm">+ غرفة</button></form>
+            <label className="row muted"><Localized text={"مهلة"} /> <input className="input" style={{ width: 70 }} type="number" min={0} max={600} defaultValue={r.slow_mode_seconds} onBlur={(e) => upd(r.id, { slow_mode_seconds: Math.min(600, Math.max(0, parseInt(e.target.value, 10) || 0)) })} />ث</label>
+            <button className={`btn sm ${r.active ? 'ghost' : 'ok'}`} onClick={() => upd(r.id, { active: !r.active })}>{r.active ? <Localized text={"إخفاء"} /> : <Localized text={"إظهار"} />}</button></div>))}
+        <form className="row" onSubmit={add}><LocalizedInput className="input" style={{ width: 60 }} value={f.icon} onChange={(e) => setF({ ...f, icon: e.target.value })} aria-label="الأيقونة" />
+          <LocalizedInput className="input grow" required minLength={2} maxLength={40} placeholder="اسم الغرفة" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+          <LocalizedInput className="input grow" placeholder="وصف (اختياري)" value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} />
+          <button className="btn sm"><Localized text={"+ غرفة"} /></button></form>
       </section>
     </>
   );
