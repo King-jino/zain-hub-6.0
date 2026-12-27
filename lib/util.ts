@@ -49,10 +49,11 @@ export function cleanError(msg: string) {
   return msg;
 }
 
-export const fmtNum = (n: number) => new Intl.NumberFormat('ar-DZ-u-nu-latn').format(n);
+const formatLocale=()=>typeof document!=='undefined'&&document.documentElement.lang==='en'?'en-GB':'ar-DZ-u-nu-latn';
+export const fmtNum = (n: number) => new Intl.NumberFormat(formatLocale()).format(n);
 export const fmtDate = (d: string | Date) =>
-  new Intl.DateTimeFormat('ar-DZ-u-nu-latn', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d));
-export const fmtDay = (d: string | Date) => new Intl.DateTimeFormat('ar-DZ-u-nu-latn', { dateStyle: 'medium' }).format(new Date(d));
+  new Intl.DateTimeFormat(formatLocale(), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(d));
+export const fmtDay = (d: string | Date) => new Intl.DateTimeFormat(formatLocale(), { dateStyle: 'medium' }).format(new Date(d));
 
 export function igEmbedUrl(permalink: string) {
   try {

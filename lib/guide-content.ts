@@ -1,5 +1,7 @@
 import { guideTopics } from './guide-knowledge';
 import { supabase } from './supabase/client';
+import { guideEnglish } from './guide-english';
+import type { Locale } from './i18n';
 export type GuideContent={explain:string;examples:string};
 export const guideSections=[{path:'/',title:'الرئيسية',explain:'من الرئيسية تصل إلى أقسام المجتمع وتتابع تقدمك.',keywords:''},
  {path:'/general',title:'صوت المرشد العام',explain:'أنا مرشد ZAIN7 HUB. اسألني عن الموقع أو القسم الذي تبحث عنه.',keywords:''},
@@ -20,14 +22,20 @@ const examples:Record<string,string>={
  '/cinema':'اضغط × لإيقاف مشاهدتك، ثم اختر العودة للمشاهدة إذا أردت.',
  '/arcade':'افتح عجلة الحظ لمراجعة المحاولات المتاحة.'
 };
-export function defaultGuideContent(path:string):GuideContent{
+export function defaultGuideContent(path:string,lang:Locale='ar'):GuideContent{
+ if(lang==='en'){
+  const entry=guideEnglish[path];
+  return {explain:entry?.[0]||'Open items in this section to view their details and options.',
+   examples:entry?.[1]||'Select an item on the page to see its details.'};
+ }
  const section=guideSections.find(t=>t.path===path);
  return {explain:section?.explain||'افتح عناصر هذا القسم لعرض تفاصيلها وخياراتها.',examples:examples[path]||'اختر أحد العناصر الظاهرة في الصفحة لعرض تفاصيله.'};
 }
-export async function getGuideContent(path:string):Promise<GuideContent>{
+export async function getGuideContent(path:string,lang:Locale='ar'):Promise<GuideContent>{
  const fallback=defaultGuideContent(path);
  const {data}=await supabase().from('settings').select('value').eq('key','guide_content_'+guideKey(path)).maybeSingle();
  const value=data?.value as Partial<GuideContent>|undefined;
- return {explain:typeof value?.explain==='string'&&value.explain?value.explain:fallback.explain,
-  examples:typeof value?.examples==='string'?value.examples:fallback.examples};
+ const localized=defaultGuideContent(path,lang);
+ return {explain:typeof value?.explain==='string'&&value.explain&&value.explain!==fallback.explain?value.explain:localized.explain,
+  examples:typeof value?.examples==='string'&&value.examples!==fallback.examples?value.examples:localized.examples};
 }

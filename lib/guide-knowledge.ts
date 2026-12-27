@@ -1,4 +1,25 @@
 export type GuideTopic={path:string;title:string;keywords:string;explain:string};
+const englishKeywords:Record<string,string>={
+ '/earnings':'points point earn earning exp experience rewards balance',
+ '/profile':'profile account avatar photo bio settings frame',
+ '/academy':'academy lessons lesson homework learning study certificate',
+ '/chat':'chat messages rooms stickers direct message',
+ '/store':'store shop buy products discount frames',
+ '/leaderboard':'leaderboard rankings ranking top leaders',
+ '/arcade':'arcade games game wheel boxes roulette',
+ '/cinema':'cinema watch stream video youtube',
+ '/dubbing':'dubbing voice recording',
+ '/progress':'progress rewards level achievements',
+ '/tasks':'tasks task missions',
+ '/challenge':'challenge challenges quiz questions',
+ '/ideas':'ideas suggestions bugs reports problems',
+ '/calendar':'calendar events schedule',
+ '/activity':'activity statistics stats',
+ '/teams':'teams team competitions',
+ '/search':'search find',
+ '/notifications':'notifications alerts',
+ '/about':'updates version release about'
+};
 export const guideTopics:GuideTopic[]=[
  {path:'/earnings',title:'طرق جمع النقاط والخبرة',keywords:'نقاط نقطة النقاط اجمع جمع كسب اكسب ربح اربح مكافآت خبرة الخبرة exp xp رصيد',explain:'في قائمة جمع النقاط والخبرة ترى الأنشطة وحدودها وما تبقى لك. تشمل الطرق الدخول اليومي وسلسلة الدخول، الدردشة، واجبات الأكاديمية، مهام الموقع، التحديات والمسابقات، الدبلجة، وعجلة الحظ. قد تصلك نقاط من التبرعات وجوائز المستوى والإدارة. تختلف المكافآت والشروط حسب إعدادات الموقع.'},
  {path:'/profile',title:'البروفايل',keywords:'ملفي ملف بروفايل حساب صورة خلفية سيرة صوت اطار القاب اعدادات',explain:'في بروفايلك اضغط ترس الإعدادات لتغيير الصورة والوصف وصوت السيرة والخلفية والألقاب والإطارات.'},
@@ -28,7 +49,7 @@ export function matchGuideTopics(query:string):GuideTopic[]{
  const q=normalizeGuideText(query),words=q.split(' ').filter(w=>w.length>1&&!['كيف','ما','هو','هي','عن','من','في','لي','اريد','الى','الي','ابحث','بحث','اسم'].includes(w)).map(token);
  if(!words.length)return [];
  const scored=guideTopics.map(t=>{
-  const keys=normalizeGuideText(t.title+' '+t.keywords).split(' ').map(token);
+  const keys=normalizeGuideText(t.title+' '+t.keywords+' '+(englishKeywords[t.path]||'')).split(' ').map(token);
   const score=words.reduce((n,w)=>n+(keys.includes(w)?3:keys.some(k=>k.length>=3&&w.length>=3&&(k.startsWith(w)||w.startsWith(k)))?1:0),0);
   return {t,score};
  });
