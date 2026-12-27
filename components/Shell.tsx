@@ -45,9 +45,9 @@ const NAV = [
 
 // أقسام الشريط السفلي في الهاتف (اثنان على كل جانب من زر «المزيد»)
 const TABS = [
-  { href: '/', label: 'الرئيسية', icon: 'home' },
   { href: '/academy', label: 'الأكاديمية', icon: 'book' },
   { href: '/chat', label: 'الدردشة', icon: 'chat' },
+  { href: '/', label: 'الرئيسية', icon: 'home' },
   { href: '/store', label: 'المتجر', icon: 'bag' },
   { href: '/leaderboard', label: 'المتصدرون', icon: 'trophy' },
 ];
@@ -70,7 +70,7 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => { setOpen(false); }, [path]);
   useEffect(() => {
     if (!open) return;
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const esc = (e: KeyboardEvent) => {if(e.key==='Escape'&&!document.querySelector('.modal-bg'))setOpen(false);};
     window.addEventListener('keydown', esc);
     document.body.style.overflow = 'hidden';
     return () => { window.removeEventListener('keydown', esc); document.body.style.overflow = ''; };
@@ -118,7 +118,6 @@ export function Shell({ children }: { children: ReactNode }) {
         <div className="topbar-start">
           <button className="topbar-action" onClick={()=>setOpen(true)} aria-label="كل الأقسام" aria-expanded={open}><HubIcon name="menu"/></button>
           <OnlineMembers/>
-          <LoginStreak/>
         </div>
         <div className="topbar-actions">
           <Link href="/search" className="topbar-action" aria-label="البحث الشامل"><HubIcon name="search"/></Link>
@@ -144,6 +143,7 @@ export function Shell({ children }: { children: ReactNode }) {
             style={me?.profile_cover_path?{'--menu-cover':`url("${coverUrl(me.profile_cover_path)}")`} as React.CSSProperties:undefined}>
             <div className="row between"><h2>كل الأقسام</h2><button className="iconbtn" onClick={() => setOpen(false)} aria-label="إغلاق">✕</button></div>
             {me&&<Link href="/profile" className="menu-profile-link" onClick={()=>setOpen(false)}><Avatar name={me.display_name||me.username} url={me.avatar_url} frame={me.equipped_frame} size={60}/><b>{me.display_name||me.username}</b><small>@{me.username} · ملفي الشخصي</small></Link>}
+            <div id="menu-streak-slot" className="menu-streak-slot"/>
             <div className="tiles">
               {items.map((n) => (
                 <Link key={n.href} href={n.href} className={isActive(path, n.href) ? 'tile active' : 'tile'} onClick={() => setOpen(false)}><i>{me && unlocks[n.href] && me.level<unlocks[n.href].level && me.role!=='admin' ? '🔒' : n.icon}</i>{n.label}</Link>
@@ -169,6 +169,7 @@ export function Shell({ children }: { children: ReactNode }) {
       )}
       <main className="main"><CinemaDock allowed={!me || me.role==='admin' || me.level>=12} /><Fragment key={path}>{me && unlocks[path] && me.level<unlocks[path].level && me.role!=='admin' ? <section className="card stack"><h2>🔒 {unlocks[path].title}</h2><p>يفتح عند المستوى {unlocks[path].level}</p><Link href="/" className="btn">الرئيسية</Link></section> : children}</Fragment></main>
       {banner&&<div className="chat-notice-banner" role="status"><Link href={banner.link} onClick={()=>setBanner(null)}><b>رسالة دردشة جديدة</b><span>{banner.body}</span></Link><button onClick={()=>setBanner(null)} aria-label="إغلاق">✕</button></div>}
+      <LoginStreak menuOpen={open}/>
       <GuideBubble />
       <LevelCelebration />
       <WelcomeGuide />

@@ -1,0 +1,14 @@
+.menu-streak-slot{display:flex;justify-content:center;margin:0 0 14px}
+.menu-streak-slot .streak-entry{padding:8px 12px;gap:8px;flex-wrap:wrap;justify-content:center;font-size:.85rem}
+.menu-streak-slot .streak-entry span{display:inline}
+.menu-streak-slot .streak-entry.broken{background:#4e202d;border-color:#e55065}
+.modal-bg{z-index:130}
+.modal-bg .modal{max-height:min(85dvh,720px);overscroll-behavior:contain}
+[data-view='mobile'] .tabbar{grid-template-columns:repeat(5,minmax(0,1fr));left:50%;transform:translateX(-50%);width:min(520px,100%)}
+[data-view='desktop'] .shell:has(.profile-v6) .tabbar{grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabbar a{position:relative;transition:color .2s ease,background .2s ease}
+.tabbar a svg{transition:transform .22s ease}
+.tabbar a.active svg{transform:translateY(-2px) scale(1.12)}
+.tabbar a.active::before{content:'';position:absolute;top:0;width:22px;height:3px;border-radius:8px;background:var(--primary);animation:tab-indicator .22s ease-out}
+@keyframes tab-indicator{from{scale:0 1;opacity:.3}to{scale:1 1;opacity:1}}
+@media(prefers-reduced-motion:reduce){.tabbar a,.tabbar a svg{transition:none!important}.tabbar a.active svg{transform:none}}

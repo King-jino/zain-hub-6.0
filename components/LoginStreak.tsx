@@ -1,14 +1,19 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { rpc } from '@/lib/util';
 import { useMe } from './Me';
 import { useToast } from './Toast';
 import { Modal } from './Ui';
 type Streak={days:number;broken:number;cost:number;milestones:number[]};
 const goals=[3,7,15,30,60,90,180,365];
-export function LoginStreak(){
+export function LoginStreak({menuOpen}:{menuOpen:boolean}){
  const {me,refresh}=useMe(),toast=useToast();
  const [state,setState]=useState<Streak|null>(null),[celebrate,setCelebrate]=useState(false),[details,setDetails]=useState(false),[busy,setBusy]=useState(false);
+ const [target,setTarget]=useState<HTMLElement|null>(null);
+ const swipeStart=useRef<number|null>(null);
+ useEffect(()=>{setTarget(menuOpen?document.getElementById('menu-streak-slot'):null);},[menuOpen]);
+ useEffect(()=>{if(!menuOpen)setDetails(false);},[menuOpen]);
  useEffect(()=>{if(!me?.id)return;let live=true;
   void rpc<{claimed:boolean;streak:number;bonus?:number}>('claim_daily_login').then(async r=>{
    const s=await rpc<Streak>('login_streak_status');if(!live)return;setState(s);
@@ -20,14 +25,16 @@ export function LoginStreak(){
  if(!me||!state)return null;
  const tier=state.days>=90?'royal':state.days>=30?'gold':state.days>=15?'pink':state.days>=7?'violet':'blue';
  return <>
-  <button className={'streak-entry '+(state.broken?'broken':'')} onClick={()=>setDetails(true)}>
+  {target&&createPortal(<button className={'streak-entry '+(state.broken?'broken':'')} onClick={()=>setDetails(true)}>
    <span>🔥 سلسلة الدخول</span><b>{state.days} يوم</b>{state.broken>0&&<small>⚠ تحتاج إصلاحاً</small>}
-  </button>
-  {celebrate&&<div className={'login-celebration '+tier} role="status"><b>✦ دخول يومي</b><strong>{state.days} يوم متتالٍ</strong><button onClick={()=>setCelebrate(false)} aria-label="إغلاق">✕</button></div>}
-  {details&&<Modal title="سلسلة الدخول والجوائز" onClose={()=>setDetails(false)}>
+  </button>,target)}
+  {celebrate&&createPortal(<div className={'login-celebration '+tier} role="status"><b>✦ دخول يومي</b><strong>{state.days} يوم متتالٍ</strong><button onClick={()=>setCelebrate(false)} aria-label="إغلاق">✕</button></div>,document.body)}
+  {details&&createPortal(<div onTouchStart={e=>{const panel=(e.target as HTMLElement).closest('.modal');swipeStart.current=panel&&panel.scrollTop===0?e.touches[0].clientY:null;}}
+    onTouchEnd={e=>{if(swipeStart.current!==null&&e.changedTouches[0].clientY-swipeStart.current>90)setDetails(false);swipeStart.current=null;}}>
+    <Modal title="سلسلة الدخول والجوائز" onClose={()=>setDetails(false)}>
    <p>سلسلتك الحالية {state.days} يوم.</p>
    {state.broken>0&&<div className="streak-warning"><b>⚠ انقطعت سلسلة من {state.broken} يوم</b><button className="btn" disabled={busy} onClick={()=>void repair()}>إصلاح مقابل {state.cost} نقطة</button></div>}
    {goals.map(n=><div className="list-row" key={n}><b>{n} يوم</b><span className="grow">{n*5} نقطة</span><small>{state.milestones.includes(n)?'✓ استلمت':'قيد التقدم'}</small></div>)}
-  </Modal>}
+  </Modal></div>,document.body)}
  </>;
 }
