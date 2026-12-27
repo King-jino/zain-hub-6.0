@@ -37,8 +37,8 @@ export function WelcomeGuide(){
  const config=settings as unknown as Record<string,unknown>|null;
  const enabled=!!config&&config.guide_enabled!==false;
  const [step,setStep]=useState<number|null>(null),[welcome,setWelcome]=useState(false);
- const [waiting,setWaiting]=useState(false),[rect,setRect]=useState<DOMRect|null>(null);
- const [blocked,setBlocked]=useState(false);
+ const [rect,setRect]=useState<DOMRect|null>(null);
+ const [blocked,setBlocked]=useState('');
  const active=useRef(false),swipe=useRef<{x:number;y:number}|null>(null);
  const id=me?.id;
  function voiceUrl(key:string){
@@ -49,10 +49,11 @@ export function WelcomeGuide(){
   if(!id||!soundPrefs().enabled)return false;
   try{return localStorage.getItem('guide-sound-'+id)!=='off';}catch{return true;}
  }
- async function speak(key:string){
+ async function speak(key:string,owner:'welcome'|'guide'='guide'){
   const url=voiceUrl(key);if(!url||!voiceAllowed())return;
-  const result=await playGuideVoice(url,soundPrefs().volume,'welcome');
-  if(result==='blocked')setBlocked(true);
+  const result=await playGuideVoice(url,soundPrefs().volume,owner);
+  if(result==='blocked')setBlocked(key);
+  else if(result==='ended')setBlocked('');
  }
  useEffect(()=>{
   if(!id||!enabled)return;
@@ -67,15 +68,13 @@ export function WelcomeGuide(){
     }
     const granted=await claim(id!);if(!live)return;
     if(granted){
-     active.current=true;tourActive(true);setWaiting(true);setWelcome(false);
+     active.current=true;tourActive(true);setWelcome(false);
      sessionStorage.setItem('guide-welcomed-'+id,'1');
-     const fresh=Date.now()-Date.parse(me!.created_at)<86400000;
-     await speak(fresh?'guide_audio_welcome_new':'guide_audio_intro');
-     if(!live||!active.current)return;
-     setWaiting(false);setStep(0);
-    }else if(first&&!sessionStorage.getItem('guide-welcomed-'+id)){
+     setStep(0);
+     void speak(voiceUrl('guide_audio_tour_start')?'guide_audio_tour_start':'guide_audio_intro');
+    }else if(first&&Date.now()-Date.parse(me!.created_at)>=86400000&&!sessionStorage.getItem('guide-welcomed-'+id)){
      sessionStorage.setItem('guide-welcomed-'+id,'1');setWelcome(true);
-     await speak('guide_audio_welcome_return');
+     await speak('guide_audio_welcome_return','welcome');
     }
     first=false;
    }catch{}finally{checking=false;}
@@ -83,14 +82,14 @@ export function WelcomeGuide(){
   void check();const timer=window.setInterval(()=>{if(document.visibilityState==='visible')void check();},30000);
   const focus=()=>void check();window.addEventListener('focus',focus);
   return ()=>{live=false;clearInterval(timer);window.removeEventListener('focus',focus);
-   stopGuideVoice('welcome');if(active.current){active.current=false;tourActive(false);menu(false);}};
+   stopGuideVoice('welcome');stopGuideVoice('guide');if(active.current){active.current=false;tourActive(false);menu(false);}};
  // The account and guide setting determine the tour claim.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[id,enabled]);
  useEffect(()=>{if(!welcome)return;const timer=setTimeout(()=>setWelcome(false),5000);return ()=>clearTimeout(timer);},[welcome]);
  function finish(completed=false){
   if(!id)return;
-  stopGuideVoice('welcome');active.current=false;setStep(null);setWaiting(false);setBlocked(false);
+  stopGuideVoice('welcome');stopGuideVoice('guide');active.current=false;setStep(null);setBlocked('');
   menu(false);tourActive(false);
   try{localStorage.setItem('guide-tour-complete-'+id,'1');}catch{}
   void supabase().rpc('complete_guide_tour').then(({error}:{error:unknown})=>{
@@ -99,7 +98,7 @@ export function WelcomeGuide(){
   if(completed)void speak('guide_audio_tour_done');
  }
  function go(next:number){
-  stopGuideVoice('welcome');setBlocked(false);
+  stopGuideVoice('welcome');stopGuideVoice('guide');setBlocked('');
   if(next>=steps.length){finish(true);return;}
   setStep(Math.max(0,next));
  }
@@ -131,14 +130,9 @@ export function WelcomeGuide(){
  const item=step===null?null:steps[step],copy=item?(lang==='en'?item.en:item.ar):null;
  const top=rect?rect.top+rect.height/2<window.innerHeight/2:false;
  return <>
-  {welcome&&!item&&!waiting&&<div className="guide-welcome" role="status">
+  {welcome&&!item&&<div className="guide-welcome" role="status">
    <span>👋 {lang==='en'?'Welcome back, ':'مرحباً بعودتك، '}{me.display_name||me.username}!</span>
    <button onClick={()=>setWelcome(false)} aria-label={lang==='en'?'Close':'إغلاق'}>✕</button>
-  </div>}
-  {waiting&&<div className="tour-panel tour-bottom" role="status">
-   <b>{lang==='en'?'Welcome to ZAIN7 HUB':'أهلاً بك في ZAIN7 HUB'}</b>
-   <span>{lang==='en'?'The guide is welcoming you.':'المرشد يرحب بك الآن.'}</span>
-   <button className="btn ghost" onClick={()=>{stopGuideVoice('welcome');setWaiting(false);setStep(0);}}>{lang==='en'?'Start tour now':'ابدأ الجولة الآن'}</button>
   </div>}
   {item&&copy&&step!==null&&<>
    {rect&&<div className="tour-highlight" aria-hidden style={{left:rect.left-4,top:rect.top-4,width:rect.width+8,height:rect.height+8}}><span>☝</span></div>}
@@ -155,7 +149,8 @@ export function WelcomeGuide(){
      <button className="btn ghost" onClick={()=>finish()}>{lang==='en'?'Skip':'تخطي'}</button>
      {voiceUrl(guideAudioKey(item.path))&&voiceAllowed()&&<button className="btn ghost" onClick={()=>void speak(guideAudioKey(item.path))}>{lang==='en'?'Listen':'استمع'}</button>}
     </div>
-    {blocked&&<small>{lang==='en'?'Audio playback was blocked by your browser.':'المتصفح منع تشغيل الصوت تلقائياً.'}</small>}
+    {blocked&&<><small>{lang==='en'?'Audio playback was blocked by your browser.':'المتصفح منع تشغيل الصوت تلقائياً.'}</small>
+     <button className="btn ghost" onClick={()=>void speak(blocked)}>{lang==='en'?'Play audio':'تشغيل الصوت'}</button></>}
    </section>
   </>}
  </>;

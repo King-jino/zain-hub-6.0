@@ -3,7 +3,9 @@ import { MarkUpdateRead } from '@/components/UpdateBadge';
 import { AboutLanguage } from '@/components/AboutLanguage';
 export default function Page() {
   return <><MarkUpdateRead/><AboutLanguage><div className="stack"><section className="hero stack"><h1>عن ZAIN7 HUB</h1><p>موقع للتعلم والدردشة والمشاركة مع الأعضاء.</p>
-    <span className="version-tag" dir="ltr">ver: 10.2</span></section>
+    <span className="version-tag" dir="ltr">ver: 10.3</span></section>
+    <section className="card stack"><h3>الإصدار 10.3 · صوت الجولة</h3>
+      <p>تبدأ الجولة التعليمية للأعضاء الجدد مباشرة دون صوت ترحيب منفصل، ويمكن رفع تسجيل لبداية الجولة من الإدارة.</p></section>
     <section className="card stack"><h3>الإصدار 10.2 · أصوات المستويات</h3>
       <p>تبدأ أصوات التهنئة عند المستوى 10 وتتكرر كل خمسة مستويات. تُعطى الأولوية لصوت الترحيب والمرشد لمنع التداخل.</p></section>
     <section className="card stack"><h3>الإصدار 10.1 · القائمة والجولة التعليمية</h3>
